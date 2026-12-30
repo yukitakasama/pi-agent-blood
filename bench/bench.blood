@@ -1,0 +1,218 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 yukitakasama
+// Benchmarks for the completed tool-call JSON parser. Inputs come from the
+// generated bench/fixtures.blood so they match the Node baseline byte for byte.
+
+namespace pi_ai
+
+pub fn bench_repair_small_invalid(mut b: std.perf.Bencher) -> u64 {
+    let input = fixture_small_invalid()
+    b.set_bytes_per_iter(input.len())
+    let acc = 0u64
+    while b.step() {
+        let out = repair_json(input)
+        acc = acc.wrapping_add(out.len())
+    }
+    acc
+}
+
+pub fn bench_repair_typical_invalid(mut b: std.perf.Bencher) -> u64 {
+    let input = fixture_typical_invalid()
+    b.set_bytes_per_iter(input.len())
+    let acc = 0u64
+    while b.step() {
+        let out = repair_json(input)
+        acc = acc.wrapping_add(out.len())
+    }
+    acc
+}
+
+pub fn bench_repair_large_invalid(mut b: std.perf.Bencher) -> u64 {
+    let input = fixture_large_invalid()
+    b.set_bytes_per_iter(input.len())
+    let acc = 0u64
+    while b.step() {
+        let out = repair_json(input)
+        acc = acc.wrapping_add(out.len())
+    }
+    acc
+}
+
+pub fn bench_repair_typical_control(mut b: std.perf.Bencher) -> u64 {
+    let input = fixture_typical_control()
+    b.set_bytes_per_iter(input.len())
+    let acc = 0u64
+    while b.step() {
+        let out = repair_json(input)
+        acc = acc.wrapping_add(out.len())
+    }
+    acc
+}
+
+pub fn bench_parse_valid_small(mut b: std.perf.Bencher) -> u64 {
+    let input = fixture_small_valid()
+    b.set_bytes_per_iter(input.len())
+    let acc = 0u64
+    while b.step() {
+        let ok = try {
+            let value = parse_json_with_repair(input)?
+            value.is_object()
+        } catch {
+            std.json.Bad { .. } => false
+        }
+        if ok {
+            acc = acc.wrapping_add(1u64)
+        }
+    }
+    acc
+}
+
+pub fn bench_parse_valid_typical(mut b: std.perf.Bencher) -> u64 {
+    let input = fixture_typical_valid()
+    b.set_bytes_per_iter(input.len())
+    let acc = 0u64
+    while b.step() {
+        let ok = try {
+            let value = parse_json_with_repair(input)?
+            value.is_object()
+        } catch {
+            std.json.Bad { .. } => false
+        }
+        if ok {
+            acc = acc.wrapping_add(1u64)
+        }
+    }
+    acc
+}
+
+pub fn bench_parse_valid_large(mut b: std.perf.Bencher) -> u64 {
+    let input = fixture_large_valid()
+    b.set_bytes_per_iter(input.len())
+    let acc = 0u64
+    while b.step() {
+        let ok = try {
+            let value = parse_json_with_repair(input)?
+            value.is_object()
+        } catch {
+            std.json.Bad { .. } => false
+        }
+        if ok {
+            acc = acc.wrapping_add(1u64)
+        }
+    }
+    acc
+}
+
+pub fn bench_parse_typical_invalid(mut b: std.perf.Bencher) -> u64 {
+    let input = fixture_typical_invalid()
+    b.set_bytes_per_iter(input.len())
+    let acc = 0u64
+    while b.step() {
+        let ok = try {
+            let value = parse_json_with_repair(input)?
+            value.is_object()
+        } catch {
+            std.json.Bad { .. } => false
+        }
+        if ok {
+            acc = acc.wrapping_add(1u64)
+        }
+    }
+    acc
+}
+
+pub fn bench_parse_typical_control(mut b: std.perf.Bencher) -> u64 {
+    let input = fixture_typical_control()
+    b.set_bytes_per_iter(input.len())
+    let acc = 0u64
+    while b.step() {
+        let ok = try {
+            let value = parse_json_with_repair(input)?
+            value.is_object()
+        } catch {
+            std.json.Bad { .. } => false
+        }
+        if ok {
+            acc = acc.wrapping_add(1u64)
+        }
+    }
+    acc
+}
+
+pub fn bench_tool_args_valid_typical(mut b: std.perf.Bencher) -> u64 {
+    let input = fixture_typical_valid()
+    b.set_bytes_per_iter(input.len())
+    let acc = 0u64
+    while b.step() {
+        let result = parse_tool_call_arguments(.Some(input.clone()))
+        if result.error.is_none() {
+            acc = acc.wrapping_add(1u64)
+        }
+    }
+    acc
+}
+
+pub fn bench_tool_args_typical_invalid(mut b: std.perf.Bencher) -> u64 {
+    let input = fixture_typical_invalid()
+    b.set_bytes_per_iter(input.len())
+    let acc = 0u64
+    while b.step() {
+        let result = parse_tool_call_arguments(.Some(input.clone()))
+        if result.error.is_none() {
+            acc = acc.wrapping_add(1u64)
+        }
+    }
+    acc
+}
+
+pub fn bench_tool_args_small_invalid(mut b: std.perf.Bencher) -> u64 {
+    let input = fixture_small_invalid()
+    b.set_bytes_per_iter(input.len())
+    let acc = 0u64
+    while b.step() {
+        let result = parse_tool_call_arguments(.Some(input.clone()))
+        if result.error.is_none() {
+            acc = acc.wrapping_add(1u64)
+        }
+    }
+    acc
+}
+
+pub fn bench_tool_args_valid_small(mut b: std.perf.Bencher) -> u64 {
+    let input = fixture_small_valid()
+    b.set_bytes_per_iter(input.len())
+    let acc = 0u64
+    while b.step() {
+        let result = parse_tool_call_arguments(.Some(input.clone()))
+        if result.error.is_none() {
+            acc = acc.wrapping_add(1u64)
+        }
+    }
+    acc
+}
+
+pub fn bench_tool_args_valid_large(mut b: std.perf.Bencher) -> u64 {
+    let input = fixture_large_valid()
+    b.set_bytes_per_iter(input.len())
+    let acc = 0u64
+    while b.step() {
+        let result = parse_tool_call_arguments(.Some(input.clone()))
+        if result.error.is_none() {
+            acc = acc.wrapping_add(1u64)
+        }
+    }
+    acc
+}
+
+pub fn bench_tool_args_typical_control(mut b: std.perf.Bencher) -> u64 {
+    let input = fixture_typical_control()
+    b.set_bytes_per_iter(input.len())
+    let acc = 0u64
+    while b.step() {
+        let result = parse_tool_call_arguments(.Some(input.clone()))
+        if result.error.is_none() {
+            acc = acc.wrapping_add(1u64)
+        }
+    }
+    acc
+}

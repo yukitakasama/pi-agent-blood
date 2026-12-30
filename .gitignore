@@ -1,0 +1,11 @@
+.blood/
+node_modules/
+*.exe
+*.dll
+*.pdb
+*.lib
+*.exp
+*.o
+*.obj
+bench/.baseline/
+bench/*.log

@@ -1,0 +1,37 @@
+[
+  {
+    "name": "small_valid",
+    "bytes": 84,
+    "sha256": "4536107d1df72fe8ac9590cfae5c1226890b4389f1325a1953705c2bb84f17e4"
+  },
+  {
+    "name": "small_invalid",
+    "bytes": 104,
+    "sha256": "f633c2b9fee62c8920f3dad0ecb1da53a5a231031270ffd6e667ff3794393386"
+  },
+  {
+    "name": "typical_valid",
+    "bytes": 1916,
+    "sha256": "726c63541846c6f7007b54d772cd0afcc7f97a5d2c60c086b73427aa320ec81d"
+  },
+  {
+    "name": "typical_invalid",
+    "bytes": 1936,
+    "sha256": "43d647c64a37a2ee3de7d3157630c8cba4739d8c74427cb0e2042724284a57ba"
+  },
+  {
+    "name": "typical_control",
+    "bytes": 1957,
+    "sha256": "ce7a380809ff1658f73eb3cb4dfc1cbfa5d18dc3e6711089770b833aafb3bbb3"
+  },
+  {
+    "name": "large_valid",
+    "bytes": 67491,
+    "sha256": "2ab54736cb6dbdd363da96b391fa0606295b420e387b8c6194131800608ed42e"
+  },
+  {
+    "name": "large_invalid",
+    "bytes": 67511,
+    "sha256": "16e28c070f13e58c3d3bfee4d919cedae9e767b9e2188cf7a654cd794dc7a1d3"
+  }
+]

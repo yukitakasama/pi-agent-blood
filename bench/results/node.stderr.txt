@@ -1,0 +1,15 @@
+repair_small_invalid: 2689.2 ns/op p50, 4127.1 ns/op p95, 38.7 MB/s
+repair_typical_invalid: 45704.9 ns/op p50, 50897.4 ns/op p95, 42.4 MB/s
+repair_large_invalid: 1556870.8 ns/op p50, 1653474.6 ns/op p95, 43.4 MB/s
+repair_typical_control: 48237.4 ns/op p50, 53411.5 ns/op p95, 40.6 MB/s
+parse_valid_small: 1826.5 ns/op p50, 1976.0 ns/op p95, 46.0 MB/s
+parse_valid_typical: 30388.9 ns/op p50, 32082.3 ns/op p95, 63.0 MB/s
+parse_valid_large: 1022599.2 ns/op p50, 1069843.1 ns/op p95, 66.0 MB/s
+parse_typical_invalid: 138057.2 ns/op p50, 146206.6 ns/op p95, 14.0 MB/s
+parse_typical_control: 137814.5 ns/op p50, 155047.9 ns/op p95, 14.2 MB/s
+tool_args_small_invalid: 16990.0 ns/op p50, 19938.5 ns/op p95, 6.1 MB/s
+tool_args_valid_small: 1817.7 ns/op p50, 2014.2 ns/op p95, 46.2 MB/s
+tool_args_valid_typical: 29277.0 ns/op p50, 33639.3 ns/op p95, 65.4 MB/s
+tool_args_valid_large: 1030077.7 ns/op p50, 1089815.4 ns/op p95, 65.5 MB/s
+tool_args_typical_invalid: 138050.4 ns/op p50, 209729.8 ns/op p95, 14.0 MB/s
+tool_args_typical_control: 137886.2 ns/op p50, 144301.2 ns/op p95, 14.2 MB/s

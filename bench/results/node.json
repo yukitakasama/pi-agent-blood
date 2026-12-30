@@ -1,0 +1,188 @@
+{
+  "runtime": "node",
+  "node": "v24.22.3",
+  "v8": "13.6.233.17-node.63",
+  "platform": "linux",
+  "arch": "arm64",
+  "cpu": "permission-limited in proot; see BENCHMARKS.md",
+  "cpu_count": 8,
+  "upstream": {
+    "name": "@earendil-works/pi-ai",
+    "version": "1.12.0"
+  },
+  "timestamp_utc": "2026-12-30T15:10:08.122Z",
+  "method": {
+    "target_ms": 50,
+    "samples": 31,
+    "warmup_batches": 5,
+    "clock": "performance.now"
+  },
+  "sink": 67562,
+  "results": [
+    {
+      "workload": "repair_small_invalid",
+      "fixture": "small_invalid",
+      "bytes": 104,
+      "iterations_per_sample": 6235,
+      "samples": 31,
+      "ns_per_op_p50": 2689.186367281471,
+      "ns_per_op_p95": 4127.0742582197345,
+      "ops_per_sec": 371859.6866943481,
+      "mb_per_sec": 38.6734074162122
+    },
+    {
+      "workload": "repair_typical_invalid",
+      "fixture": "typical_invalid",
+      "bytes": 1936,
+      "iterations_per_sample": 1071,
+      "samples": 31,
+      "ns_per_op_p50": 45704.8767507004,
+      "ns_per_op_p95": 50897.43604108335,
+      "ops_per_sec": 21879.503262957067,
+      "mb_per_sec": 42.35871831708488
+    },
+    {
+      "workload": "repair_large_invalid",
+      "fixture": "large_invalid",
+      "bytes": 67511,
+      "iterations_per_sample": 100,
+      "samples": 31,
+      "ns_per_op_p50": 1556870.7699999958,
+      "ns_per_op_p95": 1653474.6200000062,
+      "ops_per_sec": 642.3140695229333,
+      "mb_per_sec": 43.36326514756275
+    },
+    {
+      "workload": "repair_typical_control",
+      "fixture": "typical_control",
+      "bytes": 1957,
+      "iterations_per_sample": 455,
+      "samples": 31,
+      "ns_per_op_p50": 48237.36263736334,
+      "ns_per_op_p95": 53411.49670329597,
+      "ops_per_sec": 20730.818297794485,
+      "mb_per_sec": 40.570211408783805
+    },
+    {
+      "workload": "parse_valid_small",
+      "fixture": "small_valid",
+      "bytes": 84,
+      "iterations_per_sample": 25798,
+      "samples": 31,
+      "ns_per_op_p50": 1826.5101170633216,
+      "ns_per_op_p95": 1975.9671292348464,
+      "ops_per_sec": 547492.1768338237,
+      "mb_per_sec": 45.98934285404119
+    },
+    {
+      "workload": "parse_valid_typical",
+      "fixture": "typical_valid",
+      "bytes": 1916,
+      "iterations_per_sample": 1140,
+      "samples": 31,
+      "ns_per_op_p50": 30388.934210525786,
+      "ns_per_op_p95": 32082.253508770806,
+      "ops_per_sec": 32906.71509149639,
+      "mb_per_sec": 63.04926611530709
+    },
+    {
+      "workload": "parse_valid_large",
+      "fixture": "large_valid",
+      "bytes": 67491,
+      "iterations_per_sample": 100,
+      "samples": 31,
+      "ns_per_op_p50": 1022599.2299999961,
+      "ns_per_op_p95": 1069843.0800000096,
+      "ops_per_sec": 977.9002082761237,
+      "mb_per_sec": 65.99946295676386
+    },
+    {
+      "workload": "parse_typical_invalid",
+      "fixture": "typical_invalid",
+      "bytes": 1936,
+      "iterations_per_sample": 379,
+      "samples": 31,
+      "ns_per_op_p50": 138057.23746702398,
+      "ns_per_op_p95": 146206.61477573175,
+      "ops_per_sec": 7243.372519596139,
+      "mb_per_sec": 14.023169197938126
+    },
+    {
+      "workload": "parse_typical_control",
+      "fixture": "typical_control",
+      "bytes": 1957,
+      "iterations_per_sample": 369,
+      "samples": 31,
+      "ns_per_op_p50": 137814.4688346876,
+      "ns_per_op_p95": 155047.9457994606,
+      "ops_per_sec": 7256.132164174493,
+      "mb_per_sec": 14.200250645289483
+    },
+    {
+      "workload": "tool_args_small_invalid",
+      "fixture": "small_invalid",
+      "bytes": 104,
+      "iterations_per_sample": 2086,
+      "samples": 31,
+      "ns_per_op_p50": 16990.043624161408,
+      "ns_per_op_p95": 19938.490891659534,
+      "ops_per_sec": 58858.00072802096,
+      "mb_per_sec": 6.121232075714179
+    },
+    {
+      "workload": "tool_args_valid_small",
+      "fixture": "small_valid",
+      "bytes": 84,
+      "iterations_per_sample": 15997,
+      "samples": 31,
+      "ns_per_op_p50": 1817.711008314105,
+      "ns_per_op_p95": 2014.2190410702842,
+      "ops_per_sec": 550142.4568735393,
+      "mb_per_sec": 46.211966377377294
+    },
+    {
+      "workload": "tool_args_valid_typical",
+      "fixture": "typical_valid",
+      "bytes": 1916,
+      "iterations_per_sample": 1651,
+      "samples": 31,
+      "ns_per_op_p50": 29277.0345245318,
+      "ns_per_op_p95": 33639.333131433916,
+      "ops_per_sec": 34156.464827818556,
+      "mb_per_sec": 65.44378661010036
+    },
+    {
+      "workload": "tool_args_valid_large",
+      "fixture": "large_valid",
+      "bytes": 67491,
+      "iterations_per_sample": 100,
+      "samples": 31,
+      "ns_per_op_p50": 1030077.6899999982,
+      "ns_per_op_p95": 1089815.3900000034,
+      "ops_per_sec": 970.800561654725,
+      "mb_per_sec": 65.52030070663905
+    },
+    {
+      "workload": "tool_args_typical_invalid",
+      "fixture": "typical_invalid",
+      "bytes": 1936,
+      "iterations_per_sample": 357,
+      "samples": 31,
+      "ns_per_op_p50": 138050.42016806625,
+      "ns_per_op_p95": 209729.80112044862,
+      "ops_per_sec": 7243.730216703241,
+      "mb_per_sec": 14.023861699537475
+    },
+    {
+      "workload": "tool_args_typical_control",
+      "fixture": "typical_control",
+      "bytes": 1957,
+      "iterations_per_sample": 346,
+      "samples": 31,
+      "ns_per_op_p50": 137886.17341040433,
+      "ns_per_op_p95": 144301.24277455985,
+      "ops_per_sec": 7252.358777290893,
+      "mb_per_sec": 14.192866127158279
+    }
+  ]
+}

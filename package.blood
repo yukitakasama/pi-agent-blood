@@ -1,0 +1,9 @@
+/// Experimental partial Blood port of Pi's backend: only the completed tool-call JSON
+/// argument parser is ported so far. Not a complete Pi agent.
+/// `pi_ai`: provider-independent Pi AI helpers ported to Blood.
+Package {
+    name: "pi_ai"
+    version: "0.1.0"
+    caps: []
+    deps: []
+}

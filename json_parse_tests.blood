@@ -1,0 +1,238 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 yukitakasama
+// Portions derived from Pi (https://github.com/earendil-works/pi), MIT,
+// Copyright (c) 2026 Earendil Inc.
+
+namespace pi_ai
+
+priv fn parse_ok(raw: str) -> ToolCallArguments {
+    let result = parse_tool_call_arguments(.Some(raw.clone()))
+    assert result.error.is_none()
+    result
+}
+
+priv fn parse_error(raw: str) -> str {
+    let result = parse_tool_call_arguments(.Some(raw.clone()))
+    assert result.arguments.is_object()
+    assert std.text.show(result.arguments) == "{}"
+    result.error ?? ""
+}
+
+test "parse complete JSON and repair invalid escapes" {
+    let result = parse_ok(r#"{"kind":"seek","note":"\url"}"#)
+    assert std.text.show(result.arguments) == r#"{"kind":"seek","note":"\\url"}"#
+}
+
+test "empty, missing and whitespace-only arguments" {
+    let empty = parse_ok("")
+    assert std.text.show(empty.arguments) == "{}"
+    let blank = parse_ok("  \n\t  ")
+    assert std.text.show(blank.arguments) == "{}"
+    let missing = parse_tool_call_arguments(.None)
+    assert missing.error.is_none()
+    assert std.text.show(missing.arguments) == "{}"
+}
+
+
+test "malformed JSON does not keep its valid prefix" {
+    let raw = r#"{"action":"apply","actions":[{"kind":"seek","time":.5}]}"#
+    let err = parse_error(raw)
+    assert err.contains("\n\nReceived arguments:\n")
+    assert err.ends_with(raw)
+}
+
+test "cut-off JSON is not completed" {
+    let raw = r#"{"kind":"seek","clipId":"clip-fl"#
+    let err = parse_error(raw)
+    assert err.ends_with(raw)
+}
+
+test "non-object JSON is rejected with the upstream message" {
+    for raw in ["[1,2]", "null", "1", "true", "\"text\""] {
+        let err = parse_error(raw)
+        assert err.starts_with("Tool arguments must be a JSON object\n\nReceived arguments:\n")
+        assert err.ends_with(raw)
+    }
+}
+
+test "valid unicode escapes decode and invalid ones stay literal" {
+    let good = parse_ok(r#"{"text":"caf\u00e9 \url"}"#)
+    assert std.text.show(good.arguments) == "{\"text\":\"café \\\\url\"}"
+    let bad = parse_ok(r#"{"text":"\url{x}"}"#)
+    assert std.text.show(bad.arguments) == r#"{"text":"\\url{x}"}"#
+    let cut = parse_error(r#"{"text":"ab\u00"#)
+    assert cut.ends_with(r#"{"text":"ab\u00"#)
+}
+
+test "repair leaves valid JSON unchanged" {
+    let valid = r#"{"a":[1,true,null,{"b":"x\ny"}],"c":"\u00e9"}"#
+    assert repair_json(valid) == valid
+    let outside = r#"\abc"#
+    assert repair_json(outside) == outside
+    let formatted = "{\n  \"a\": 1\n}"
+    assert repair_json(formatted) == formatted
+}
+
+test "repair escapes raw control characters inside strings" {
+    assert repair_json("{\"s\":\"a\nb\"}") == r#"{"s":"a\nb"}"#
+    assert repair_json("{\"s\":\"a\tb\"}") == r#"{"s":"a\tb"}"#
+    assert repair_json("{\"s\":\"a\rb\"}") == r#"{"s":"a\rb"}"#
+    assert repair_json("{\"s\":\"a\u{8}b\"}") == r#"{"s":"a\bb"}"#
+    assert repair_json("{\"s\":\"a\u{c}b\"}") == r#"{"s":"a\fb"}"#
+}
+
+test "repair escapes every byte below 0x20" {
+    let hex = "0123456789abcdef"
+    let c = 0u32
+    while c < 32u32 {
+        let input = std.text.Builder.new()
+        input.push_str("{\"s\":\"")
+        input.push_scalar(c)
+        input.push_str("\"}")
+        let expected = std.text.Builder.new()
+        expected.push_str("{\"s\":\"")
+        if c == 8u32 {
+            expected.push_str("\\b")
+        } else if c == 9u32 {
+            expected.push_str("\\t")
+        } else if c == 10u32 {
+            expected.push_str("\\n")
+        } else if c == 12u32 {
+            expected.push_str("\\f")
+        } else if c == 13u32 {
+            expected.push_str("\\r")
+        } else {
+            expected.push_str("\\u00")
+            let hi = (c >> 4u32).to_u64()
+            let lo = (c & 0x0fu32).to_u64()
+            expected.push_byte(hex.byte(hi))
+            expected.push_byte(hex.byte(lo))
+        }
+        expected.push_str("\"}")
+        assert repair_json(input.finish()) == expected.finish()
+        c += 1u32
+    }
+}
+
+test "repair handles invalid and truncated escapes" {
+    assert repair_json(r#"{"s":"\q"}"#) == r#"{"s":"\\q"}"#
+    assert repair_json(r#"{"s":"\u12"}"#) == r#"{"s":"\\u12"}"#
+    assert repair_json(r#"{"s":"\u123g"}"#) == r#"{"s":"\\u123g"}"#
+    assert repair_json(r#"{"s":"\u00E9"}"#) == r#"{"s":"\u00E9"}"#
+    assert repair_json(r#"{"s":"a\\b"}"#) == r#"{"s":"a\\b"}"#
+    assert repair_json(r#"{"s":"a\"#) == r#"{"s":"a\\"#
+}
+
+test "repair keeps non-ASCII text and outside-string escapes" {
+    let text = "{\"s\":\"héllo 😀 世界\"}"
+    assert repair_json(text) == text
+    let outside = "{\"a\":1}\n\n"
+    assert repair_json(outside) == outside
+    assert repair_json(r#"{"s":"a\\"}"#) == r#"{"s":"a\\"}"#
+}
+
+test "repair is idempotent" {
+    let samples = [
+        r#"{"s":"\url"}"#,
+        r#"{"s":"\u12"}"#,
+        r#"{"s":"\q"}"#,
+        r#"{"s":"a\\b"}"#,
+        "{\"s\":\"a\nb\"}",
+        r#"{"s":"a\"#,
+    ]
+    for sample in samples {
+        let once = repair_json(sample)
+        assert repair_json(once) == once
+    }
+}
+
+test "repair only touches strings" {
+    assert repair_json(r#"abc\q"#) == r#"abc\q"#
+    assert repair_json("a\nb") == "a\nb"
+    assert repair_json(r#""\q""#) == r#""\\q""#
+}
+
+
+priv fn nested_arrays(depth: u64) -> str {
+    let b = std.text.Builder.new()
+    let i = 0u64
+    while i < depth {
+        b.push_str("[")
+        i += 1u64
+    }
+    b.push_str("1")
+    i = 0u64
+    while i < depth {
+        b.push_str("]")
+        i += 1u64
+    }
+    b.finish()
+}
+
+test "valid surrogate pairs decode; lone surrogates become replacement characters" {
+    let pair = parse_ok(r#"{"s":"\ud83d\ude00"}"#)
+    assert std.text.show(pair.arguments) == "{\"s\":\"\u{1f600}\"}"
+    let lone = parse_ok(r#"{"s":"\ud800"}"#)
+    assert std.text.show(lone.arguments) == "{\"s\":\"\u{fffd}\"}"
+}
+
+test "std.json refuses nesting past its 128-level limit" {
+    let at_limit = try {
+        let _ = parse_json_with_repair(nested_arrays(128u64))?
+        true
+    } catch {
+        std.json.Bad { .. } => false
+    }
+    let past_limit = try {
+        let _ = parse_json_with_repair(nested_arrays(129u64))?
+        true
+    } catch {
+        std.json.Bad { .. } => false
+    }
+    assert at_limit
+    assert !past_limit
+}
+
+test "embedded benchmark fixtures match the generated manifest" {
+    assert fixture_small_valid().len() == 84u64
+    assert fixture_small_invalid().len() == 104u64
+    assert fixture_typical_valid().len() == 1916u64
+    assert fixture_typical_invalid().len() == 1936u64
+    assert fixture_typical_control().len() == 1957u64
+    assert fixture_large_valid().len() == 67491u64
+    assert fixture_large_invalid().len() == 67511u64
+}
+
+test "embedded invalid and control fixtures need repair and parse" {
+    let invalid = parse_ok(fixture_typical_invalid())
+    assert invalid.arguments.is_object()
+    assert repair_json(fixture_typical_invalid()) != fixture_typical_invalid()
+    let control = parse_ok(fixture_typical_control())
+    assert control.arguments.is_object()
+    assert repair_json(fixture_typical_control()) != fixture_typical_control()
+}
+
+
+test "std.json Value keeps duplicate keys and exact number text" {
+    let dup = parse_json_with_repair(r#"{"a":1,"a":2}"#)?
+    assert std.text.show(dup) == r#"{"a":1,"a":2}"#
+    let numbers = parse_json_with_repair(r#"{"n":1.0,"e":1e3,"neg":-0}"#)?
+    assert std.text.show(numbers) == r#"{"n":1.0,"e":1e3,"neg":-0}"#
+}
+
+test "deeply nested JSON returns a parse error instead of crashing" {
+    let deep = std.text.Builder.new()
+    let i = 0u64
+    while i < 512u64 {
+        deep.push_str("[")
+        i += 1u64
+    }
+    deep.push_str("1")
+    i = 0u64
+    while i < 512u64 {
+        deep.push_str("]")
+        i += 1u64
+    }
+    let result = parse_tool_call_arguments(.Some(deep.finish()))
+    assert result.arguments.is_object()
+}
