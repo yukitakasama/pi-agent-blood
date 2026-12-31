@@ -1,130 +1,89 @@
 # pi-agent-blood
 
-> **Experimental partial backend port — not a complete Pi package and not a Pi
-> agent.** This repository currently contains one small module: the completed
-> tool-call JSON argument parser from Pi AI. It does not implement streaming
-> parsing, providers, an agent loop, tools, sessions, or the `pi` application.
+Blood port of [Pi](https://github.com/earendil-works/pi) — the Pi coding agent
+and its backend packages. The upstream TypeScript source is vendored as a
+pinned snapshot under `upstream/pi/`, and the port lives in a Blood workspace
+under `packages/`, one Blood package per upstream package (added as porting
+progresses).
 
-The package is `pi_ai` (Blood namespace `pi_ai`). It is pure: no services,
-capabilities, FFI, network, filesystem access, or package dependencies.
+> **Status: experimental, early.** Only one module is ported so far: the
+> completed tool-call JSON argument parser from `@earendil-works/pi-ai`
+> (`packages/ai/src/utils/json_parse.blood`). This repository is not yet a
+> working Pi agent. See [PORTING.md](PORTING.md) for the package-by-package
+> status.
 
-Implemented:
+## Layout
 
-- `repair_json` — Pi's `repairJson`: escape raw control characters inside JSON
-  strings and double backslashes before invalid/truncated escapes.
-- `parse_json_with_repair` — Pi's `parseJsonWithRepair` logic, returning
-  `std.json.Value`.
-- `parse_tool_call_arguments` — Pi's completed-call parser: parse an optional
-  JSON argument string, accept only a JSON object, and return either the object
-  or an error string that includes the received text.
+| Path | Purpose |
+|---|---|
+| `workspace.blood` | Blood workspace definition; members are the port packages under `packages/*` |
+| `packages/ai/` | Blood port of upstream `packages/ai` (`@earendil-works/pi-ai`), Blood package `pi_ai` |
+| `upstream/pi/` | Pinned, read-only snapshot of `earendil-works/pi` at commit `58ac65df2476a35430267a9d0c77fb9f9cb9a5a4` |
+| `PORTING.md` | Upstream-to-Blood package map, status, naming and porting workflow |
+| `upstream/README.md` | Source of the snapshot, pinned revision, and how to refresh it |
+| `LICENSE` | MIT license for this repository |
+| `packages/*/NOTICE` | Adaptation notices for code derived from Pi |
 
-Not implemented here: `parseStreamingJson`, `StreamingJsonParser`, partial-JSON
-recovery, message/tool types, `transformMessages`, provider clients, SSE,
-streaming event reduction, the agent loop, sessions, compaction, or anything UI
-related. The frontend experiment lives in a separate repository,
-`yukitakasama/pi-tui-blood`.
+## Current port: `pi_ai`
 
-Source baseline: [Pi](https://github.com/earendil-works/pi),
-`@earendil-works/pi-ai` 1.12.0, commit
-`6549fef836a13f6e9e8a073761c809616e5dd19a`, `packages/ai/src/utils/json-parse.ts`.
-Status: experimental, targets Blood v0.0.25. MIT licensed; see [NOTICE](NOTICE)
-for the adapted upstream file and [MODULE.md](MODULE.md) for behavioral
-divergences.
+`packages/ai/` contains the completed-call JSON argument parser ported from
+`upstream/pi/packages/ai/src/utils/json-parse.ts`:
 
-## API
+- `repair_json` — escape raw control characters and bad/truncated escapes inside JSON strings.
+- `parse_json_with_repair` — strict parse first, repair-and-reparse on failure.
+- `parse_tool_call_arguments` — accept only a JSON object, return it or an error string with the received text.
+- `ToolCallArguments` — result struct.
 
-```blood
-namespace pi_ai
+Streaming parsing (`parseStreamingJson`, `StreamingJsonParser`), message/tool
+types, providers, the agent loop, sessions, TUI, and the rest of Pi are **not
+ported yet**. Details and behavioral divergences are in
+[packages/ai/MODULE.md](packages/ai/MODULE.md); benchmarks are in
+[packages/ai/BENCHMARKS.md](packages/ai/BENCHMARKS.md).
 
-pub fn repair_json(text: str) -> str
+## Checks and tests
 
-pub fn parse_json_with_repair(text: str) -> std.json.Value fails { std.json.Bad }
-
-pub struct ToolCallArguments {
-    pub arguments: std.json.Value
-    pub error: Option<str>
-}
-
-pub fn parse_tool_call_arguments(text: Option<str>) -> ToolCallArguments
-```
-
-`parse_tool_call_arguments` always returns a JSON object in `arguments`: on
-failure it is the empty object and `error` is present. A missing option,
-empty text, and whitespace-only text return the empty object with no error. No
-prefix of a cut-off document is retained.
-
-Example host usage:
-
-```blood
-let result = pi_ai.parse_tool_call_arguments(.Some(arguments_text))
-match result.error {
-    .None => {
-        // result.arguments is a std.json.Value.Object; validate its fields.
-    },
-    .Some(message) => {
-        // message ends with "\n\nReceived arguments:\n" plus the original text.
-    },
-}
-```
-
-`repair_json` only edits inside double-quoted JSON strings. Text outside strings
-is copied unchanged. On a valid JSON document it normally returns the input
-unchanged; use `parse_json_with_repair` for the strict-first parse behavior.
-
-## Behavior notes
-
-- `parse_json_with_repair` first parses strictly. Only if that fails **and**
-  `repair_json` changed the text does it parse the repaired text. If repair did
-  not change the input, the original `std.json.Bad` is returned.
-- `parse_tool_call_arguments` rejects arrays, `null`, numbers, strings, and
-  booleans with the fixed message `Tool arguments must be a JSON object\n\nReceived arguments:\n`
-  followed by the input.
-- The error text for malformed JSON uses Blood's `std.json.Bad` description, not
-  V8's `JSON.parse` wording. The fixed non-object message is identical to
-  upstream.
-- Blood uses `std.json.Value` rather than TypeScript values. Object members keep
-  insertion order and duplicate keys; numbers keep their exact source text;
-  unpaired surrogates are replaced with U+FFFD; `std.json` rejects more than 128
-  nested containers. These and the remaining differences are documented in
-  [MODULE.md](MODULE.md).
-
-## Tests
+Run from the repository root (the workspace covers every member):
 
 ```sh
-export PATH=/root/.local/blood/v0.0.25:$PATH
+export PATH="<blood-install-dir>/bin:$PATH"   # adjust for your machine
 blood check
-blood test
-blood test --release
+blood test --engine vm   # runs without Clang
+blood test               # AOT tests; requires Clang 16+ (and MSVC/Windows SDK on Windows)
 blood lint
 ```
 
-The suite ports upstream's five `parseToolCallArguments` cases and adds cases for
-all 32 raw control characters, valid/invalid/truncated escapes, text inside and
-outside strings, Unicode and surrogate pairs, idempotence, valid-JSON identity,
-empty/missing input, non-object rejection, truncated input, the `std.json`
-depth limit, and embedded benchmark fixtures.
+The port targets Blood v0.0.25. Locally verified with Blood 0.0.23:
+`blood check` passes and `blood test --engine vm` runs all 19 `pi_ai` tests
+(19 passed). AOT/release tests were not run here because Clang is not
+installed in this environment.
 
-## Benchmarks
+## Upstream baseline
 
-`bench/` compares this module with the pinned upstream package on identical
-fixtures. See [BENCHMARKS.md](BENCHMARKS.md) for the environment, commands,
-workloads, full p50/p95 table, and caveats. Raw results are in
-`bench/results/`. In the recorded pinned run, Blood's p50 was faster on every
-measured row (1.61x to 9.77x); this is a module microbenchmark, not an agent-level
-claim.
+`upstream/pi/` is a full working-tree snapshot of
+[`earendil-works/pi`](https://github.com/earendil-works/pi) at commit
+`58ac65df2476a35430267a9d0c77fb9f9cb9a5a4` (2026-12-31, all packages at
+version 1.12.0), exported with `git archive` and without its own `.git`.
+Although the first ported module was written against commit
+`6549fef836a13f6e9e8a073761c809616e5dd19a`, `packages/ai/src/utils/json-parse.ts`
+is byte-identical between that commit and the snapshot baseline. Treat
+`upstream/pi/` as read-only reference; never edit files there.
 
-## Repository layout
+## Adding ports
 
-- `json_parse.blood` — the ported module.
-- `json_parse_tests.blood` — tests.
-- `bench/` — fixture generator, shared fixtures, Blood benchmarks, pinned Node
-  baseline, and raw results.
-- `MODULE.md` — upstream mapping and behavioral divergences.
-- `BENCHMARKS.md` — performance results and method.
-- `LICENSE`, `NOTICE` — licensing and adaptation notice.
+1. Pick the next upstream package/module from [PORTING.md](PORTING.md).
+2. Create `packages/<upstream-dir>/package.blood` (it is picked up by the
+   `packages/*` workspace glob) and mirror upstream relative source paths under
+   `src/` with `.blood` files.
+3. Port upstream tests into sibling `*_tests.blood` files; keep fixtures in
+   step with the upstream ones.
+4. Record module mapping and deliberate divergences in `MODULE.md` and add a
+   `NOTICE` file for adapted code.
+5. Run `blood check`, `blood test --engine vm` (and AOT tests where Clang is
+   available) from the repository root.
 
 ## License
 
-MIT. Portions are adapted from Pi, Copyright (c) 2026 Earendil Inc., licensed
-under the MIT License. See [LICENSE](LICENSE), [NOTICE](NOTICE), and
-[BENCHMARKS.md](BENCHMARKS.md).
+MIT — see [LICENSE](LICENSE). Portions are adapted from Pi,
+Copyright (c) 2026 Earendil Inc., licensed under the MIT License; the upstream
+license is also preserved at `upstream/pi/LICENSE`. See the per-package
+`NOTICE` files for the exact upstream files adapted.

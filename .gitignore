@@ -7,5 +7,5 @@ node_modules/
 *.exp
 *.o
 *.obj
-bench/.baseline/
-bench/*.log
+packages/*/bench/.baseline/
+packages/*/bench/*.log
