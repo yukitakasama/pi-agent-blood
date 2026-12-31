@@ -21,8 +21,9 @@ optimization you notice is a follow-up, not part of this change.
 
 ## Preconditions — check every one, report failures
 
-- `git switch main && git pull`; the port commit is on `main`; the tree is
-  clean.
+- The main worktree is on `main` and clean; `git switch main && git pull
+  --ff-only`; the port commit is on `main`. Work itself happens in a new linked
+  worktree, never in the main worktree.
 - The module passes `blood check` and `blood test --engine vm`.
 - `blood` and `node` are installed; record both versions.
 - The upstream source for the module is in `upstream/pi/`; the upstream npm
@@ -44,8 +45,17 @@ optimization you notice is a follow-up, not part of this change.
    Use the fields of `.github/ISSUE_TEMPLATE/claim.yml` with Kind `benchmark`,
    the upstream path, the Blood module, Owner, Branch `bench/<pkg>/<module>`,
    and the workloads planned. If the claim is taken, stop and report it. Then
-   `git switch -c bench/<pkg>/<module>` from up-to-date `main` and add
-   `claims/<pkg>-<module>-bench.md` (see `claims/README.md`).
+   create the task worktree in the main worktree and move into it:
+
+   ```sh
+   git fetch origin
+   git switch main && git pull --ff-only
+   git worktree add ../pi-agent-blood-bench-<pkg>-<module> -b bench/<pkg>/<module> main
+   cd ../pi-agent-blood-bench-<pkg>-<module>
+   ```
+
+   Add `claims/<pkg>-<module>-bench.md` there (see `claims/README.md`). Every
+   later step runs in this worktree; the main worktree stays on `main`.
 2. **Workloads.** One workload per behavior worth measuring: valid, invalid,
    large, control-character, boundary — whatever the module handles. Build
    fixtures once with `bench/generate.mjs`, keep them small enough to commit,
@@ -81,10 +91,13 @@ optimization you notice is a follow-up, not part of this change.
    for this package. Re-run `blood check` and `blood test --engine vm`. Check
    that the doc numbers match the raw JSON.
 10. **Commit and PR.** Subject:
-    `bench(<pkg>): measure <module> against upstream`. Push the branch and open
-    a PR whose body says `Closes #<claim issue>` and whose diff is benchmark
-    code, data and docs only; CI must be green. If the benchmark is abandoned,
-    comment why and close the claim issue.
+    `bench(<pkg>): measure <module> against upstream`. Push the branch from the
+    task worktree and open a PR whose body says `Closes #<claim issue>` and
+    whose diff is benchmark code, data and docs only; CI must be green. After
+    the PR merges, update the main worktree (`git switch main && git pull
+    --ff-only`) and remove the task worktree and branch. If the benchmark is
+    abandoned, comment why, close the claim issue, and remove the worktree and
+    branch.
     Report a short table (workload, Blood p50, Node p50, speedup) plus the main
     caveats.
 

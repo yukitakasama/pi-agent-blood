@@ -1,16 +1,19 @@
 # Prompt: review a pending port commit
 
 Use this prompt after a porting session has stopped at its local commit on a
-`port/...` branch. The review is read-only and ends with a verdict; only a PASS
-may be pushed afterwards.
+`port/...` branch in a linked task worktree. The review is read-only and ends
+with a verdict; only a PASS may be pushed afterwards. The main worktree is not
+touched.
 
 Invocation template:
 
 ```text
-Review branch <branch> (commit <sha>) using prompts/review.md.
+Review branch <branch> (commit <sha>, worktree <path>) using prompts/review.md.
 ```
 
-If the branch is not named, use the current branch and `git log main..HEAD`.
+If the branch is not named, find the task worktree with `git worktree list` and
+use its branch. Run every review command inside that worktree (`cd <path>`
+first): the main worktree stays on `main`.
 
 ## Role
 
@@ -21,7 +24,9 @@ a missing or conflicting claim. You do not edit files, commit, push, or merge.
 
 ## Inputs to read
 
-- `git status --short` (record whether the tree is clean)
+- task worktree path, branch and commit (`git worktree list`, `git status
+  --short`; record whether the tree is clean); the main worktree must still be
+  on `main`
 - `git log main..HEAD --oneline` and `git diff main...HEAD`
 - every file in the diff, read in full
 - the upstream source each ported file maps to, read in full under
@@ -64,12 +69,14 @@ nothing to report, say so in one line.
    and accurate; `NOTICE` lists adapted files; `PORTING.md` status is honest
    (partial stays partial); `README.md` summary matches reality; no benchmark
    claims without numbers.
-6. **Builds and tests** — run from the repository root and record the result:
-   `blood check`, `blood lint`, `blood test --engine vm`, and `blood test` and
-   `blood test --release` when Clang is available. Report the Blood version you
-   used. A failure is a blocking finding.
-7. **Hygiene** — commit subject and body, including `Refs #<claim issue>`; no
-   unrelated formatting; no leftover debug output; no secrets.
+6. **Builds and tests** — run from the task worktree root and record the
+   result: `blood check`, `blood lint`, `blood test --engine vm`, and
+   `blood test` and `blood test --release` when Clang is available. Report the
+   Blood version you used. A failure is a blocking finding.
+7. **Hygiene** — work is in the task worktree on the expected branch and the
+   main worktree is on a clean `main`; commit subject and body, including
+   `Refs #<claim issue>`; no unrelated formatting; no leftover debug output; no
+   secrets.
 
 ## Report format
 
@@ -111,10 +118,10 @@ blocking problem to a nit to make a PASS.
 ## After the verdict
 
 - **NEEDS WORK** — stop. Report the findings to the user. Do not fix the code
-  yourself. The porting session fixes them on the same branch, and a new review
-  runs.
+  yourself. The porting session fixes them in the same task worktree and branch,
+  and a new review runs.
 - **PASS** — do not push yet. Wait until the user asks to ship. When the user
-  asks (and only then):
+  asks (and only then), run from the task worktree of the branch:
 
   ```sh
   git push -u origin <branch>
@@ -123,4 +130,7 @@ blocking problem to a nit to make a PASS.
 
   The PR body contains the draft above, the verdict line, the checks and
   `Closes #<claim issue>` so the claim closes when the PR merges. CI must be
-  green before merge. Do not merge unless the user asks you to.
+  green before merge. Do not merge unless the user asks you to. After the PR
+  merges, the main worktree is updated with `git switch main && git pull
+  --ff-only`, and the task worktree and branch are removed; nothing is ever
+  merged by copying files into the main worktree.

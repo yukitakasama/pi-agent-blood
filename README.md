@@ -66,20 +66,27 @@ blood test --release     # optimised AOT tests
 
 CI runs the same commands on `ubuntu-latest` with Blood 0.0.25
 (`.github/workflows/ci.yml`). The port targets Blood v0.0.25; locally verified
-with Blood 0.0.23 (no Clang): `blood check` and `blood lint` pass and
-`blood test --engine vm` runs all 19 `pi_ai` tests (19 passed).
+with Blood 0.0.25 and Clang 23 (Windows): `blood check` passes, `blood lint`
+reports 0 findings, and `blood test --engine vm`, `blood test` and
+`blood test --release` each run 19 `pi_ai` tests (19 passed). The local Windows
+environment is described in [docs/local-testing.md](docs/local-testing.md).
 
 ## Workflow
 
 First claim the module so two people do not port the same file: check open
 `claim` issues (`gh issue list --state open --label claim`) and `claims/`, open
 a `claim` issue from `.github/ISSUE_TEMPLATE/claim.yml`, and add
-`claims/<pkg>-<module>.md` to the work branch. Then port one module at a time on
-a `port/<pkg>/<module>` branch and stop at a local commit. An independent review session passes the commit or sends it back; only
-after PASS is the branch pushed and opened as a pull request, and `main` changes
-only through a merged PR. After merge, a benchmark compares the module with the
-upstream TypeScript implementation on Node and records the result. Prompts live
-in [prompts/](prompts/); the gates and commit rules are in
+`claims/<pkg>-<module>.md` to the work branch. Then create a linked worktree for
+the task (`git worktree add ../pi-agent-blood-<slug> -b port/<pkg>/<module> main`)
+- code is never written in the main worktree, which stays on `main` and clean.
+Port one module at a time there and stop at a local commit. An independent
+review session reads the task worktree, passes the commit or sends it back;
+only after PASS is the branch pushed and opened as a pull request, and `main`
+changes only through a merged PR. After the merge the main worktree is
+fast-forwarded (`git pull --ff-only`) and the task worktree is removed. After
+merge, a benchmark compares the module with the upstream TypeScript
+implementation on Node and records the result. Prompts live in
+[prompts/](prompts/); the gates and commit rules are in
 [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/workflow.md](docs/workflow.md);
 benchmark conventions are in [docs/benchmarking.md](docs/benchmarking.md).
 For the local build/install/test environment (`pi-blood` launcher, separate
