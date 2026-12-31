@@ -47,6 +47,20 @@ order:
 `evals` and the `apps/*` GUI applications come last and may stay in separate
 repositories until the core packages exist.
 
+## Lifecycle and prompts
+
+Each module follows the same lifecycle; the prompts live in `prompts/`:
+
+1. `prompts/port-module.md` - port one module, run the checks, commit locally
+   (no push).
+2. `prompts/review.md` - fresh-session read-only review against `upstream/pi/`;
+   only a PASS may be pushed and opened as a PR.
+3. `prompts/benchmark.md` - after the PR is merged, compare the module with
+   upstream on Node and record the result.
+
+Gates and commit rules: `CONTRIBUTING.md` and `docs/workflow.md`; benchmark
+conventions: `docs/benchmarking.md`.
+
 ## Conventions
 
 - **Workspace:** `workspace.blood` lists `packages/*`; a directory becomes a
@@ -80,10 +94,13 @@ From the repository root:
 
 ```sh
 blood check
-blood test --engine vm   # no Clang needed; runs all workspace tests
-blood test               # AOT / release verification where Clang 16+ is installed
 blood lint
+blood test --engine vm   # no Clang needed; runs all workspace tests
+blood test               # AOT tests; requires Clang 16+
+blood test --release     # optimised AOT tests
 ```
 
-Update `PORTING.md` status and the root `README.md` summary when a package
-reaches a new milestone.
+CI runs all of these on `ubuntu-latest` with Blood 0.0.25
+(`.github/workflows/ci.yml`). Update `PORTING.md` status and the root
+`README.md` summary when a package reaches a new milestone; benchmarks are
+recorded separately as described in `docs/benchmarking.md`.

@@ -1,5 +1,7 @@
 # pi-agent-blood
 
+[![CI](https://github.com/yukitakasama/pi-agent-blood/actions/workflows/ci.yml/badge.svg)](https://github.com/yukitakasama/pi-agent-blood/actions/workflows/ci.yml)
+
 Blood port of [Pi](https://github.com/earendil-works/pi) — the Pi coding agent
 and its backend packages. The upstream TypeScript source is vendored as a
 pinned snapshot under `upstream/pi/`, and the port lives in a Blood workspace
@@ -23,6 +25,12 @@ progresses).
 | `upstream/README.md` | Source of the snapshot, pinned revision, and how to refresh it |
 | `LICENSE` | MIT license for this repository |
 | `packages/*/NOTICE` | Adaptation notices for code derived from Pi |
+| `CONTRIBUTING.md` | Setup, ground rules, local checks, commit and PR rules |
+| `docs/workflow.md` | Module lifecycle, review gates, PR and benchmark gates |
+| `docs/benchmarking.md` | Benchmark harness layout, method rules, record format |
+| `prompts/port-module.md` | Prompt: port one module, ending at a local commit |
+| `prompts/review.md` | Prompt: independent review of a pending port commit |
+| `prompts/benchmark.md` | Prompt: post-merge benchmark and record |
 
 ## Current port: `pi_ai`
 
@@ -47,15 +55,27 @@ Run from the repository root (the workspace covers every member):
 ```sh
 export PATH="<blood-install-dir>/bin:$PATH"   # adjust for your machine
 blood check
+blood lint
 blood test --engine vm   # runs without Clang
 blood test               # AOT tests; requires Clang 16+ (and MSVC/Windows SDK on Windows)
-blood lint
+blood test --release     # optimised AOT tests
 ```
 
-The port targets Blood v0.0.25. Locally verified with Blood 0.0.23:
-`blood check` passes and `blood test --engine vm` runs all 19 `pi_ai` tests
-(19 passed). AOT/release tests were not run here because Clang is not
-installed in this environment.
+CI runs the same commands on `ubuntu-latest` with Blood 0.0.25
+(`.github/workflows/ci.yml`). The port targets Blood v0.0.25; locally verified
+with Blood 0.0.23 (no Clang): `blood check` and `blood lint` pass and
+`blood test --engine vm` runs all 19 `pi_ai` tests (19 passed).
+
+## Workflow
+
+Port one module at a time on a `port/<pkg>/<module>` branch and stop at a local
+commit. An independent review session passes the commit or sends it back; only
+after PASS is the branch pushed and opened as a pull request, and `main` changes
+only through a merged PR. After merge, a benchmark compares the module with the
+upstream TypeScript implementation on Node and records the result. Prompts live
+in [prompts/](prompts/); the gates and commit rules are in
+[CONTRIBUTING.md](CONTRIBUTING.md) and [docs/workflow.md](docs/workflow.md);
+benchmark conventions are in [docs/benchmarking.md](docs/benchmarking.md).
 
 ## Upstream baseline
 
@@ -70,7 +90,7 @@ is byte-identical between that commit and the snapshot baseline. Treat
 
 ## Adding ports
 
-1. Pick the next upstream package/module from [PORTING.md](PORTING.md).
+1. Pick the next upstream package/module from [PORTING.md](PORTING.md). Use [prompts/port-module.md](prompts/port-module.md) for the port, [prompts/review.md](prompts/review.md) for the review before any push, and [prompts/benchmark.md](prompts/benchmark.md) after the PR merges.
 2. Create `packages/<upstream-dir>/package.blood` (it is picked up by the
    `packages/*` workspace glob) and mirror upstream relative source paths under
    `src/` with `.blood` files.
