@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 yukitakasama
+// Portions derived from Pi (https://github.com/earendil-works/pi), MIT,
+// Copyright (c) 2026 Earendil Inc.
+
+/// Stored-telemetry data types ported from Pi Telemetry's index.ts.
+/// Only the data types `render.ts` imports are ported here: `StoredSpan`,
+/// `SpanStatus`, `SpanAttributes` and `AttributeValue`, plus named structs for
+/// its inline event and link shapes. The context, span, store, metrics,
+/// propagation and typed-schema contracts are not ported yet.
+namespace pi_telemetry
+
+/// An attribute value: a scalar or a homogeneous array of scalars.
+/// Upstream: `string | number | boolean | readonly string[] | readonly number[] | readonly boolean[]`.
+pub enum AttributeValue {
+    Str(str)
+    Num(f64)
+    Bool(bool)
+    Strs(Vec<str>)
+    Nums(Vec<f64>)
+    Bools(Vec<bool>)
+}
+
+// SpanAttributes (upstream `Record<string, AttributeValue | undefined>`) is
+// represented as `std.Map<str, Option<AttributeValue>>`; insertion order is
+// preserved by `std.Map`, and `Option.None` represents an explicit `undefined`
+// value, which upstream's `Object.entries` keeps and renders as `key=undefined`.
+
+pub struct SpanError {
+    pub name: str
+    pub message: str
+}
+
+/// Upstream: `{ status: "ok" } | { status: "error"; error?: { name; message } }`.
+pub enum SpanStatus {
+    Ok
+    Error(Option<SpanError>)
+}
+
+/// One recorded event. Upstream keeps this shape inline in `StoredSpan`.
+pub struct StoredSpanEvent {
+    pub name: str
+    /// Milliseconds relative to the span start.
+    pub time_ms: f64
+    pub attributes: std.Map<str, Option<AttributeValue>>
+}
+
+/// One link to another span. Upstream keeps this shape inline in `StoredSpan`.
+pub struct StoredSpanLink {
+    pub trace_id: str
+    pub span_id: str
+    pub attributes: Option<std.Map<str, Option<AttributeValue>>>
+}
+
+/// A settled span snapshot, independent of the recording adapter.
+/// Times are milliseconds at microsecond resolution; event times are relative
+/// to span start.
+pub struct StoredSpan {
+    pub id: str
+    pub trace_id: str
+    pub parent_id: Option<str>
+    pub name: str
+    /// Wall-clock milliseconds since the epoch (`telemetryNow`).
+    pub started_ms: f64
+    pub ended_ms: f64
+    pub attributes: std.Map<str, Option<AttributeValue>>
+    pub events: Vec<StoredSpanEvent>
+    pub links: Vec<StoredSpanLink>
+    pub status: SpanStatus
+}
