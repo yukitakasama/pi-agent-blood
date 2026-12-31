@@ -4,24 +4,40 @@ The lifecycle of one ported module, with the gate that must pass before moving
 to the next stage. Prompts that drive each stage are in `prompts/`.
 
 ```
-upstream module -> port (local commit) -> review -> PR + CI -> merge -> benchmark + record
+claim (issue) -> port (local commit) -> review -> PR + CI -> merge -> benchmark + record
                        ^                  |
                        +--- NEEDS WORK ---+
 ```
 
 ## Stages
 
-### 0. Choose the module
+### 0. Choose and claim the module
 
 Pick the next module from the order in `PORTING.md`. A module is one upstream
 source file plus its tests, or a small group that shares types and cannot be
 ported separately. If the module depends on unported modules, port those first
 or state the dependency in the report instead of stubbing it.
 
+Before writing code, make sure nobody else holds the module and claim it:
+
+```sh
+gh issue list --state open --label claim --limit 100 --json number,title,body
+ls claims/
+```
+
+An open `claim` issue means that module is taken, even when no branch or PR is
+visible yet. Open a claim issue (`.github/ISSUE_TEMPLATE/claim.yml`) with the
+`claim` label and title `claim: <pkg>/<module>`; the issue is the live board.
+Add `claims/<pkg>-<module>.md` to the work branch; it is the durable record in
+the repository. If the module is already claimed by someone else, stop and
+report the issue number. If you abandon a claim, comment why and close the
+issue. Rules are in [Claims](#claims).
+
 ### 1. Port — `prompts/port-module.md`
 
 - Branch `port/<pkg>/<module>` from up-to-date `main`.
-- Port source and tests; update the package docs.
+- Port source and tests; update the package docs and add
+  `claims/<pkg>-<module>.md` with the claim issue number.
 - Run the local checks.
 - Commit locally and **stop**. No push, no PR.
 - If AOT checks cannot run locally (no Clang), say so in the report; CI runs
@@ -50,16 +66,43 @@ is fine.
 ### 4. Benchmark — `prompts/benchmark.md`
 
 After the PR is merged, optionally measure the merged module against the
-upstream TypeScript implementation on Node and record the result. The record
-ships in a `bench/<pkg>/<module>` PR whose diff is documentation and benchmark
-data only; CI must still pass.
+upstream TypeScript implementation on Node and record the result. A benchmark is
+claimed too: a `claim` issue titled `claim: bench <pkg>/<module>` with
+`Kind: benchmark`, and `claims/<pkg>-<module>-bench.md` in the branch. The
+record ships in a `bench/<pkg>/<module>` PR whose body says
+`Closes #<claim issue>` and whose diff is documentation and benchmark data
+only; CI must still pass.
+
+## Claims
+
+A claim has two parts with one lifecycle:
+
+| Part | Where | Purpose |
+|---|---|---|
+| Claim issue | GitHub, label `claim`, title `claim: <pkg>/<module>` (benchmark: `claim: bench <pkg>/<module>`, `Kind: benchmark`) | Live board for everyone: `gh issue list --state open --label claim` |
+| Claim file | `claims/<pkg>-<module>.md` (benchmark: `claims/<pkg>-<module>-bench.md`) in the work branch | Durable record in the repo; format in `claims/README.md` |
+
+Rules:
+
+- One module, one open claim. Never start a module whose claim issue is open
+  under another owner.
+- Open the claim issue before writing code. The claim file lands with the work
+  and names the issue number.
+- The PR body says `Closes #<issue>` so the claim closes when the PR merges.
+- Abandoned work: comment why on the issue and close it, so someone else can
+  take the module.
+- The claim covers the upstream path(s) in the issue. If the scope changes,
+  edit the issue and the claim file before continuing.
 
 ## Review gates
 
 A PASS requires all of the following. Cite `file:line` for every finding.
 
-1. **Scope** — one module; nothing outside the package and its docs changed; no
-   edits under `upstream/pi/`.
+1. **Claim and scope** — the module has an open `claim` issue with the right
+   title, label and owner; no other open claim covers the same upstream
+   file(s); the branch carries a matching `claims/<pkg>-<module>.md`; the PR
+   body will say `Closes #<issue>`; one module only; nothing outside the
+   package and its docs changed; no edits under `upstream/pi/`.
 2. **Parity** — the reviewer has read the upstream source in full next to the
    port. Behavior matches: accepted input, rejected input, error text and shape,
    ordering, limits, state machines, edge cases (empty, malformed,

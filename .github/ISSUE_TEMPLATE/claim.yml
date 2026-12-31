@@ -1,0 +1,64 @@
+name: Module claim
+description: Claim a module (or its benchmark) before starting, so two people do not port the same thing.
+title: "claim: <pkg>/<module>"
+labels: ["claim"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Open this issue **before** writing code and keep it open until the work is merged.
+        Check open `claim` issues and `claims/` first: an open claim means the module is taken.
+        The pull request that lands the work must say `Closes #<this issue>` in its body.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - port
+        - benchmark
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: upstream
+    attributes:
+      label: Upstream path
+      description: File(s) under upstream/pi/ being ported.
+      placeholder: packages/ai/src/utils/streaming-json-parser.ts
+    validations:
+      required: true
+  - type: input
+    id: blood
+    attributes:
+      label: Blood target
+      description: Path(s) under packages/ where the port will live.
+      placeholder: packages/ai/src/utils/streaming_json_parser.blood
+    validations:
+      required: true
+  - type: input
+    id: owner
+    attributes:
+      label: Owner
+      description: GitHub handle (or agent/session name) doing the work.
+      placeholder: your-handle
+    validations:
+      required: true
+  - type: input
+    id: branch
+    attributes:
+      label: Branch
+      placeholder: port/ai/streaming-json-parser
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and notes
+      description: What is included, what is out of scope, unported dependencies.
+    validations:
+      required: false
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before opening
+      options:
+        - label: I checked open `claim` issues and `claims/`; nobody else holds this module.
+          required: true
