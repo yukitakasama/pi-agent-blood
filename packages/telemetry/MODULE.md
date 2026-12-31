@@ -78,9 +78,9 @@ pub struct StoredSpan {
   `Array.prototype.sort` treating a NaN comparator result as `+0`.
 - A span whose `parent_id` is absent or names no deduplicated span is a root.
   As upstream, `parent_id` pointing at an id of the same span makes that span
-  a child of itself and therefore it is not a root (it never appears as a
-  root line); this follows from the parent lookup and matches the upstream
-  `byId.has(span.parentId)` rule.
+  a child of itself and therefore it is not a root; it is also unreachable
+  from any root, so it never appears in the output at all. This follows from
+  the parent lookup and matches the upstream `byId.has(span.parentId)` rule.
 - Roots are traversed in start-time order. Children are grouped under their
   parent in the same start-time order and visited depth-first.
 - Traversal uses an explicit stack (roots pushed in reverse, children pushed
@@ -165,7 +165,8 @@ cases are ported with the same meaning and expected strings:
 
 Added coverage for the port and its edge cases:
 
-11. `deduplicates by id with the last content and the first position`
+11. `deduplicates by id with the last content and the first position` (equal
+    start times, so rendered order equals dedup order)
 12. `escapes every C0 and C1 control character and DEL` (U+0000..U+00A0 loop)
 13. `formats attribute values like JSON.stringify` (number thresholds, `-0`,
     non-finite numbers, strings, arrays, booleans, explicit `undefined`)

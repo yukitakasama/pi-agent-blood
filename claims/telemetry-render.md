@@ -1,7 +1,7 @@
 ---
 kind: port
-module: packages/telemetry/src/render.ts, packages/telemetry/src/index.ts (stored-span data types only)
-blood: packages/telemetry/src/render.blood, packages/telemetry/src/index.blood
+module: packages/telemetry/src/render.ts, packages/telemetry/test/render.test.ts, packages/telemetry/src/index.ts (stored-span data types only)
+blood: packages/telemetry/src/render.blood, packages/telemetry/src/render_tests.blood, packages/telemetry/src/index.blood
 owner: yukitakasama
 branch: port/telemetry/render
 issue: 7
