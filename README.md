@@ -26,6 +26,8 @@ progresses).
 | `LICENSE` | MIT license for this repository |
 | `packages/*/NOTICE` | Adaptation notices for code derived from Pi |
 | `claims/` | Per-module claim records (`claims/<pkg>-<module>.md`); live claims are open GitHub issues labeled `claim` (`.github/ISSUE_TEMPLATE/claim.yml`) |
+| `scripts/` | Local test environment: `install-pi-blood.ps1` (checks, build, launcher, config sync) and `sync-pi-config.ps1` |
+| `docs/local-testing.md` | Build/install environment, the separate `pi-blood` data directory and Pi config/plugin sync |
 | `CONTRIBUTING.md` | Setup, ground rules, local checks, commit and PR rules |
 | `docs/workflow.md` | Module lifecycle, review gates, PR and benchmark gates |
 | `docs/benchmarking.md` | Benchmark harness layout, method rules, record format |
@@ -80,6 +82,9 @@ upstream TypeScript implementation on Node and records the result. Prompts live
 in [prompts/](prompts/); the gates and commit rules are in
 [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/workflow.md](docs/workflow.md);
 benchmark conventions are in [docs/benchmarking.md](docs/benchmarking.md).
+For the local build/install/test environment (`pi-blood` launcher, separate
+data directory `~/.pi-blood/agent`, sync of Pi's plugins/config) see
+[docs/local-testing.md](docs/local-testing.md).
 
 ## Upstream baseline
 

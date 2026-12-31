@@ -52,7 +52,9 @@ blood test --release     # optimised AOT
 
 All four pass on the current tree. CI runs the same commands on `ubuntu-latest`
 with Blood 0.0.25 (`.github/workflows/ci.yml`). Benchmarks are not run in CI;
-see `docs/benchmarking.md`.
+see `docs/benchmarking.md`. For the local install/test launcher (`pi-blood`)
+and syncing Pi's config/plugins into its own data directory, see
+`docs/local-testing.md` and `scripts/install-pi-blood.ps1`.
 
 ## Module lifecycle
 
