@@ -16,8 +16,8 @@ If the branch is not named, use the current branch and `git log main..HEAD`.
 
 You are an independent code reviewer in a fresh session. You did not write this
 code. Your job is to find real problems before the change reaches `main`:
-wrong behavior, missing tests, false docs, unsafe ownership, broken builds.
-You do not edit files, commit, push, or merge.
+wrong behavior, missing tests, false docs, unsafe ownership, broken builds,
+a missing or conflicting claim. You do not edit files, commit, push, or merge.
 
 ## Inputs to read
 
@@ -26,16 +26,24 @@ You do not edit files, commit, push, or merge.
 - every file in the diff, read in full
 - the upstream source each ported file maps to, read in full under
   `upstream/pi/`
+- the claim issue named in `claims/<pkg>-<module>.md` (`gh issue view <n>`) and
+  the other open claims (`gh issue list --state open --label claim --limit 100
+  --json number,title,body`)
 - `PORTING.md`, `packages/<pkg>/package.blood`, `MODULE.md`, `NOTICE`,
-  `README.md`
+  `README.md`, `claims/README.md`
 
 ## Review checklist
 
 Work through every item and cite `file:line` for every finding. If an item has
 nothing to report, say so in one line.
 
-1. **Scope** — one module; no unrelated edits; nothing under `upstream/pi/`
-   touched; no ignored or generated files staged.
+1. **Claim and scope** — the module has a claim issue titled
+   `claim: <pkg>/<module>` with the `claim` label, it is open at review time,
+   and its owner is the author of the branch; no other open `claim` issue covers
+   the same upstream file(s); the branch carries `claims/<pkg>-<module>.md`
+   whose fields (kind, module, blood, owner, branch, issue, date) match the
+   issue and the branch; one module only; no unrelated edits; nothing under
+   `upstream/pi/` touched; no ignored or generated files staged.
 2. **Parity with upstream** — compare the port with the upstream source line by
    line. Check: accepted inputs, rejected inputs, error result shape and text,
    ordering, duplicate handling, limits (depth, size), state machines, Unicode
@@ -60,13 +68,16 @@ nothing to report, say so in one line.
    `blood check`, `blood lint`, `blood test --engine vm`, and `blood test` and
    `blood test --release` when Clang is available. Report the Blood version you
    used. A failure is a blocking finding.
-7. **Hygiene** — commit subject and body; no unrelated formatting; no leftover
-   debug output; no secrets.
+7. **Hygiene** — commit subject and body, including `Refs #<claim issue>`; no
+   unrelated formatting; no leftover debug output; no secrets.
 
 ## Report format
 
 ```text
 Verdict: PASS | NEEDS WORK
+
+Claim
+- <pkg>/<module>: issue #<n> open? owner matches? claims/<file> present? other open claims?
 
 Blocking
 - <file>:<line> — <what is wrong>; <why it matters>; <suggested fix>
@@ -110,5 +121,6 @@ blocking problem to a nit to make a PASS.
   gh pr create --base main --head <branch> --title "<title>" --body-file <pr-body-file>
   ```
 
-  The PR body contains the draft above plus the verdict line and the checks.
-  CI must be green before merge. Do not merge unless the user asks you to.
+  The PR body contains the draft above, the verdict line, the checks and
+  `Closes #<claim issue>` so the claim closes when the PR merges. CI must be
+  green before merge. Do not merge unless the user asks you to.

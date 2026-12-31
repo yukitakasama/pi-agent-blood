@@ -32,6 +32,11 @@ to `main`. The prompts that drive each stage live in `prompts/`.
   upstream baseline for benchmarks.
 - `main` only changes through a reviewed pull request. Nothing is pushed before
   review.
+- One module, one claim. Before writing code, check open `claim` issues
+  (`gh issue list --state open --label claim`) and `claims/`, then open a
+  `claim` issue (`.github/ISSUE_TEMPLATE/claim.yml`) and add
+  `claims/<pkg>-<module>.md` to the work branch. Never start a module someone
+  else has claimed. See `claims/README.md` and `docs/workflow.md`.
 
 ## Local checks
 
@@ -51,6 +56,9 @@ see `docs/benchmarking.md`.
 
 ## Module lifecycle
 
+0. **Claim** the module: check the open `claim` issues and `claims/`, open a
+   `claim` issue, then work on a `port/<pkg>/<module>` branch that adds
+   `claims/<pkg>-<module>.md` with the issue number.
 1. **Port** one module on a `port/<pkg>/<module>` branch with
    `prompts/port-module.md`. Finish with a local commit; do not push.
 2. **Review** the commit in a fresh session with `prompts/review.md`. Findings
@@ -69,9 +77,9 @@ record must contain, are in `docs/workflow.md`.
 
 | Change | Update |
 |---|---|
-| New or extended port | package `MODULE.md` (mapping, divergences, tests), `NOTICE`, `PORTING.md` status row, `README.md` summary when a milestone changes |
+| New or extended port | `claims/<pkg>-<module>.md`, package `MODULE.md` (mapping, divergences, tests), `NOTICE`, `PORTING.md` status row, `README.md` summary when a milestone changes |
 | New package | above plus `package.blood`, `packages/<pkg>/README.md`, `packages/<pkg>/MODULE.md`, and any `deps` in `package.blood` (`workspace.blood` already covers `packages/*`) |
-| Benchmark | `packages/<pkg>/BENCHMARKS.md`, `packages/<pkg>/bench/results/` raw outputs |
+| Benchmark | `claims/<pkg>-<module>-bench.md`, `packages/<pkg>/BENCHMARKS.md`, `packages/<pkg>/bench/results/` raw outputs |
 | Upstream snapshot refresh | `upstream/README.md` revision, `README.md`, `PORTING.md`, and any divergences to re-check |
 
 ## Commits and pull requests

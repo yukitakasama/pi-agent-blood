@@ -25,6 +25,7 @@ progresses).
 | `upstream/README.md` | Source of the snapshot, pinned revision, and how to refresh it |
 | `LICENSE` | MIT license for this repository |
 | `packages/*/NOTICE` | Adaptation notices for code derived from Pi |
+| `claims/` | Per-module claim records (`claims/<pkg>-<module>.md`); live claims are open GitHub issues labeled `claim` (`.github/ISSUE_TEMPLATE/claim.yml`) |
 | `CONTRIBUTING.md` | Setup, ground rules, local checks, commit and PR rules |
 | `docs/workflow.md` | Module lifecycle, review gates, PR and benchmark gates |
 | `docs/benchmarking.md` | Benchmark harness layout, method rules, record format |
@@ -68,8 +69,11 @@ with Blood 0.0.23 (no Clang): `blood check` and `blood lint` pass and
 
 ## Workflow
 
-Port one module at a time on a `port/<pkg>/<module>` branch and stop at a local
-commit. An independent review session passes the commit or sends it back; only
+First claim the module so two people do not port the same file: check open
+`claim` issues (`gh issue list --state open --label claim`) and `claims/`, open
+a `claim` issue from `.github/ISSUE_TEMPLATE/claim.yml`, and add
+`claims/<pkg>-<module>.md` to the work branch. Then port one module at a time on
+a `port/<pkg>/<module>` branch and stop at a local commit. An independent review session passes the commit or sends it back; only
 after PASS is the branch pushed and opened as a pull request, and `main` changes
 only through a merged PR. After merge, a benchmark compares the module with the
 upstream TypeScript implementation on Node and records the result. Prompts live

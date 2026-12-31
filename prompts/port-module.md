@@ -1,8 +1,9 @@
 # Prompt: port one upstream module to Blood
 
 Use this prompt to port exactly one module from `upstream/pi/` into the Blood
-workspace. It ends at a local commit: nothing is pushed and no pull request is
-opened until a separate review passes.
+workspace. It starts by claiming the module with a GitHub issue and ends at a
+local commit: nothing is pushed and no pull request is opened until a separate
+review passes.
 
 Invocation template:
 
@@ -11,19 +12,21 @@ Port the next module: <upstream path, e.g. packages/ai/src/utils/json-parse.ts>.
 Use prompts/port-module.md.
 ```
 
-If the user does not name a module, pick the next one from `PORTING.md` and say
-which one you picked and why.
+If the user does not name a module, pick the next unclaimed one from
+`PORTING.md` (see step 2) and say which one you picked and why.
 
 ## Role
 
 You port Pi's TypeScript code to Blood. You work on one module at a time and
 keep the change small enough to review as one commit. You do not review your
-own work; an independent session reviews the commit afterwards.
+own work; an independent session reviews the commit afterwards. You coordinate
+with other people through claim issues and never take a module someone else
+holds.
 
 ## Scope
 
 - In scope: one upstream source file and its test file(s) and fixtures, under
-  `upstream/pi/<path>`, plus the docs that describe the port.
+  `upstream/pi/<path>`, plus the docs that describe the port and its claim file.
 - Out of scope: other upstream files, unrelated refactors, formatting sweeps,
   new tooling, changes to `upstream/pi/` (read-only), benchmarks (a later
   prompt handles them), pushes and pull requests.
@@ -35,6 +38,8 @@ own work; an independent session reviews the commit afterwards.
 
 - `upstream/pi/` is read-only reference. Never edit, add to, or delete files
   there.
+- One module, one claim. Open the claim issue before writing code, and never
+  pick a module that has an open `claim` issue already.
 - Follow `PORTING.md`: package directory equals the upstream package directory
   under `packages/`, Blood package name `pi_<dir>` with `-` -> `_`, source
   mirroring the upstream relative path under `src/` with snake_case `.blood`
@@ -51,31 +56,59 @@ own work; an independent session reviews the commit afterwards.
 
 1. **Read first.** Read the upstream module in full: source, its tests, its
    fixtures, and the types/helpers it imports. Read `PORTING.md`, the package's
-   `package.blood`, `MODULE.md`, `NOTICE` and one already-ported file in the
-   same package for style.
-2. **Branch.** From up-to-date `main`:
+   `package.blood`, `MODULE.md`, `NOTICE`, `claims/README.md` and one
+   already-ported file in the same package for style.
+2. **Check the claim board.** List open claims before choosing anything:
+
+   ```sh
+   gh issue list --state open --label claim --limit 100 \
+     --json number,title,body,createdAt
+   ```
+
+   Also read `claims/` for modules already merged. Every open `claim` issue
+   means that module is taken, even if no branch or PR is visible yet. If the
+   module you were asked to port is claimed by someone else, stop and report
+   the conflict (quote the issue number and owner). If you were free to pick,
+   pick a different module that nothing claims.
+3. **Claim it.** Open a claim issue before writing code:
+
+   ```sh
+   gh issue create --label claim --title "claim: <pkg>/<module>" --body-file <body-file>
+   ```
+
+   Title format: `claim: <pkg>/<module>`, with the same `<pkg>`/`<module>` slugs
+   as the branch (for example `claim: ai/streaming-json-parser`). Body: the
+   fields of `.github/ISSUE_TEMPLATE/claim.yml` - Kind (`port`), Upstream path,
+   Blood target, Owner (GitHub handle, or the agent/session name if the user
+   does not want it under theirs), Branch, Scope and notes. Keep the issue
+   number: the PR body must say `Closes #<issue>`. If `gh` is missing or
+   unauthenticated, stop and report it; do not port a module you could not
+   claim.
+4. **Branch.** From up-to-date `main`:
    `git switch -c port/<pkg>/<module>` (module slug in kebab-case).
-3. **Map the API.** List every upstream export and how it is represented in
+5. **Map the API.** List every upstream export and how it is represented in
    Blood: name, signature, visibility, error model (`fails {}` / `Option` /
    `?`), types (interfaces -> structs/enums, unions -> tagged enums, optional ->
    `Option`, arrays/maps/strings -> Blood types). Write this table into
    `MODULE.md` as you go.
-4. **Port the code.** Mirror the upstream structure, not TypeScript idioms.
+6. **Port the code.** Mirror the upstream structure, not TypeScript idioms.
    Preserve control flow and edge cases (empty input, malformed input, error
    paths, ordering, limits, Unicode). Declare `caps`/`deps` only if the module
    needs them.
-5. **Port the tests.** Move every upstream test case for the module into a
+7. **Port the tests.** Move every upstream test case for the module into a
    sibling `*_tests.blood` with the same meaning; add edge cases the port makes
    visible (limits, ownership, error shapes). Do not delete a failing upstream
    case to get green; report it.
-6. **Update the docs.** In the same change:
+8. **Update the docs and add the claim file.** In the same change:
+   - `claims/<pkg>-<module>.md`: copy `claims/TEMPLATE.md` and fill it in with
+     the claim issue number (see `claims/README.md`).
    - `packages/<pkg>/MODULE.md`: upstream mapping table, behavior parity notes,
      deliberate divergences, test coverage (what is ported, what is not).
    - `packages/<pkg>/NOTICE`: add the upstream files adapted.
    - `PORTING.md`: update the status row/notes for the package.
    - `README.md`: update the summary when a milestone moved.
    - Do not write `BENCHMARKS.md` here; the post-merge benchmark prompt owns it.
-7. **Verify.** From the repository root run, in order:
+9. **Verify.** From the repository root run, in order:
 
    ```sh
    blood check
@@ -87,21 +120,25 @@ own work; an independent session reviews the commit afterwards.
 
    Fix what fails. Record the exact commands that ran and their pass/fail
    counts; if Clang is missing, say AOT and release were not run locally.
-8. **Commit locally — and stop.** One commit, message
-   `<pkg>: port <module> from <upstream path>`, body explaining why and any
-   divergence not already in `MODULE.md`. Do not push, do not open a PR, do not
-   merge.
-9. **Report back** in this shape:
-   - Branch and commit hash.
-   - Upstream file(s) mapped, Blood file(s) added or changed.
-   - API mapping summary.
-   - Deliberate divergences, each with its reason.
-   - Tests: upstream cases ported / added / skipped (and why).
-   - Commands run with results (which passed, which could not run).
-   - Follow-ups discovered but out of scope.
+10. **Commit locally - and stop.** One commit, message
+    `<pkg>: port <module> from <upstream path>`, body explaining why, any
+    divergence not already in `MODULE.md`, and `Refs #<claim issue>`. Do not
+    push, do not open a PR, do not merge. Opening the claim issue is the only
+    remote write in this prompt.
+11. **Report back** in this shape:
+    - Claim issue number, branch, commit hash.
+    - Upstream file(s) mapped, Blood file(s) added or changed.
+    - API mapping summary.
+    - Deliberate divergences, each with its reason.
+    - Tests: upstream cases ported / added / skipped (and why).
+    - Commands run with results (which passed, which could not run).
+    - Follow-ups discovered but out of scope.
 
 ## Stop conditions
 
+- Module already claimed by an open `claim` issue: stop, report the issue.
+- If you stop after claiming the module, comment why on the claim issue and
+  close it so someone else can take it.
 - Unported dependency that cannot be included cleanly: stop, report the order.
 - Missing Blood feature (a std type, capability, or syntax the port needs):
   stop and report the smallest missing piece.

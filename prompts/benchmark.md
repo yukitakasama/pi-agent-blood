@@ -30,10 +30,22 @@ optimization you notice is a follow-up, not part of this change.
   `upstream/pi/packages/<pkg>/package.json` and the snapshot commit).
 - The Node side needs `bench/node/node_modules` (install from the locked file,
   or say it is missing). The Blood side needs no network.
+- The benchmark is claimed and nobody else holds it: check
+  `gh issue list --state open --label claim` and `claims/`.
 
 ## Procedure
 
-1. **Branch.** `git switch -c bench/<pkg>/<module>`.
+1. **Claim and branch.** Open a claim issue before any work:
+
+   ```sh
+   gh issue create --label claim --title "claim: bench <pkg>/<module>" --body-file <body-file>
+   ```
+
+   Use the fields of `.github/ISSUE_TEMPLATE/claim.yml` with Kind `benchmark`,
+   the upstream path, the Blood module, Owner, Branch `bench/<pkg>/<module>`,
+   and the workloads planned. If the claim is taken, stop and report it. Then
+   `git switch -c bench/<pkg>/<module>` from up-to-date `main` and add
+   `claims/<pkg>-<module>-bench.md` (see `claims/README.md`).
 2. **Workloads.** One workload per behavior worth measuring: valid, invalid,
    large, control-character, boundary — whatever the module handles. Build
    fixtures once with `bench/generate.mjs`, keep them small enough to commit,
@@ -70,7 +82,9 @@ optimization you notice is a follow-up, not part of this change.
    that the doc numbers match the raw JSON.
 10. **Commit and PR.** Subject:
     `bench(<pkg>): measure <module> against upstream`. Push the branch and open
-    a PR whose diff is benchmark code, data and docs only; CI must be green.
+    a PR whose body says `Closes #<claim issue>` and whose diff is benchmark
+    code, data and docs only; CI must be green. If the benchmark is abandoned,
+    comment why and close the claim issue.
     Report a short table (workload, Blood p50, Node p50, speedup) plus the main
     caveats.
 
