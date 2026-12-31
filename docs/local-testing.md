@@ -24,7 +24,7 @@ Local requirements:
 
 ## Install / update pi-blood
 
-From the repository root:
+From the task worktree root (or the main worktree for a machine-level install):
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-pi-blood.ps1

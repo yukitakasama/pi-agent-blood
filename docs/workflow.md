@@ -4,10 +4,46 @@ The lifecycle of one ported module, with the gate that must pass before moving
 to the next stage. Prompts that drive each stage are in `prompts/`.
 
 ```
-claim (issue) -> port (local commit) -> review -> PR + CI -> merge -> benchmark + record
-                       ^                  |
-                       +--- NEEDS WORK ---+
+claim (issue) -> worktree + port (local commit) -> review -> PR + CI -> merge -> update main worktree -> benchmark + record
+                       ^                                  |
+                       +-------- NEEDS WORK -------------+
 ```
+
+## Worktrees
+
+The repository has one long-lived worktree: the main checkout, always on
+`main` and clean. Every change is developed on its own branch in a linked
+worktree, so several people or agent sessions can work in parallel without
+touching the main worktree or each other.
+
+- The main worktree is for reading and for fast-forwarding `main` after a PR
+  merges. Never edit files, commit, or switch branches in it.
+- One task, one branch, one worktree: `port/<pkg>/<module>` for a port,
+  `bench/<pkg>/<module>` for a benchmark, `chore/<name>` for repository work.
+  The worktree is a sibling directory named after the branch:
+  `../pi-agent-blood-<slug>` (slashes in the branch become `-`).
+- Create it from up-to-date `main`, in the main worktree:
+
+  ```sh
+  git fetch origin
+  git switch main && git pull --ff-only
+  git worktree add ../pi-agent-blood-<slug> -b <branch> main
+  cd ../pi-agent-blood-<slug>
+  ```
+
+- Do all edits, checks and commits in the task worktree. The repository root
+  below means the task worktree root.
+- Review reads the worktree of the branch under review (or the same commit by
+  hash) read-only; it never edits it.
+- A change is merged into the main worktree only after the review PASS, the PR
+  is open, CI is green and the user approves the merge: squash-merge the PR on
+  GitHub, then in the main worktree `git switch main && git pull --ff-only`,
+  remove the task worktree (`git worktree remove ../pi-agent-blood-<slug>`) and
+  delete its branch (`git branch -d <branch>`; `-D` if it was squash-merged).
+- Abandoned work: close the claim issue with a comment, then remove the
+  worktree and delete the branch.
+- `git worktree list` shows the active worktrees. Never check out the same
+  branch in two worktrees.
 
 ## Stages
 
@@ -35,7 +71,9 @@ issue. Rules are in [Claims](#claims).
 
 ### 1. Port — `prompts/port-module.md`
 
-- Branch `port/<pkg>/<module>` from up-to-date `main`.
+- Create a worktree on branch `port/<pkg>/<module>` from up-to-date `main`
+  (see [Worktrees](#worktrees)). All porting happens there; the main worktree
+  stays on `main`.
 - Port source and tests; update the package docs and add
   `claims/<pkg>-<module>.md` with the claim issue number.
 - Run the local checks.
@@ -45,8 +83,9 @@ issue. Rules are in [Claims](#claims).
 
 ### 2. Review — `prompts/review.md`
 
-A fresh session reviews the local commit read-only, comparing the port with the
-upstream source in `upstream/pi/`.
+A fresh session reviews the local commit in the task worktree read-only,
+comparing the port with the upstream source in `upstream/pi/`. The main worktree
+is not touched.
 
 Verdicts:
 
@@ -58,10 +97,14 @@ The reviewer does not fix code and does not push.
 
 ### 3. Pull request
 
-After PASS and the user's approval, push the branch and open the PR
-(`gh pr create`). CI must be green on the PR. Merge is the user's call; `main`
-is never pushed to directly. A squash merge (one module, one commit on `main`)
-is fine.
+After PASS and the user's approval, push the branch from the task worktree and
+open the PR (`gh pr create`). CI must be green on the PR. Merge is the user's
+call; `main` is never pushed to directly. A squash merge (one module, one
+commit on `main`) is fine.
+
+After the PR merges, the change is brought into the main worktree: from the main
+worktree `git switch main && git pull --ff-only`, then remove the task worktree
+and delete its branch. This step is the only way code reaches the main worktree.
 
 ### 4. Benchmark — `prompts/benchmark.md`
 
@@ -120,12 +163,13 @@ A PASS requires all of the following. Cite `file:line` for every finding.
 5. **Docs** — `MODULE.md` mapping table, divergences and tests; `NOTICE` entry
    for adapted files; `PORTING.md` status; `README.md` summary when a milestone
    moved; no stale or overclaimed prose.
-6. **Checks** — the reviewer reruns the commands from the repository root and
-   records what ran and what passed: `blood check`, `blood lint`,
+6. **Checks** — the reviewer reruns the commands from the task worktree root
+   and records what ran and what passed: `blood check`, `blood lint`,
    `blood test --engine vm`, and `blood test` / `blood test --release` when
    Clang is available.
-7. **Hygiene** — commit subject and body; no generated or ignored files staged;
-   no secrets; no unrelated formatting.
+7. **Hygiene** — the work is in the task worktree on the expected branch and
+   the main worktree is still on a clean `main`; commit subject and body; no
+   generated or ignored files staged; no secrets; no unrelated formatting.
 
 ## Benchmark record requirements
 

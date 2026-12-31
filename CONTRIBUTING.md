@@ -9,8 +9,8 @@ to `main`. The prompts that drive each stage live in `prompts/`.
 
 | Tool | Used for | Notes |
 |---|---|---|
-| Blood 0.0.25 | check, lint, tests, bench | CI installs 0.0.25 on Linux. A local 0.0.23 build also passes the current checks; state the version you used. |
-| Clang 16+ | AOT and release tests | Optional locally; always run in CI. |
+| Blood 0.0.25 | check, lint, tests, bench | CI installs 0.0.25 on Linux; state the version you ran. |
+| Clang 16+ | AOT and release tests | Optional locally; always run in CI. On Windows, Blood's AOT link also needs MSVC C++ Build Tools and the Windows SDK. |
 | Node 24+ | upstream baseline in benchmarks | Benchmarks only. |
 
 ## Ground rules
@@ -32,15 +32,57 @@ to `main`. The prompts that drive each stage live in `prompts/`.
   upstream baseline for benchmarks.
 - `main` only changes through a reviewed pull request. Nothing is pushed before
   review.
+- Never develop in the main worktree. Every change is made in its own linked
+  worktree on its own branch, so work can run in parallel; the main worktree
+  stays on `main` and clean, and only gets updated by `git pull --ff-only`
+  after the PR merges and the review has passed. See [Worktrees](#worktrees).
 - One module, one claim. Before writing code, check open `claim` issues
   (`gh issue list --state open --label claim`) and `claims/`, then open a
   `claim` issue (`.github/ISSUE_TEMPLATE/claim.yml`) and add
   `claims/<pkg>-<module>.md` to the work branch. Never start a module someone
   else has claimed. See `claims/README.md` and `docs/workflow.md`.
 
+## Worktrees
+
+The main worktree is the repository checkout on `main`. It is never where code
+is written. One task uses one branch and one linked worktree, created as a
+sibling directory named after the branch:
+
+```sh
+# in the main worktree
+git fetch origin
+git switch main && git pull --ff-only
+git worktree add ../pi-agent-blood-<slug> -b <branch> main
+cd ../pi-agent-blood-<slug>
+```
+
+Branch names and slugs:
+
+| Work | Branch | Worktree folder |
+|---|---|---|
+| Port a module | `port/<pkg>/<module>` | `../pi-agent-blood-port-<pkg>-<module>` |
+| Benchmark | `bench/<pkg>/<module>` | `../pi-agent-blood-bench-<pkg>-<module>` |
+| Repository work | `chore/<name>` | `../pi-agent-blood-chore-<name>` |
+
+Rules:
+
+- The main worktree stays on `main` and clean. Do not edit files, commit, or
+  switch branches in it.
+- Do all edits, checks and commits in the task worktree; "repository root" in
+  the docs means the task worktree root.
+- List worktrees with `git worktree list`; never check out one branch in two
+  worktrees.
+- Review reads the task worktree read-only. Only after the review PASS, the PR
+  is open, CI is green and the user approves the merge is the work brought into
+  the main worktree: in the main worktree `git switch main && git pull
+  --ff-only`, then `git worktree remove ../pi-agent-blood-<slug>` and delete the
+  branch (`git branch -d`; use `-D` when squash-merged).
+- Abandoned work: close the claim issue with a comment, then remove the
+  worktree and delete the branch.
+
 ## Local checks
 
-Run from the repository root. The workspace covers every member package.
+Run from the task worktree root. The workspace covers every member package.
 
 ```sh
 blood check
@@ -59,16 +101,19 @@ and syncing Pi's config/plugins into its own data directory, see
 ## Module lifecycle
 
 0. **Claim** the module: check the open `claim` issues and `claims/`, open a
-   `claim` issue, then work on a `port/<pkg>/<module>` branch that adds
-   `claims/<pkg>-<module>.md` with the issue number.
-1. **Port** one module on a `port/<pkg>/<module>` branch with
-   `prompts/port-module.md`. Finish with a local commit; do not push.
+   `claim` issue.
+1. **Worktree and port**: create a worktree on `port/<pkg>/<module>` from
+   up-to-date `main`, then port one module there with `prompts/port-module.md`,
+   adding `claims/<pkg>-<module>.md` with the issue number. Finish with a local
+   commit; do not push.
 2. **Review** the commit in a fresh session with `prompts/review.md`. Findings
-   go back to the port branch; only a PASS verdict may be pushed.
+   go back to the same worktree and branch; only a PASS verdict may be pushed.
 3. **Pull request** from the reviewed branch (`gh pr create`), with the review's
-   verdict and CI green. Merge after the user approves.
-4. **Benchmark** the merged module with `prompts/benchmark.md`, record the
-   comparison in `packages/<pkg>/BENCHMARKS.md` and the raw results under
+   verdict and CI green. Merge after the user approves; then update the main
+   worktree (`git pull --ff-only`) and remove the task worktree and branch.
+4. **Benchmark** the merged module with `prompts/benchmark.md` in a new
+   `bench/<pkg>/<module>` worktree, record the comparison in
+   `packages/<pkg>/BENCHMARKS.md` and the raw results under
    `packages/<pkg>/bench/results/`, and ship the record through a `bench/...`
    PR.
 

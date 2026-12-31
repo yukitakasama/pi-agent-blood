@@ -1,9 +1,9 @@
 # Prompt: port one upstream module to Blood
 
 Use this prompt to port exactly one module from `upstream/pi/` into the Blood
-workspace. It starts by claiming the module with a GitHub issue and ends at a
-local commit: nothing is pushed and no pull request is opened until a separate
-review passes.
+workspace. It starts by claiming the module with a GitHub issue, develops in a
+new linked worktree (never in the main worktree), and ends at a local commit:
+nothing is pushed and no pull request is opened until a separate review passes.
 
 Invocation template:
 
@@ -40,6 +40,9 @@ holds.
   there.
 - One module, one claim. Open the claim issue before writing code, and never
   pick a module that has an open `claim` issue already.
+- Never develop in the main worktree: it stays on `main` and clean. Create a
+  linked worktree for this task as described in step 4; do all edits, checks
+  and commits there.
 - Follow `PORTING.md`: package directory equals the upstream package directory
   under `packages/`, Blood package name `pi_<dir>` with `-` -> `_`, source
   mirroring the upstream relative path under `src/` with snake_case `.blood`
@@ -84,8 +87,19 @@ holds.
    number: the PR body must say `Closes #<issue>`. If `gh` is missing or
    unauthenticated, stop and report it; do not port a module you could not
    claim.
-4. **Branch.** From up-to-date `main`:
-   `git switch -c port/<pkg>/<module>` (module slug in kebab-case).
+4. **Worktree and branch.** In the main worktree make sure `main` is
+   up to date, then create a linked worktree on a new branch and move into it
+   (module slug in kebab-case; the directory is a sibling of the main worktree):
+
+   ```sh
+   git fetch origin
+   git switch main && git pull --ff-only
+   git worktree add ../pi-agent-blood-port-<pkg>-<module> -b port/<pkg>/<module> main
+   cd ../pi-agent-blood-port-<pkg>-<module>
+   ```
+
+   Every step below runs in this worktree. The main worktree stays on `main`
+   and is not touched again until this change is merged.
 5. **Map the API.** List every upstream export and how it is represented in
    Blood: name, signature, visibility, error model (`fails {}` / `Option` /
    `?`), types (interfaces -> structs/enums, unions -> tagged enums, optional ->
@@ -108,7 +122,7 @@ holds.
    - `PORTING.md`: update the status row/notes for the package.
    - `README.md`: update the summary when a milestone moved.
    - Do not write `BENCHMARKS.md` here; the post-merge benchmark prompt owns it.
-9. **Verify.** From the repository root run, in order:
+9. **Verify.** From the worktree root run, in order:
 
    ```sh
    blood check
@@ -126,7 +140,7 @@ holds.
     push, do not open a PR, do not merge. Opening the claim issue is the only
     remote write in this prompt.
 11. **Report back** in this shape:
-    - Claim issue number, branch, commit hash.
+    - Claim issue number, worktree path, branch, commit hash.
     - Upstream file(s) mapped, Blood file(s) added or changed.
     - API mapping summary.
     - Deliberate divergences, each with its reason.
@@ -138,7 +152,8 @@ holds.
 
 - Module already claimed by an open `claim` issue: stop, report the issue.
 - If you stop after claiming the module, comment why on the claim issue and
-  close it so someone else can take it.
+  close it so someone else can take it. Remove the task worktree and delete its
+  branch if you created one.
 - Unported dependency that cannot be included cleanly: stop, report the order.
 - Missing Blood feature (a std type, capability, or syntax the port needs):
   stop and report the smallest missing piece.
