@@ -133,7 +133,7 @@ blood lint
 
 Or run the same commands from this package directory (`packages/ai`). The port
 targets Blood v0.0.25; locally verified with Blood 0.0.25 (`blood check` ok,
-`blood test --engine vm`: 28 passed: 19 for the JSON parser and 9 for the SSE
+`blood test --engine vm`: 29 passed: 19 for the JSON parser and 10 for the SSE
 decoder).
 
 The JSON parser suite ports upstream's five `parseToolCallArguments` cases and
@@ -145,8 +145,10 @@ input, the `std.json` depth limit, and embedded benchmark fixtures.
 The SSE suite ports all four upstream `SseDecoder` cases (every chunking and
 line ending, CRLF split across chunks, an empty event name not carrying over,
 comment-only blocks dropped) and adds cases for an empty event name alongside
-data, pending line/event flushing in `end()`, a trailing CR, UTF-8 split across
-chunks with a leading BOM, and invalid UTF-8 replacement.
+data, pending line/event flushing in `end()`, a trailing CR followed by a
+non-LF chunk, UTF-8 split across chunks with a leading BOM, malformed UTF-8
+(overlong, surrogate, out-of-range and truncated sequences) split across
+chunks, and BOM preservation/reuse after `end()`.
 
 ## Benchmarks
 

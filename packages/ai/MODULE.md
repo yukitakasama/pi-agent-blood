@@ -214,7 +214,7 @@ No Blood capabilities or package dependencies are required (`caps: []`,
 
 ### Tests
 
-`src/utils/sse_tests.blood` contains nine tests. All four upstream
+`src/utils/sse_tests.blood` contains ten tests. All four upstream
 `SseDecoder` cases are ported with the same meaning and expected values:
 
 1. `gives the same events for every chunking and line ending`
@@ -229,6 +229,7 @@ Added coverage for the port and its edge cases:
 7. `holds a trailing CR open until the next chunk or end`
 8. `decodes UTF-8 split across chunks and strips one leading BOM`
 9. `replaces invalid UTF-8 with U+FFFD like TextDecoder`
+10. `strips only a leading BOM and resets it for a reused decoder`
 
 Not covered here: the other pi-ai modules (streaming JSON, types, providers),
 which are not ported yet.

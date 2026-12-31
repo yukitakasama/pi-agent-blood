@@ -26,6 +26,45 @@ priv fn sent_event(event: Option<str>, data: str, raw: Vec<str>) -> ServerSentEv
     ServerSentEvent { event: event.clone(), data: data.clone(), raw: raw.clone() }
 }
 
+priv fn repeat_text(unit: str, count: u64) -> str {
+    let out = std.text.with_capacity(unit.len() * count)
+    let i = 0u64
+    while i < count {
+        out.push(unit)
+        i += 1u64
+    }
+    out
+}
+
+priv fn assert_invalid_utf8_case(invalid: [u8], expected_replacements: u64) {
+    let replacement = std.text.from_scalar(0xfffdu32)
+    let expected_data = repeat_text(replacement, expected_replacements)
+    let bytes: Vec<u8> = []
+    for byte in std.bytes.of_str("data: ") {
+        bytes.push(byte)
+    }
+    for byte in invalid {
+        bytes.push(byte)
+    }
+    for byte in std.bytes.of_str("\n\n") {
+        bytes.push(byte)
+    }
+    assert bytes.len() > 0u64
+    let checks = 0u64
+    let chunk_size = 1u64
+    while chunk_size <= bytes.len() {
+        let actual = decode(bytes, chunk_size)
+        assert actual.len() == 1u64
+        assert actual[0].event.is_none()
+        assert actual[0].data == expected_data
+        assert actual[0].raw.len() == 1u64
+        assert actual[0].raw[0] == "data: ${expected_data}"
+        checks += 1u64
+        chunk_size += 1u64
+    }
+    assert checks == bytes.len()
+}
+
 test "gives the same events for every chunking and line ending" {
     let separators: Vec<str> = ["\n", "\r\n", "\r"]
     assert separators.len() == 3u64
@@ -128,6 +167,14 @@ test "holds a trailing CR open until the next chunk or end" {
         sent_event(.None, "a", ["data: a"]),
     ]
     assert events == expected
+
+    let next = SseDecoder.new()
+    assert next.push(std.bytes.of_str("data: a\r")).is_empty()
+    let combined = next.push(std.bytes.of_str("data: b\r\n\r\n"))
+    let expected_combined: Vec<ServerSentEvent> = [
+        sent_event(.None, "a\nb", ["data: a", "data: b"]),
+    ]
+    assert combined == expected_combined
 }
 
 test "decodes UTF-8 split across chunks and strips one leading BOM" {
@@ -150,13 +197,41 @@ test "decodes UTF-8 split across chunks and strips one leading BOM" {
 }
 
 test "replaces invalid UTF-8 with U+FFFD like TextDecoder" {
-    let bytes: Vec<u8> = [0x64u8, 0x61u8, 0x74u8, 0x61u8, 0x3au8, 0x20u8, 0xffu8, 0x0au8, 0x0au8]
-    let replacement = std.text.from_scalar(0xfffdu32)
-    let expected_data = "data: ${replacement}"
-    let actual = decode(bytes, 1u64)
-    assert actual.len() == 1u64
-    assert actual[0].event.is_none()
-    assert actual[0].data == replacement
-    assert actual[0].raw.len() == 1u64
-    assert actual[0].raw[0] == expected_data
+    assert_invalid_utf8_case([0xffu8], 1u64)
+    assert_invalid_utf8_case([0xe0u8, 0x80u8], 2u64)
+    assert_invalid_utf8_case([0xedu8, 0xa0u8, 0x80u8], 3u64)
+    assert_invalid_utf8_case([0xf4u8, 0x90u8], 2u64)
+    assert_invalid_utf8_case([0xefu8, 0xbbu8], 1u64)
+    assert_invalid_utf8_case([0xe0u8, 0x80u8, 0x80u8], 3u64)
+    assert_invalid_utf8_case([0xedu8, 0xa0u8, 0x80u8, 0x80u8], 4u64)
+    assert_invalid_utf8_case([0xf4u8, 0x90u8, 0x80u8, 0x80u8], 4u64)
+    assert_invalid_utf8_case([0xc0u8, 0x80u8], 2u64)
+    assert_invalid_utf8_case([0xf5u8, 0x80u8], 2u64)
+    assert_invalid_utf8_case([0xe2u8, 0x82u8], 1u64)
+}
+
+test "strips only a leading BOM and resets it for a reused decoder" {
+    let bom = std.text.from_scalar(0xfeffu32)
+    let decoder = SseDecoder.new()
+    let first = decoder.push(std.bytes.of_str("${bom}data: a\n\n"))
+    let expected_first: Vec<ServerSentEvent> = [
+        sent_event(.None, "a", ["data: a"]),
+    ]
+    assert first == expected_first
+    assert decoder.end().is_empty()
+
+    let second = decoder.push(std.bytes.of_str("${bom}data: b\n\n"))
+    let expected_second: Vec<ServerSentEvent> = [
+        sent_event(.None, "b", ["data: b"]),
+    ]
+    assert second == expected_second
+    assert decoder.end().is_empty()
+
+    let fresh = SseDecoder.new()
+    let preserved = fresh.push(std.bytes.of_str("data: a\n\ndata: ${bom}b\n\n"))
+    let expected_preserved: Vec<ServerSentEvent> = [
+        sent_event(.None, "a", ["data: a"]),
+        sent_event(.None, "${bom}b", ["data: ${bom}b"]),
+    ]
+    assert preserved == expected_preserved
 }

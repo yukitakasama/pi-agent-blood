@@ -41,8 +41,9 @@ progresses).
 
 ## Current ports: `pi_ai` and `pi_telemetry`
 
-`packages/ai/` contains the completed-call JSON argument parser ported from
-`upstream/pi/packages/ai/src/utils/json-parse.ts`:
+`packages/ai/` contains two modules ported from `upstream/pi/packages/ai/`:
+the completed-call JSON argument parser from `src/utils/json-parse.ts` and the
+incremental server-sent-event decoder from `src/utils/sse.ts`:
 
 - `repair_json` — escape raw control characters and bad/truncated escapes inside JSON strings.
 - `parse_json_with_repair` — strict parse first, repair-and-reparse on failure.
@@ -90,7 +91,7 @@ CI runs the same commands on `ubuntu-latest` with Blood 0.0.25
 (`.github/workflows/ci.yml`). The port targets Blood v0.0.25; locally verified
 with Blood 0.0.25 and Clang 19 (Windows): `blood check` passes, `blood lint`
 reports 0 findings, and `blood test --engine vm`, `blood test` and
-`blood test --release` each run 42 tests (28 `pi_ai`, 14 `pi_telemetry`; all
+`blood test --release` each run 43 tests (29 `pi_ai`, 14 `pi_telemetry`; all
 passed). The local Windows environment is described in
 [docs/local-testing.md](docs/local-testing.md).
 
