@@ -1,0 +1,235 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 yukitakasama
+// Portions derived from Pi (https://github.com/earendil-works/pi), MIT,
+// Copyright (c) 2026 Earendil Inc.
+
+/// Incremental server-sent-event decoding ported from Pi AI's utils/sse.ts.
+/// Covers `SseDecoder` and `ServerSentEvent`.
+namespace pi_ai
+
+/// One server-sent event: its `event` field (`None` when absent), its `data`
+/// lines joined by "\n", and its raw lines for diagnostics.
+@derive(std.Eq)
+pub struct ServerSentEvent {
+    pub event: Option<str>
+    pub data: str
+    pub raw: Vec<str>
+}
+
+/// Decodes server-sent events from a UTF-8 byte stream. Lines end with LF, CRLF
+/// or CR, and a blank line ends an event. Only new text is scanned, and an
+/// incomplete line is read once when it ends, so a large event arriving in
+/// many chunks costs time linear in its size.
+pub struct SseDecoder {
+    priv pending_bytes: std.bytes.Bytes
+    priv pending_line: str
+    priv skip_leading_lf: bool
+    priv event: Option<str>
+    priv data: Vec<str>
+    priv raw: Vec<str>
+    priv bom_checked: bool
+}
+
+pub fn SseDecoder.new() -> SseDecoder {
+    SseDecoder {
+        pending_bytes: std.bytes.Bytes.new(),
+        pending_line: "",
+        skip_leading_lf: false,
+        event: .None,
+        data: Vec.new<str>(),
+        raw: Vec.new<str>(),
+        bom_checked: false,
+    }
+}
+
+/// Takes the next bytes and returns the events they complete.
+pub fn SseDecoder.push(mut decoder: SseDecoder, bytes: [u8]) -> Vec<ServerSentEvent> {
+    let text = decode_chunk(mut decoder, bytes, false)
+    decode_text(mut decoder, text)
+}
+
+/// Ends the stream and returns the remaining events, including a last one the
+/// stream ended without a blank line.
+pub fn SseDecoder.end(mut decoder: SseDecoder) -> Vec<ServerSentEvent> {
+    let text = decode_chunk(mut decoder, [], true)
+    let events = decode_text(mut decoder, text)
+    if !decoder.pending_line.is_empty() {
+        let line = decoder.pending_line.clone()
+        decoder.pending_line = ""
+        if decode_line(mut decoder, line) is .Some(event) {
+            events.push(event)
+        }
+    }
+    decoder.pending_line = ""
+    decoder.skip_leading_lf = false
+    decoder.bom_checked = false
+    if flush(mut decoder) is .Some(last) {
+        events.push(last)
+    }
+    events
+}
+
+priv fn decode_text(mut decoder: SseDecoder, text: str) -> Vec<ServerSentEvent> {
+    let events: Vec<ServerSentEvent> = []
+    let start = if decoder.skip_leading_lf && text.starts_with("\n") { 1u64 } else { 0u64 }
+    if text.len() > 0u64 {
+        decoder.skip_leading_lf = false
+    }
+    let line_start = start
+    let i = start
+    while i < text.len() {
+        let byte = text.byte(i)
+        if byte != '\r' && byte != '\n' {
+            i += 1u64
+            continue
+        }
+        let line = std.text.with_capacity(decoder.pending_line.len() + i - line_start)
+        line.push(decoder.pending_line)
+        if i > line_start {
+            line.push(text[line_start..i])
+        }
+        decoder.pending_line = ""
+        if decode_line(mut decoder, line) is .Some(event) {
+            events.push(event)
+        }
+        if byte == '\r' {
+            if i + 1u64 == text.len() {
+                decoder.skip_leading_lf = true
+            } else if text.byte(i + 1u64) == '\n' {
+                i += 1u64
+            }
+        }
+        i += 1u64
+        line_start = i
+    }
+    if line_start < text.len() {
+        decoder.pending_line.push(text[line_start..])
+    }
+    events
+}
+
+priv fn decode_line(mut decoder: SseDecoder, line: str) -> Option<ServerSentEvent> {
+    if line.is_empty() {
+        return flush(mut decoder)
+    }
+    decoder.raw.push(line.clone())
+    if line.starts_with(":") {
+        return .None
+    }
+    let colon = line.find(":") ?? line.len()
+    let field = line[0..colon]
+    let value = if colon == line.len() {
+        ""
+    } else {
+        let raw = line[colon + 1u64..]
+        if raw.starts_with(" ") {
+            raw[1u64..].clone()
+        } else {
+            raw.clone()
+        }
+    }
+    if field == "event" {
+        decoder.event = .Some(value)
+    } else if field == "data" {
+        decoder.data.push(value)
+    }
+    .None
+}
+
+priv fn flush(mut decoder: SseDecoder) -> Option<ServerSentEvent> {
+    let has_event = if decoder.event is .Some(name) { !name.is_empty() } else { false }
+    if !has_event && decoder.data.is_empty() {
+        decoder.event = .None
+        decoder.raw.clear()
+        return .None
+    }
+    let data = std.text.join(decoder.data, "\n")
+    decoder.data.clear()
+    let event = decoder.event.clone()
+    decoder.event = .None
+    let raw = std.mem.replace(mut decoder.raw, Vec.new<str>())
+    .Some(ServerSentEvent { event, data, raw })
+}
+
+/// Decodes the next complete UTF-8 part of the stream, holding back an
+/// incomplete final sequence until the next push or `end`. A leading UTF-8
+/// byte-order mark is removed once, like `new TextDecoder()`.
+priv fn decode_chunk(mut decoder: SseDecoder, bytes: [u8], final: bool) -> str {
+    if bytes.len() > 0u64 {
+        decoder.pending_bytes.push_bytes(bytes)
+    }
+    let complete = if final {
+        decoder.pending_bytes.len()
+    } else {
+        decoder.pending_bytes.len() - incomplete_utf8_suffix_len(decoder.pending_bytes.view_of())
+    }
+    if complete == 0u64 {
+        return ""
+    }
+    let skip_bom = 0u64
+    if !decoder.bom_checked && complete >= 3u64 {
+        if decoder.pending_bytes.byte(0u64) == 0xefu8 && decoder.pending_bytes.byte(1u64) == 0xbbu8 && decoder.pending_bytes.byte(2u64) == 0xbfu8 {
+            skip_bom = 3u64
+        }
+    }
+    let text = std.text.from_utf8_lossy(decoder.pending_bytes.view_of()[skip_bom..complete])
+    decoder.pending_bytes.consume(complete)
+    decoder.bom_checked = true
+    text
+}
+
+/// The byte length of an incomplete but valid UTF-8 sequence at the end of
+/// `bytes`: 0 when the bytes end on a complete sequence or an invalid byte.
+priv fn incomplete_utf8_suffix_len(bytes: [u8]) -> u64 {
+    let n = bytes.len()
+    if n == 0u64 {
+        return 0u64
+    }
+    let back = 1u64
+    while back <= 3u64 && back <= n {
+        let index = n - back
+        let lead = bytes[index]
+        if lead < 0x80u8 {
+            return 0u64
+        }
+        if lead >= 0xc0u8 {
+            let expected = if lead >= 0xc2u8 && lead <= 0xdfu8 {
+                2u64
+            } else if lead >= 0xe0u8 && lead <= 0xefu8 {
+                3u64
+            } else if lead >= 0xf0u8 && lead <= 0xf4u8 {
+                4u64
+            } else {
+                return 0u64
+            }
+            if back >= expected {
+                return 0u64
+            }
+            let offset = 1u64
+            while offset < back {
+                let next = bytes[index + offset]
+                if next < 0x80u8 || next > 0xbfu8 {
+                    return 0u64
+                }
+                if offset == 1u64 {
+                    if lead == 0xe0u8 && next < 0xa0u8 {
+                        return 0u64
+                    }
+                    if lead == 0xedu8 && next > 0x9fu8 {
+                        return 0u64
+                    }
+                    if lead == 0xf0u8 && next < 0x90u8 {
+                        return 0u64
+                    }
+                    if lead == 0xf4u8 && next > 0x8fu8 {
+                        return 0u64
+                    }
+                }
+                offset += 1u64
+            }
+            return back
+        }
+        back += 1u64
+    }
+    0u64
+}

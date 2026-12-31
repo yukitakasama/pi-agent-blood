@@ -8,9 +8,11 @@ pinned snapshot under `upstream/pi/`, and the port lives in a Blood workspace
 under `packages/`, one Blood package per upstream package (added as porting
 progresses).
 
-> **Status: experimental, early.** Two modules are ported so far: the
-> completed tool-call JSON argument parser from `@earendil-works/pi-ai`
-> (`packages/ai/src/utils/json_parse.blood`) and the trace renderer from
+> **Status: experimental, early.** Three modules are ported so far: the
+> completed tool-call JSON argument parser and the incremental server-sent-event
+> decoder from `@earendil-works/pi-ai`
+> (`packages/ai/src/utils/json_parse.blood`,
+> `packages/ai/src/utils/sse.blood`) and the trace renderer from
 > `@earendil-works/pi-telemetry` (`packages/telemetry/src/render.blood`).
 > This repository is not yet a working Pi agent. See [PORTING.md](PORTING.md)
 > for the package-by-package status.
@@ -39,19 +41,23 @@ progresses).
 
 ## Current ports: `pi_ai` and `pi_telemetry`
 
-`packages/ai/` contains the completed-call JSON argument parser ported from
-`upstream/pi/packages/ai/src/utils/json-parse.ts`:
+`packages/ai/` contains two modules ported from `upstream/pi/packages/ai/`:
+the completed-call JSON argument parser from `src/utils/json-parse.ts` and the
+incremental server-sent-event decoder from `src/utils/sse.ts`:
 
 - `repair_json` — escape raw control characters and bad/truncated escapes inside JSON strings.
 - `parse_json_with_repair` — strict parse first, repair-and-reparse on failure.
 - `parse_tool_call_arguments` — accept only a JSON object, return it or an error string with the received text.
 - `ToolCallArguments` — result struct.
+- `SseDecoder` — incremental server-sent-event decoder over a UTF-8 byte stream
+  (`push`, `end`) yielding `ServerSentEvent { event, data, raw }`.
+- `ServerSentEvent` — decoded event struct; absent event name is `Option.None`.
 
-Streaming parsing (`parseStreamingJson`, `StreamingJsonParser`), message/tool
-types, providers, the agent loop, sessions, TUI, and the rest of Pi are **not
-ported yet**. Details and behavioral divergences are in
-[packages/ai/MODULE.md](packages/ai/MODULE.md); benchmarks are in
-[packages/ai/BENCHMARKS.md](packages/ai/BENCHMARKS.md).
+Streaming JSON parsing (`parseStreamingJson`, `StreamingJsonParser`),
+message/tool types, providers, the agent loop, sessions, TUI, and the rest of
+Pi are **not ported yet**. Details and behavioral divergences are in
+[packages/ai/MODULE.md](packages/ai/MODULE.md); benchmarks for the JSON parser
+are in [packages/ai/BENCHMARKS.md](packages/ai/BENCHMARKS.md).
 
 `packages/telemetry/` contains the trace renderer ported from
 `upstream/pi/packages/telemetry/src/render.ts`, with the stored-telemetry data
@@ -83,9 +89,9 @@ blood test --release     # optimised AOT tests
 
 CI runs the same commands on `ubuntu-latest` with Blood 0.0.25
 (`.github/workflows/ci.yml`). The port targets Blood v0.0.25; locally verified
-with Blood 0.0.25 and Clang 23 (Windows): `blood check` passes, `blood lint`
+with Blood 0.0.25 and Clang 19 (Windows): `blood check` passes, `blood lint`
 reports 0 findings, and `blood test --engine vm`, `blood test` and
-`blood test --release` each run 33 tests (19 `pi_ai`, 14 `pi_telemetry`; all
+`blood test --release` each run 43 tests (29 `pi_ai`, 14 `pi_telemetry`; all
 passed). The local Windows environment is described in
 [docs/local-testing.md](docs/local-testing.md).
 

@@ -1,10 +1,23 @@
-# Module: completed tool-call JSON parser
+# Modules: `pi_ai`
 
-This package currently ports exactly one upstream file:
+This package currently ports two upstream files from
+[earendil-works/pi](https://github.com/earendil-works/pi),
+`@earendil-works/pi-ai` 1.12.0:
+
+- `packages/ai/src/utils/json-parse.ts` (completed tool-call JSON parser;
+  streaming parsing pending) -> `src/utils/json_parse.blood`.
+- `packages/ai/src/utils/sse.ts` (incremental server-sent-event decoder)
+  -> `src/utils/sse.blood`.
+
+The JSON parser was written against commit
+`6549fef836a13f6e9e8a073761c809616e5dd19a` and is byte-identical at the
+snapshot commit `58ac65df2476a35430267a9d0c77fb9f9cb9a5a4`; the SSE decoder
+was taken from that snapshot commit.
+
+## Module: completed tool-call JSON parser
 
 - Upstream: `packages/ai/src/utils/json-parse.ts` from
-  [earendil-works/pi](https://github.com/earendil-works/pi), commit
-  `6549fef836a13f6e9e8a073761c809616e5dd19a` (`@earendil-works/pi-ai` 1.12.0).
+  `@earendil-works/pi-ai` 1.12.0.
 - Blood: `src/utils/json_parse.blood`, namespace `pi_ai`.
 
 `parseStreamingJson`, `StreamingJsonParser`, and the partial-json dependency are
@@ -133,6 +146,93 @@ Added coverage:
 - idempotence, valid-JSON identity, non-ASCII/emoji text;
 - duplicate keys and exact number text in `std.json.Value`;
 - the embedded benchmark fixtures' sizes, repair, and parse behavior.
+
+## Module: server-sent-event decoder
+
+- Upstream: `packages/ai/src/utils/sse.ts` and
+  `packages/ai/test/sse.test.ts` from `@earendil-works/pi-ai` 1.12.0,
+  snapshot commit `58ac65df2476a35430267a9d0c77fb9f9cb9a5a4`.
+- Blood: `src/utils/sse.blood`, `src/utils/sse_tests.blood`,
+  namespace `pi_ai`.
+- No upstream value imports: the JavaScript `TextDecoder` / `TextEncoder`
+  used by the source and tests are replaced with Blood `std.bytes` and
+  `std.text` UTF-8 operations.
+
+### Upstream mapping
+
+| Upstream | Blood | Notes |
+|---|---|---|
+| `ServerSentEvent { event: string \| null; data: string; raw: string[] }` | `pub struct ServerSentEvent { event: Option<str>, data: str, raw: Vec<str> }` | `null` event is `None`; fields are snake_case; `raw` keeps line order |
+| `class SseDecoder` | `pub struct SseDecoder` | private decoder state; `SseDecoder.new()` constructs |
+| `SseDecoder.push(bytes: Uint8Array)` | `SseDecoder.push(mut decoder: SseDecoder, bytes: [u8]) -> Vec<ServerSentEvent>` | mut-borrow byte slice; returns the events completed by the bytes |
+| `SseDecoder.end()` | `SseDecoder.end(mut decoder: SseDecoder) -> Vec<ServerSentEvent>` | flushes the pending line, held CR and final event |
+| `new TextDecoder()`, `decode(bytes, { stream: true })`, `decode()` | private `decode_chunk` + `std.text.from_utf8_lossy` | holds one incomplete trailing UTF-8 sequence; strips one leading BOM; malformed sequences become U+FFFD |
+| `new TextEncoder().encode(text)` in tests | `std.bytes.of_str(text)` | test-only conversion of fixture text to bytes |
+| `event`, `data`, `raw` class fields | fields on the event struct | no public mutable decoder state; mutation through the `mut` receiver |
+
+### Behavior parity
+
+- Lines end with LF, CRLF or CR; a blank line ends an event. A CR at the end of
+  a chunk is held so a CRLF split across chunks ends one event, not two.
+- Only new text is scanned: an incomplete last line is carried in
+  `pending_line` and read once when it ends. Each `push`/`end` costs time linear
+  in the bytes it receives; events are emitted as soon as their blank line
+  arrives.
+- `raw` collects every non-empty line of the current block before comment
+  handling, so a comment-only block is dropped with no event and no retained
+  raw lines. Lines starting with `:` add no field.
+- A line without `:` is a field with the whole line as its name and `""` as its
+  value. One leading space after `:` is removed from the value. `event` replaces
+  the current event name; `data` appends one line; unknown fields are ignored.
+- Blank-line flush joins `data` lines with `"\n"`, returns the event name
+  (`None` when no `event` line was seen), and clears `data`, `raw` and the
+  event name. As in upstream JavaScript, an empty event name is falsy: an
+  `event:` block with no data is dropped, while `event:` with data yields the
+  empty string (`Some("")` in the port).
+- `end()` decodes the final UTF-8 bytes, processes any pending line, resets the
+  held CR, then flushes a final event even when the stream had no blank line.
+- The decoder never throws: malformed UTF-8 bytes are replaced with U+FFFD, and
+  malformed SSE lines are read leniently as upstream does. It does not parse
+  `id`, `retry` or other SSE fields beyond `event` and `data`.
+- A leading UTF-8 BOM is removed once at the start of the stream, as the
+  default `TextDecoder` does; `end()` resets that state for a later stream.
+
+### Deliberate divergences from the TypeScript implementation
+
+| Area | Upstream TypeScript | This Blood port | Reason |
+|---|---|---|---|
+| Nullable event name | `string \| null` | `Option<str>`: `None` for `null`, `Some("")` for an empty name | Blood has no nullable union type; `Option` carries both states without losing the empty string |
+| Byte input | `Uint8Array` | read-borrow slice `[u8]` | Blood slice type; ownership is static |
+| Decoder form | class with private fields and methods | struct with private fields plus `SseDecoder.*` methods taking `mut` | Blood has no classes; mutation is an explicit `mut` borrow |
+| Text decoding | `TextDecoder` streaming decode | `std.text.from_utf8_lossy` over complete bytes, with a held incomplete suffix | Blood has no `TextDecoder`; `std.text` provides the same Unicode replacement policy (Table 3-7) and scalar `str` model |
+| UTF-16 surrogates | JavaScript strings can hold lone surrogates | impossible: Blood `str` holds Unicode scalars only | `TextDecoder` already produces scalar strings, so decoded SSE text is unaffected |
+| Error model | methods throw on nothing in practice | both methods are total (`fails` absent) | the decoder never throws upstream and has no error path here |
+| Event identity | new objects per flush | new `ServerSentEvent` values per flush | equivalent observable behavior; Blood has no object identity or freezing semantics |
+
+No Blood capabilities or package dependencies are required (`caps: []`,
+`deps: []`).
+
+### Tests
+
+`src/utils/sse_tests.blood` contains ten tests. All four upstream
+`SseDecoder` cases are ported with the same meaning and expected values:
+
+1. `gives the same events for every chunking and line ending`
+2. `does not end an event at a CRLF split across chunks`
+3. `does not carry an empty event name into the next event`
+4. `drops comment lines of events without data`
+
+Added coverage for the port and its edge cases:
+
+5. `keeps an empty event field alongside data as an empty string`
+6. `ends the stream with its pending line and event`
+7. `holds a trailing CR open until the next chunk or end`
+8. `decodes UTF-8 split across chunks and strips one leading BOM`
+9. `replaces invalid UTF-8 with U+FFFD like TextDecoder`
+10. `strips only a leading BOM and resets it for a reused decoder`
+
+Not covered here: the other pi-ai modules (streaming JSON, types, providers),
+which are not ported yet.
 
 Commands (run from the repository root or `packages/ai`; targets Blood 0.0.25):
 
