@@ -19,7 +19,7 @@ reference; all ported code lives under `packages/`.
 | `@earendil-works/pi-evals` | `upstream/pi/packages/evals` | `pi_evals` (reserved) | `packages/evals` | Not started |
 | `@earendil-works/pi-mcp` | `upstream/pi/packages/mcp` | `pi_mcp` (reserved) | `packages/mcp` | Not started |
 | `@earendil-works/pi-schema` | `upstream/pi/packages/schema` | `pi_schema` (reserved) | `packages/schema` | Not started |
-| `@earendil-works/pi-telemetry` | `upstream/pi/packages/telemetry` | `pi_telemetry` (reserved) | `packages/telemetry` | Not started |
+| `@earendil-works/pi-telemetry` | `upstream/pi/packages/telemetry` | `pi_telemetry` | `packages/telemetry` | **Partial** — `src/render.ts` ported (`render_trace`) plus the stored-span data types from `src/index.ts`; the rest of telemetry pending |
 | `@earendil-works/chord` | `upstream/pi/packages/chord` | `pi_chord` (reserved) | `packages/chord` | Not started |
 | Pi apps (`roam`, `roam-mac`, `roam-windows`) | `upstream/pi/apps/*` | — | — | Not started |
 

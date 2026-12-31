@@ -1,0 +1,411 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 yukitakasama
+// Portions derived from Pi (https://github.com/earendil-works/pi), MIT,
+// Copyright (c) 2026 Earendil Inc.
+
+namespace pi_telemetry
+
+priv fn no_attributes() -> std.Map<str, Option<AttributeValue>> {
+    std.Map.new<str, Option<AttributeValue>>()
+}
+
+priv fn attributes(move entries: Vec<(str, Option<AttributeValue>)>) -> std.Map<str, Option<AttributeValue>> {
+    let map = std.Map.new<str, Option<AttributeValue>>()
+    for entry in move entries {
+        map.insert(entry.0, entry.1)
+    }
+    map
+}
+
+priv fn str_attr(key: str, value: str) -> (str, Option<AttributeValue>) {
+    (key.clone(), .Some(AttributeValue.Str(value.clone())))
+}
+
+priv fn num_attr(key: str, value: f64) -> (str, Option<AttributeValue>) {
+    (key.clone(), .Some(AttributeValue.Num(value)))
+}
+
+priv fn bool_attr(key: str, value: bool) -> (str, Option<AttributeValue>) {
+    (key.clone(), .Some(AttributeValue.Bool(value)))
+}
+
+priv fn span(id: str) -> StoredSpan {
+    StoredSpan {
+        id: id.clone(),
+        trace_id: "trace",
+        parent_id: .None,
+        name: id.clone(),
+        started_ms: 0.0,
+        ended_ms: 10.0,
+        attributes: no_attributes(),
+        events: [],
+        links: [],
+        status: .Ok,
+    }
+}
+
+priv fn event(name: str, time_ms: f64) -> StoredSpanEvent {
+    StoredSpanEvent {
+        name: name.clone(),
+        time_ms,
+        attributes: no_attributes(),
+    }
+}
+
+priv fn link(trace_id: str, span_id: str) -> StoredSpanLink {
+    StoredSpanLink {
+        trace_id: trace_id.clone(),
+        span_id: span_id.clone(),
+        attributes: .None,
+    }
+}
+
+priv fn has_control(text: str) -> bool {
+    for c in text.chars() {
+        if c <= 0x1fu32 || (c >= 0x7fu32 && c <= 0x9fu32) {
+            return true
+        }
+    }
+    false
+}
+
+test "renders an unordered trace with attributes, durations, errors, events, and links" {
+    let root_attributes = attributes([
+        str_attr("request", "a b"),
+        num_attr("attempt", 2.0),
+        bool_attr("cached", false),
+        ("tags", .Some(AttributeValue.Strs(["a", "b"]))),
+        ("sizes", .Some(AttributeValue.Nums([1.0, 2.0]))),
+        ("flags", .Some(AttributeValue.Bools([true, false]))),
+    ])
+    let root_event_checkpoint = StoredSpanEvent {
+        name: "checkpoint",
+        time_ms: 2.0,
+        attributes: attributes([str_attr("phase", "tools")]),
+    }
+    let root_link_steer = StoredSpanLink {
+        trace_id: "remote-trace",
+        span_id: "remote",
+        attributes: .Some(attributes([str_attr("reason", "steer")])),
+    }
+    let root = StoredSpan {
+        started_ms: 1000.0,
+        ended_ms: 1020.0,
+        attributes: root_attributes,
+        events: [root_event_checkpoint, event("tick", 3.5)],
+        links: [root_link_steer, link("other-trace", "other")],
+        ..span("root")
+    }
+    let first = StoredSpan {
+        parent_id: .Some("root"),
+        started_ms: 1005.0,
+        ended_ms: 1009.5,
+        status: .Error(.Some(SpanError {
+            name: "Error",
+            message: "failed call",
+        })),
+        ..span("first")
+    }
+    let nested = StoredSpan {
+        parent_id: .Some("first"),
+        started_ms: 1006.0,
+        ended_ms: 1007.0,
+        ..span("nested")
+    }
+    let second = StoredSpan {
+        parent_id: .Some("root"),
+        started_ms: 1010.0,
+        ended_ms: 1012.0,
+        status: .Error(.None),
+        ..span("second")
+    }
+    let spans = [second, nested, first, root]
+    let rendered = render_trace(spans)
+    let expected: Vec<str> = [
+        r#"root request="a b" attempt=2 cached=false tags=["a","b"] sizes=[1,2] flags=[true,false] (20ms)"#,
+        r#"  · checkpoint phase="tools" (+2ms)"#,
+        "  · tick (+3.5ms)",
+        r#"  → link trace remote-trace span remote reason="steer""#,
+        "  → link trace other-trace span other",
+        "  first (4.5ms) error Error: failed call",
+        "    nested (1ms)",
+        "  second (2ms) error",
+    ]
+    assert rendered == std.text.join(expected, "\n")
+    assert render_trace(spans) == rendered
+    assert spans.len() == 4u64
+}
+
+test "treats missing parents as roots and orders roots and children by start time" {
+    let earlier = StoredSpan {
+        started_ms: 10.0,
+        ended_ms: 15.0,
+        links: [link("trace", "later")],
+        ..span("earlier")
+    }
+    let later = StoredSpan {
+        parent_id: .Some("external"),
+        started_ms: 20.0,
+        ended_ms: 30.0,
+        ..span("later")
+    }
+    let child = StoredSpan {
+        parent_id: .Some("later"),
+        started_ms: 25.0,
+        ended_ms: 30.0,
+        ..span("child")
+    }
+    let expected: Vec<str> = [
+        "earlier (5ms)",
+        "  → link trace trace span later",
+        "later (10ms)",
+        "  child (5ms)",
+    ]
+    assert render_trace([later, child, earlier]) == std.text.join(expected, "\n")
+}
+
+test "prints cross-trace links without following them, including cycles" {
+    let server = StoredSpan {
+        name: "server",
+        trace_id: "server-trace",
+        links: [link("worker-trace", "worker:1")],
+        ..span("server:1")
+    }
+    let worker = StoredSpan {
+        name: "worker",
+        trace_id: "worker-trace",
+        links: [link("server-trace", "server:1")],
+        ..span("worker:1")
+    }
+    let expected: Vec<str> = [
+        "server (10ms)",
+        "  → link trace worker-trace span worker:1",
+        "worker (10ms)",
+        "  → link trace server-trace span server:1",
+    ]
+    assert render_trace([server, worker]) == std.text.join(expected, "\n")
+}
+
+test "deduplicates spans merged from stores by global ID" {
+    let root = StoredSpan {
+        name: "root",
+        ..span("server:1")
+    }
+    let done = event("done", 3.0)
+    let child = StoredSpan {
+        name: "child",
+        parent_id: .Some("server:1"),
+        events: [done],
+        ..span("worker:1")
+    }
+    let grandchild = StoredSpan {
+        name: "grandchild",
+        parent_id: .Some("worker:1"),
+        ..span("worker:2")
+    }
+    let root_copy = root.clone()
+    let child_copy = child.clone()
+    let expected: Vec<str> = [
+        "root (10ms)",
+        "  child (10ms)",
+        "    · done (+3ms)",
+        "    grandchild (10ms)",
+    ]
+    assert render_trace([child, root, grandchild, root_copy, child_copy]) == std.text.join(expected, "\n")
+}
+
+test "deduplicates by id with the last content and the first position" {
+    let first = StoredSpan {
+        name: "first",
+        started_ms: 5.0,
+        ..span("x")
+    }
+    let other = StoredSpan {
+        started_ms: 1.0,
+        ..span("y")
+    }
+    let replacement = StoredSpan {
+        name: "second",
+        started_ms: 0.0,
+        ..span("x")
+    }
+    assert render_trace([first, other, replacement]) == "second (10ms)\ny (9ms)"
+}
+
+test "preserves input order for equal start times without mutating the input" {
+    let spans = [
+        span("root"),
+        StoredSpan { parent_id: .Some("root"), ..span("z") },
+        StoredSpan { parent_id: .Some("root"), ..span("a") },
+        span("other"),
+    ]
+    let rendered = render_trace(spans)
+    assert rendered == "root (10ms)\n  z (10ms)\n  a (10ms)\nother (10ms)"
+    assert render_trace(spans) == rendered
+    assert spans[0].id == "root"
+    assert spans[3].id == "other"
+}
+
+test "escapes string attribute values without hiding their contents" {
+    let root = StoredSpan {
+        attributes: attributes([str_attr("text", "line one\n\"line two\"")]),
+        ..span("root")
+    }
+    assert render_trace([root]) == r#"root text="line one\n\"line two\"" (10ms)"#
+}
+
+test "renders deep trees without recursive calls" {
+    let spans: Vec<StoredSpan> = []
+    let index = 0u64
+    while index < 2000u64 {
+        let id = std.text.show(index)
+        let parent_id: Option<str> = if index == 0u64 {
+            .None
+        } else {
+            .Some(std.text.show(index - 1u64))
+        }
+        spans.push(StoredSpan { parent_id, ..span(id) })
+        index += 1u64
+    }
+    let rendered = render_trace(spans)
+    assert rendered.lines().len() == spans.len()
+    let suffix = std.text.with_capacity(4096)
+    let i = 0u64
+    while i < 1999u64 {
+        suffix.push("  ")
+        i += 1u64
+    }
+    suffix.push("1999 (10ms)")
+    assert rendered.ends_with(suffix)
+}
+
+test "renders lengths of time to the microsecond, as the adapters record them" {
+    let half = StoredSpanEvent {
+        name: "half",
+        time_ms: 0.15400000002,
+        attributes: no_attributes(),
+    }
+    let root = StoredSpan {
+        started_ms: 1793789452816.123,
+        ended_ms: 1793789452816.431,
+        events: [half],
+        ..span("root")
+    }
+    assert render_trace([root]) == "root (0.308ms)\n  · half (+0.154ms)"
+}
+
+test "renders an empty input as an empty string" {
+    let spans: Vec<StoredSpan> = []
+    assert render_trace(spans) == ""
+}
+
+test "escapes control characters in ids, names, attribute keys and error messages" {
+    let hostile = "\u{1b}]0;PWNED\u{7}\u{1b}[2J"
+    let attributes_hostile = attributes([
+        ("key$hostile", .Some(AttributeValue.Str(hostile.clone()))),
+    ])
+    let event_hostile = StoredSpanEvent {
+        name: "event$hostile",
+        time_ms: 1.0,
+        attributes: no_attributes(),
+    }
+    let link_hostile = StoredSpanLink {
+        trace_id: hostile.clone(),
+        span_id: "span\u{9b}$hostile",
+        attributes: .None,
+    }
+    let root = StoredSpan {
+        name: "name$hostile",
+        attributes: attributes_hostile,
+        events: [event_hostile],
+        links: [link_hostile],
+        status: .Error(.Some(SpanError {
+            name: "error$hostile",
+            message: "message\u{7f}$hostile",
+        })),
+        ..span("root")
+    }
+    let rendered = render_trace([root])
+    for line in rendered.lines() {
+        assert !has_control(line)
+    }
+    assert rendered.contains("name\\u001b]0;PWNED\\u0007\\u001b[2J")
+    assert rendered.contains("→ link trace \\u001b]0;PWNED")
+    assert rendered.contains("span\\u009b")
+    assert rendered.contains("message\\u007f")
+    assert rendered.contains("key\\u001b]0;PWNED\\u0007\\u001b[2J=\"\\u001b]0;PWNED\\u0007\\u001b[2J\"")
+}
+
+test "escapes every C0 and C1 control character and DEL" {
+    let hex = "0123456789abcdef"
+    let c = 0u32
+    while c <= 0xa0u32 {
+        let name = std.text.Builder.with_capacity(4)
+        name.push_scalar(c)
+        let expected = std.text.Builder.with_capacity(16)
+        if c <= 0x1fu32 || (c >= 0x7fu32 && c <= 0x9fu32) {
+            expected.push_str("\\u00")
+            let hi = ((c >> 4u32) & 0x0fu32).to_u64()
+            let lo = (c & 0x0fu32).to_u64()
+            expected.push_str(hex[hi..hi + 1u64])
+            expected.push_str(hex[lo..lo + 1u64])
+        } else {
+            expected.push_scalar(c)
+        }
+        expected.push_str(" (10ms)")
+        let root = StoredSpan {
+            name: name.finish(),
+            ..span("root")
+        }
+        assert render_trace([root]) == expected.finish()
+        c += 1u32
+    }
+}
+
+test "formats attribute values like JSON.stringify" {
+    let nan = 0.0 / 0.0
+    let infinity = 1.0 / 0.0
+    let negative_zero = -0.0
+    let attrs = attributes([
+        num_attr("two", 2.0),
+        num_attr("negzero", negative_zero),
+        num_attr("big", 1e20),
+        num_attr("huge", 1e21),
+        num_attr("tiny", 1e-7),
+        num_attr("nan", nan),
+        num_attr("inf", infinity),
+        bool_attr("yes", true),
+        bool_attr("no", false),
+        ("text", .Some(AttributeValue.Str("a\"b\\c\n\u{1}é😀"))),
+        ("nums", .Some(AttributeValue.Nums([1.5, negative_zero, 2.0]))),
+        ("flags", .Some(AttributeValue.Bools([true, false]))),
+        ("missing", .None),
+    ])
+    let root = StoredSpan { attributes: attrs, ..span("root") }
+    let rendered = render_trace([root])
+    let expected: Vec<str> = [
+        r#"root two=2 negzero=0 big=100000000000000000000 huge=1e+21 tiny=1e-7 nan=null inf=null yes=true no=false"#,
+        r#" text="a\"b\\c\n\u0001é😀" nums=[1.5,0,2] flags=[true,false] missing=undefined (10ms)"#,
+    ]
+    assert rendered == std.text.join(expected, "")
+}
+
+test "rounds durations to the microsecond with ECMAScript Math.round semantics" {
+    let cases: Vec<(f64, str)> = [
+        (0.0005, "0.001"),
+        (0.0004, "0"),
+        (1.2345, "1.235"),
+        (1.2344, "1.234"),
+        (0.5, "0.5"),
+        (20.0, "20"),
+    ]
+    for item in cases {
+        let root = StoredSpan {
+            started_ms: 0.0,
+            ended_ms: item.0,
+            ..span("root")
+        }
+        let expected = "root (${item.1}ms)"
+        assert render_trace([root]) == expected
+    }
+}

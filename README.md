@@ -8,11 +8,12 @@ pinned snapshot under `upstream/pi/`, and the port lives in a Blood workspace
 under `packages/`, one Blood package per upstream package (added as porting
 progresses).
 
-> **Status: experimental, early.** Only one module is ported so far: the
+> **Status: experimental, early.** Two modules are ported so far: the
 > completed tool-call JSON argument parser from `@earendil-works/pi-ai`
-> (`packages/ai/src/utils/json_parse.blood`). This repository is not yet a
-> working Pi agent. See [PORTING.md](PORTING.md) for the package-by-package
-> status.
+> (`packages/ai/src/utils/json_parse.blood`) and the trace renderer from
+> `@earendil-works/pi-telemetry` (`packages/telemetry/src/render.blood`).
+> This repository is not yet a working Pi agent. See [PORTING.md](PORTING.md)
+> for the package-by-package status.
 
 ## Layout
 
@@ -20,6 +21,7 @@ progresses).
 |---|---|
 | `workspace.blood` | Blood workspace definition; members are the port packages under `packages/*` |
 | `packages/ai/` | Blood port of upstream `packages/ai` (`@earendil-works/pi-ai`), Blood package `pi_ai` |
+| `packages/telemetry/` | Blood port of upstream `packages/telemetry` (`@earendil-works/pi-telemetry`), Blood package `pi_telemetry` |
 | `upstream/pi/` | Pinned, read-only snapshot of `earendil-works/pi` at commit `58ac65df2476a35430267a9d0c77fb9f9cb9a5a4` |
 | `PORTING.md` | Upstream-to-Blood package map, status, naming and porting workflow |
 | `upstream/README.md` | Source of the snapshot, pinned revision, and how to refresh it |
@@ -35,7 +37,7 @@ progresses).
 | `prompts/review.md` | Prompt: independent review of a pending port commit |
 | `prompts/benchmark.md` | Prompt: post-merge benchmark and record |
 
-## Current port: `pi_ai`
+## Current ports: `pi_ai` and `pi_telemetry`
 
 `packages/ai/` contains the completed-call JSON argument parser ported from
 `upstream/pi/packages/ai/src/utils/json-parse.ts`:
@@ -50,6 +52,21 @@ types, providers, the agent loop, sessions, TUI, and the rest of Pi are **not
 ported yet**. Details and behavioral divergences are in
 [packages/ai/MODULE.md](packages/ai/MODULE.md); benchmarks are in
 [packages/ai/BENCHMARKS.md](packages/ai/BENCHMARKS.md).
+
+`packages/telemetry/` contains the trace renderer ported from
+`upstream/pi/packages/telemetry/src/render.ts`, with the stored-telemetry data
+types from `src/index.ts`:
+
+- `render_trace` — render stored spans as a chronological forest with
+  attributes, durations, events, links, and error statuses.
+- `StoredSpan`, `StoredSpanEvent`, `StoredSpanLink`, `SpanStatus`, `SpanError`,
+  `AttributeValue` — the stored-telemetry data types (snake_case fields,
+  `SpanAttributes` as `std.Map<str, Option<AttributeValue>>`).
+
+The rest of telemetry (contexts, spans, stores, metrics, propagation, no-op
+and in-memory adapters, typed schema helpers, conformance suite), the rest of
+pi-ai, and the other Pi packages are **not ported yet**. Details and
+divergences are in [packages/telemetry/MODULE.md](packages/telemetry/MODULE.md).
 
 ## Checks and tests
 
@@ -68,8 +85,9 @@ CI runs the same commands on `ubuntu-latest` with Blood 0.0.25
 (`.github/workflows/ci.yml`). The port targets Blood v0.0.25; locally verified
 with Blood 0.0.25 and Clang 23 (Windows): `blood check` passes, `blood lint`
 reports 0 findings, and `blood test --engine vm`, `blood test` and
-`blood test --release` each run 19 `pi_ai` tests (19 passed). The local Windows
-environment is described in [docs/local-testing.md](docs/local-testing.md).
+`blood test --release` each run 33 tests (19 `pi_ai`, 14 `pi_telemetry`; all
+passed). The local Windows environment is described in
+[docs/local-testing.md](docs/local-testing.md).
 
 ## Workflow
 

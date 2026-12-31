@@ -1,0 +1,10 @@
+/// Experimental partial Blood port of Pi's telemetry contracts.
+/// Only the trace renderer and the stored-span data types it needs are ported
+/// so far. Not a complete telemetry adapter.
+/// `pi_telemetry`: vendor-neutral telemetry helpers ported to Blood.
+Package {
+    name: "pi_telemetry"
+    version: "0.1.0"
+    caps: []
+    deps: []
+}

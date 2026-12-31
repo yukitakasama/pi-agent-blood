@@ -1,0 +1,24 @@
+pi_telemetry
+Copyright (c) 2026 yukitakasama
+
+This product includes software adapted from Pi
+(https://github.com/earendil-works/pi), Copyright (c) 2026 Earendil Inc.,
+licensed under the MIT License.
+
+Files adapted:
+  packages/telemetry/src/render.ts -> packages/telemetry/src/render.blood
+    renderTrace (with the file-local escaped, microseconds and formatAttributes helpers)
+  packages/telemetry/src/index.ts -> packages/telemetry/src/index.blood
+    stored-telemetry data types: AttributeValue, SpanAttributes representation,
+    SpanStatus, StoredSpan, and named event/link shapes (StoredSpanEvent, StoredSpanLink)
+
+Upstream baseline: @earendil-works/pi-telemetry 1.12.0,
+commit 58ac65df2476a35430267a9d0c77fb9f9cb9a5a4.
+
+Changes: the renderer was rewritten for Blood: stored spans are strongly typed
+structs/enums instead of TypeScript interfaces and unions, attribute values are
+JSON-encoded with Blood's std.json and an ECMAScript-compatible number
+formatter, and JavaScript object enumeration order for integer-like attribute
+keys is not reproduced. The rest of index.ts, noop.ts, metrics.ts, memory.ts
+and testing/* are not part of this package yet. See MODULE.md for the exact
+mapping and behavioral divergences.
