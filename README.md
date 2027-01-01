@@ -96,7 +96,7 @@ CI runs the same commands on `ubuntu-latest` with Blood 0.0.25
 (`.github/workflows/ci.yml`). The port targets Blood v0.0.25; locally verified
 with Blood 0.0.25 and Clang 19 (Windows): `blood check` passes, `blood lint`
 reports 0 findings, and `blood test --engine vm`, `blood test` and
-`blood test --release` each run 70 tests (56 `pi_ai`, 14 `pi_telemetry`; all
+`blood test --release` each run 71 tests (57 `pi_ai`, 14 `pi_telemetry`; all
 passed; on this Windows VM the pre-existing telemetry deep-tree case needed a
 60-second timeout under `--engine vm`). The local Windows environment is described in
 [docs/local-testing.md](docs/local-testing.md).

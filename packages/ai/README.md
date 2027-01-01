@@ -166,13 +166,17 @@ unchanged; use `parse_json_with_repair` for the strict-first parse behavior.
   text after the root are dropped, and unknown escapes/words are handled like
   Pi's `repairJson`/`parseStreamingJson`. `snapshot()` returns a view of the
   cached snapshot (valid until the next `append`); use `.to_owned()` to keep it.
-  Snapshot copy credit can make a large open container's preview lag behind the
-  text, matching upstream. Changes report `Set`/`Append` events in order, with a
-  container deeper than 32 levels reported whole once it closes.
+  Blood has no shared copy-on-write values, so snapshot credit charges the full
+  deep copy of open frames and pending strings; this can make a preview lag
+  behind a large open container or string while keeping total copying linear.
+  Changes report `Set`/`Append` events in order, with a container deeper than
+  32 levels reported whole once it closes.
 - `ToolCallArgumentsStream` returns `{}` until the partial root is an object,
-  keeps the raw text, and `replace` returns `Some(missing)`/`Some("")` for a
-  continuation or `None` when it restarts. `finish` delegates to
-  `parse_tool_call_arguments`, so final malformed-argument errors use the
+  keeps the raw text, and applies `JsonChange` values directly to its cached
+  arguments instead of taking snapshots per delta. `replace` returns
+  `Some(missing)`/`Some("")` for a continuation or `None` when it restarts.
+  `finish` delegates to `parse_tool_call_arguments`, cloning the raw text once
+  for that existing by-value API, so final malformed-argument errors use the
   completed-call parser's rules. Partial arguments use `JsonValue`; `finish`
   returns `ToolCallArguments` with `std.json.Value`.
 - Blood `str` values hold Unicode scalars, so a lone escaped high surrogate is
@@ -204,9 +208,9 @@ blood lint
 
 Or run the same commands from this package directory (`packages/ai`). The port
 targets Blood v0.0.25; locally verified with Blood 0.0.25 (`blood check` ok, `blood lint` 0 findings,
-`blood test` and `blood test --release` each 70/70 workspace tests: 56 in `pi_ai`
-and 14 in `pi_telemetry`; `pi_ai` has 19 JSON parser tests, 27 streaming JSON
-tests, and 10 SSE tests; `blood test --engine vm` passed 70/70 with the
+`blood test` and `blood test --release` each 71/71 workspace tests: 57 in `pi_ai`
+and 14 in `pi_telemetry`; `pi_ai` has 19 JSON parser tests, 28 streaming JSON
+tests, and 10 SSE tests; `blood test --engine vm` passed 71/71 with the
 pre-existing telemetry deep-tree case given a 60-second local timeout).
 
 The JSON parser suite ports upstream's five `parseToolCallArguments` cases and
@@ -218,10 +222,12 @@ input, the `std.json` depth limit, and embedded benchmark fixtures.
 The streaming JSON suite ports 26 of upstream's 31 test cases (including the
 74 partial-json and fixJson vectors and the 316-document JSONTestSuite fixture;
 the 500-nested-array document is checked in its own test), adapting the deep
-nesting test to depth 200. Five upstream cases are not ported: the comparison
-with the unported `parseStreamingJson`, three Node `allocatedBytes`/wall-clock
-cost tests, and the `WeakRef`/GC collection test; see [MODULE.md](MODULE.md)
-for the exact list and reasons.
+nesting test to depth 200 and adding VM-compatible `@budget` regressions for
+streamed tool arguments, open-string snapshots, and open containers holding
+completed strings. Five upstream cases are not ported: the comparison with the
+unported `parseStreamingJson`, three Node `allocatedBytes` cost tests, and the
+`WeakRef`/GC collection test; see [MODULE.md](MODULE.md) for the exact list,
+reduced fuzz counts, and the `std.json` oracle adaptation.
 
 The SSE suite ports all four upstream `SseDecoder` cases (every chunking and
 line ending, CRLF split across chunks, an empty event name not carrying over,

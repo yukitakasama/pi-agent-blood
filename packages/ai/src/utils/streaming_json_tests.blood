@@ -209,6 +209,98 @@ priv fn ref_skip_space(text: str, start: u64) -> u64 {
     index
 }
 
+priv fn ref_digit(byte: u8) -> bool {
+    byte >= '0' && byte <= '9'
+}
+
+priv fn ref_digits(text: str, start: u64) -> u64 {
+    let index = start
+    while index < text.len() && ref_digit(text.byte(index)) {
+        index += 1u64
+    }
+    index
+}
+
+/// Independent JSON-number grammar used only by the reference reader.
+priv fn ref_is_json_number(token: str) -> bool {
+    let n = token.len()
+    if n == 0u64 {
+        return false
+    }
+    let i = if token.byte(0u64) == '-' { 1u64 } else { 0u64 }
+    if i >= n {
+        return false
+    }
+    let first = token.byte(i)
+    if first == '0' {
+        i += 1u64
+    } else if first >= '1' && first <= '9' {
+        i = ref_digits(token, i + 1u64)
+    } else {
+        return false
+    }
+    if i < n && token.byte(i) == '.' {
+        i = ref_digits(token, i + 1u64)
+        if i > 0u64 && !ref_digit(token.byte(i - 1u64)) {
+            return false
+        }
+    }
+    if i < n && (token.byte(i) == 'e' || token.byte(i) == 'E') {
+        i += 1u64
+        if i < n && (token.byte(i) == '+' || token.byte(i) == '-') {
+            i += 1u64
+        }
+        let exponent_start = i
+        i = ref_digits(token, i)
+        if i == exponent_start {
+            return false
+        }
+    }
+    i == n
+}
+
+priv fn ref_parse_number(token: str) -> f64 {
+    std.num.parse_f64(token) ?? 0.0
+}
+
+/// The mantissa of `token` when only exponent digits are missing.
+priv fn ref_number_without_exponent_digits(token: str) -> Option<f64> {
+    let n = token.len()
+    if n == 0u64 {
+        return .None
+    }
+    let i = if token.byte(0u64) == '-' { 1u64 } else { 0u64 }
+    if i >= n {
+        return .None
+    }
+    let first = token.byte(i)
+    if first == '0' {
+        i += 1u64
+    } else if first >= '1' && first <= '9' {
+        i = ref_digits(token, i + 1u64)
+    } else {
+        return .None
+    }
+    if i < n && token.byte(i) == '.' {
+        i = ref_digits(token, i + 1u64)
+        if i > 0u64 && !ref_digit(token.byte(i - 1u64)) {
+            return .None
+        }
+    }
+    let mantissa_end = i
+    if i >= n || (token.byte(i) != 'e' && token.byte(i) != 'E') {
+        return .None
+    }
+    i += 1u64
+    if i < n && (token.byte(i) == '+' || token.byte(i) == '-') {
+        i += 1u64
+    }
+    if i != n {
+        return .None
+    }
+    .Some(ref_parse_number(token[0u64..mantissa_end]))
+}
+
 priv fn ref_simple_escape(byte: u8) -> Option<u32> {
     match byte {
         '"' => .Some(0x22u32),
@@ -473,10 +565,10 @@ priv fn ref_read_scalar(text: str, start: u64, pending: bool) -> Option<RefRead>
     if "null".starts_with(token) {
         return .Some(RefRead { value: JsonValue.Null, complete: false, end })
     }
-    if is_json_number(token) {
-        return .Some(RefRead { value: JsonValue.Num(parse_json_number(token)), complete: false, end })
+    if ref_is_json_number(token) {
+        return .Some(RefRead { value: JsonValue.Num(ref_parse_number(token)), complete: false, end })
     }
-    if number_without_exponent_digits(token) is .Some(value) {
+    if ref_number_without_exponent_digits(token) is .Some(value) {
         return .Some(RefRead { value: JsonValue.Num(value), complete: false, end })
     }
     .None
@@ -1013,6 +1105,27 @@ priv fn check_chunk_sizes_agree(text: str) {
     let actual_random = final_snapshot(text, random_size)
     expect_json_ok_opt(actual_random)
     assert option_json_eq(actual_random, expected)
+    check_copied_snapshots_stay_unchanged(text, 1u64)
+    check_copied_snapshots_stay_unchanged(text, random_size)
+}
+
+priv fn check_copied_snapshots_stay_unchanged(text: str, chunk_size: u64) {
+    let parser = StreamingJsonParser.new()
+    let index = 0u64
+    while index < text.len() {
+        let end = chunk_end(text, index, chunk_size)
+        let _ = parser.append(text[index..end])
+        index = end
+        if parser.snapshot() is .Some(value) {
+            let copy = value.to_owned()
+            expect_json_ok(copy)
+            if parser.snapshot() is .Some(current) {
+                assert json_eq(copy, current)
+            } else {
+                assert false
+            }
+        }
+    }
 }
 
 test "streaming json never throws on malformed text and keeps snapshots plain" {
@@ -1571,6 +1684,92 @@ test "tool call arguments stream replaces text and returns the missing piece" {
     assert second.delta.is_none()
     assert args.text() == "{\"b\":2}"
     assert json_eq(second.arguments, obj(["b"], [num(2.0)]))
+}
+
+priv fn write_arguments(size: u64) -> str {
+    let text = "{\"path\":\"/src/file.ts\",\"content\":\""
+    text.push(repeat_unit("x", size))
+    text.push("\"}")
+    text
+}
+
+priv fn open_write_arguments(size: u64) -> str {
+    let text = "{\"content\":\""
+    text.push(repeat_unit("x", size))
+    text
+}
+
+priv fn open_completed_strings(count: u64) -> str {
+    let text = "{\"items\":["
+    let i = 0u64
+    while i < count {
+        if i > 0u64 {
+            text.push(",")
+        }
+        text.push("\"")
+        text.push(repeat_unit("x", 256u64))
+        text.push("\"")
+        i += 1u64
+    }
+    text
+}
+
+@budget(max_heap_allocs: 3500, max_buffer_copies: 900)
+priv fn check_tool_call_linear_cost() {
+    let text = write_arguments(20_000u64)
+    let stream = ToolCallArgumentsStream.new()
+    let index = 0u64
+    while index < text.len() {
+        let end = std.num.min(index + 32u64, text.len())
+        let _ = stream.append(text[index..end])
+        index = end
+    }
+    match stream.append("") {
+        .Object(members) => {
+            if members.get_view_str("content") is .Some(JsonValue.Str(content)) {
+                assert content.len() == 20_000u64
+            } else {
+                assert false
+            }
+        },
+        _ => assert false,
+    }
+    let finished = stream.finish()
+    assert finished.error.is_none()
+}
+
+@budget(max_heap_allocs: 5000, max_buffer_copies: 1400)
+priv fn check_open_snapshot_linear_cost() {
+    let text = open_write_arguments(20_000u64)
+    let parser = StreamingJsonParser.new()
+    let index = 0u64
+    while index < text.len() {
+        let end = std.num.min(index + 32u64, text.len())
+        let _ = parser.append(text[index..end])
+        let _ = parser.snapshot()
+        index = end
+    }
+    assert parser.snapshot().is_some()
+}
+
+@budget(max_heap_allocs: 4500, max_buffer_copies: 2500)
+priv fn check_open_container_linear_cost() {
+    let text = open_completed_strings(40u64)
+    let parser = StreamingJsonParser.new()
+    let index = 0u64
+    while index < text.len() {
+        let end = std.num.min(index + 32u64, text.len())
+        let _ = parser.append(text[index..end])
+        let _ = parser.snapshot()
+        index = end
+    }
+    assert parser.snapshot().is_some()
+}
+
+test "streaming json cost stays linear while previews lag on open text" {
+    check_tool_call_linear_cost()
+    check_open_snapshot_linear_cost()
+    check_open_container_linear_cost()
 }
 
 priv fn is_deep_array_leaf(value: JsonValue, depth: u64) -> bool {
