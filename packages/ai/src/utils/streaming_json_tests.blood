@@ -1111,6 +1111,7 @@ priv fn check_chunk_sizes_agree(text: str) {
 
 priv fn check_copied_snapshots_stay_unchanged(text: str, chunk_size: u64) {
     let parser = StreamingJsonParser.new()
+    let kept: Vec<(JsonValue, JsonValue)> = []
     let index = 0u64
     while index < text.len() {
         let end = chunk_end(text, index, chunk_size)
@@ -1118,13 +1119,16 @@ priv fn check_copied_snapshots_stay_unchanged(text: str, chunk_size: u64) {
         index = end
         if parser.snapshot() is .Some(value) {
             let copy = value.to_owned()
+            let expected = value.to_owned()
             expect_json_ok(copy)
-            if parser.snapshot() is .Some(current) {
-                assert json_eq(copy, current)
-            } else {
-                assert false
-            }
+            kept.push((copy, expected))
         }
+    }
+    // All appends above are finished: each copy captured at an earlier prefix
+    // must still be plain and equal to the value captured beside it then.
+    for entry in kept {
+        expect_json_ok(entry.0)
+        assert json_eq(entry.0, entry.1)
     }
 }
 
@@ -1684,6 +1688,204 @@ test "tool call arguments stream replaces text and returns the missing piece" {
     assert second.delta.is_none()
     assert args.text() == "{\"b\":2}"
     assert json_eq(second.arguments, obj(["b"], [num(2.0)]))
+}
+
+// The tool stream normalizes a non-object root to no arguments yet. Everything
+// else is the complete snapshot of the prefix, including pending scalars.
+priv fn tool_expected_at(text: str) -> JsonValue {
+    let source = text.clone()
+    let parser = StreamingJsonParser.new()
+    let _ = parser.append(source)
+    if parser.snapshot() is .Some(value) {
+        if value is .Object(_) {
+            return value.to_owned()
+        }
+    }
+    empty_object_value()
+}
+
+// Keep the streamed values as views while collecting them, and own them only
+// as temporaries for the comparison: the VM's coverage instrumentation cannot
+// clone deeply nested owned locals across steps.
+priv fn check_tool_matches_snapshot_at_every_prefix(text: str) {
+    let source = text.clone()
+    let stream = ToolCallArgumentsStream.new()
+    let index = 0u64
+    while index < source.len() {
+        let end = chunk_end(source, index, 1u64)
+        let actual = stream.append(source[index..end])
+        index = end
+        let expected_parser = StreamingJsonParser.new()
+        let _ = expected_parser.append(source[0..index].clone())
+        if expected_parser.snapshot() is .Some(snapshot) {
+            if snapshot is .Object(_) {
+                assert json_eq(actual.to_owned(), snapshot.to_owned())
+            } else {
+                assert json_eq(actual.to_owned(), empty_object_value())
+            }
+        } else {
+            assert json_eq(actual.to_owned(), empty_object_value())
+        }
+    }
+}
+
+priv fn nested_open_objects(depth: u64, leaf: str) -> str {
+    let text = repeat_unit("{\"a\":", depth)
+    text.push(leaf)
+    text
+}
+
+test "tool call arguments stream keeps pending scalars in sync at every prefix" {
+    let long_number = "{\"a\":"
+    long_number.push(repeat_unit("9", 70u64))
+    long_number.push(",\"b\":2}")
+    let docs: Vec<str> = [
+        "{\"a\":1}",
+        "{\"a\":-12.5e+4}",
+        "{\"a\":5e}",
+        "{\"a\":true,\"b\":false,\"c\":null}",
+        "{\"a\":fals,\"b\":nu}",
+        "{\"a\":[1,2,3]}",
+        "{\"a\":1,\"a\":2}",
+        "{\"a\":1,\"a\":2x}",
+        "{\"a\":trux,\"b\":1}",
+        "{\"a\":1e+x,\"b\":2}",
+        "{\"a\":1,\"b\":trux,\"c\":2}",
+        "{\"a\":[1,trux,2]}",
+        "{\"a\":\"xy",
+        long_number,
+    ]
+    for text in docs {
+        check_tool_matches_snapshot_at_every_prefix(text)
+    }
+    let integer = ToolCallArgumentsStream.new()
+    assert json_eq(integer.append("{\"a\":1").to_owned(), obj(["a"], [num(1.0)]))
+    let literal = ToolCallArgumentsStream.new()
+    assert json_eq(literal.append("{\"a\":tru").to_owned(), obj(["a"], [JsonValue.Bool(true)]))
+    let duplicate = ToolCallArgumentsStream.new()
+    assert json_eq(duplicate.append("{\"a\":1,\"a\":2").to_owned(), obj(["a"], [num(2.0)]))
+    let ordered = ToolCallArgumentsStream.new()
+    let _ = ordered.append("{\"a\":1,\"b\":tru")
+    let withdrawn = ordered.append("x").to_owned()
+    match withdrawn {
+        .Object(members) => {
+            let keys = members.keys_view()
+            assert keys.len() == 1u64
+            assert keys[0] == "a"
+        },
+        _ => assert false,
+    }
+    let continued = ordered.append(",\"c\":2").to_owned()
+    match continued {
+        .Object(members) => {
+            let keys = members.keys_view()
+            assert keys.len() == 2u64
+            assert keys[0] == "a"
+            assert keys[1] == "c"
+        },
+        _ => assert false,
+    }
+    let replacing = ToolCallArgumentsStream.new()
+    let _ = replacing.append("{\"a\":tr")
+    let extended = replacing.replace("{\"a\":true,\"b\":2}")
+    if extended.delta is .Some(delta) {
+        assert delta == "ue,\"b\":2}"
+    } else {
+        assert false
+    }
+    assert json_eq(extended.arguments, obj(["a", "b"], [JsonValue.Bool(true), num(2.0)]))
+    let restarted = replacing.replace("{\"c\":12")
+    assert restarted.delta.is_none()
+    assert json_eq(restarted.arguments, obj(["c"], [num(12.0)]))
+}
+
+// Reads the leaf through views only: the VM coverage tracer cannot clone a
+// stream plus a second deeply nested owned value in one instrumented frame.
+priv fn named_leaf_is(value: view JsonValue, depth: u64, expected: JsonValue) -> bool {
+    if depth > 0u64 {
+        if value is .Object(members) {
+            if members.len() != 1u64 {
+                return false
+            }
+            if members.get_view_str("a") is .Some(child) {
+                return named_leaf_is(child, depth - 1u64, expected)
+            }
+        }
+        return false
+    }
+    match value {
+        .Str(text) => {
+            return expected is .Str(wanted) && text == wanted
+        },
+        .Bool(flag) => {
+            return expected is .Bool(wanted) && flag == wanted
+        },
+        .Num(number) => {
+            if expected is .Num(wanted) {
+                return std.f64.to_bits(number) == std.f64.to_bits(wanted)
+            }
+        },
+        _ => {},
+    }
+    false
+}
+
+// The innermost open container has no member yet, `depth` objects down.
+priv fn named_empty_tail_is(value: view JsonValue, depth: u64) -> bool {
+    if depth == 0u64 {
+        if value is .Object(members) {
+            return members.len() == 0u64
+        }
+        return false
+    }
+    if value is .Object(members) {
+        if members.len() != 1u64 {
+            return false
+        }
+        if members.get_view_str("a") is .Some(child) {
+            return named_empty_tail_is(child, depth - 1u64)
+        }
+    }
+    false
+}
+
+test "tool call arguments stream keeps open containers deeper than 32 levels in sync" {
+    let depth = 40u64
+    let deep_string = nested_open_objects(depth, "\"deep\"")
+    let deep_literal = nested_open_objects(depth, "tru")
+    let deep_number = nested_open_objects(depth, "-12.5e+")
+    let deep_closed_base = nested_open_objects(depth, "true")
+    let deep_closed = deep_closed_base.clone()
+    deep_closed.push(repeat_unit("}", depth))
+    let docs: Vec<str> = [deep_string, deep_literal, deep_number, deep_closed]
+    let visible_at: Vec<u64> = [
+        nested_open_objects(depth, "\"deep\"").len(),
+        nested_open_objects(depth, "tru").len(),
+        nested_open_objects(depth, "-12.5e+").len(),
+        deep_closed_base.len(),
+    ]
+    let leaves: Vec<JsonValue> = [strv("deep"), JsonValue.Bool(true), num(-12.5), JsonValue.Bool(true)]
+    let opens = nested_open_objects(depth, "")
+    let partial_stream = ToolCallArgumentsStream.new()
+    assert named_empty_tail_is(partial_stream.append(opens), depth - 1u64)
+    assert named_leaf_is(partial_stream.append("\"de"), depth, strv("de"))
+    let d = 0u64
+    while d < docs.len() {
+        let text = docs[d].clone()
+        let visible = visible_at[d]
+        let stream = ToolCallArgumentsStream.new()
+        let index = 0u64
+        while index < text.len() {
+            let begin = index
+            let end = chunk_end(text, index, 1u64)
+            let actual = stream.append(text[begin..end])
+            index = end
+            if index >= visible {
+                assert named_leaf_is(actual, depth, leaves[d].clone())
+            }
+        }
+        d += 1u64
+    }
 }
 
 priv fn write_arguments(size: u64) -> str {

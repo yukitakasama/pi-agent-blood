@@ -179,7 +179,7 @@ Added coverage:
 | `StreamingJsonParser.append(text)` | `pi_ai.StreamingJsonParser.append(mut p: StreamingJsonParser, text: str) -> Vec<JsonChange>` | reads each piece once; returns the changes it made in order |
 | `StreamingJsonParser.snapshot()` | `pi_ai.StreamingJsonParser.snapshot(mut p: StreamingJsonParser) -> Option<view JsonValue>` | `None` before a value starts; returned view borrows the cached snapshot until the next `append()`; use `.to_owned()` to keep an independent value; copy credit may keep an open value's preview behind the latest text |
 | `class ToolCallArgumentsStream` | `pub struct ToolCallArgumentsStream` | private text, parser, and cached partial arguments |
-| `ToolCallArgumentsStream.append(delta)` | `pi_ai.ToolCallArgumentsStream.append(mut stream: ToolCallArgumentsStream, delta: str) -> view JsonValue` | applies the parser's `JsonChange` values to the cached partial arguments in place; a non-object root shows as `{}`; view stays valid until the next mutating call |
+| `ToolCallArgumentsStream.append(delta)` | `pi_ai.ToolCallArgumentsStream.append(mut stream: ToolCallArgumentsStream, delta: str) -> view JsonValue` | applies a private full-preview change stream (the same values as `snapshot()`, including pending scalars and every depth) to the cached partial arguments in place; a non-object root shows as `{}`; view stays valid until the next mutating call |
 | `ToolCallArgumentsStream.replace(text)` | `pi_ai.ToolCallArgumentsStream.replace(mut stream: ToolCallArgumentsStream, text: str) -> StreamReplace` | `StreamReplace { delta: Option<str>, arguments: JsonValue }`: `Some("")` when the text is unchanged, `Some(missing)` when it extends the stream, `None` when it restarts |
 | `ToolCallArgumentsStream.finish()` | `pi_ai.ToolCallArgumentsStream.finish(stream: ToolCallArgumentsStream) -> ToolCallArguments` | clones the raw text for the existing by-value `parse_tool_call_arguments(.Some(text))` API; returns `arguments: std.json.Value` and `error: Option<str>` |
 | `ToolCallArgumentsStream.text` getter | `pi_ai.ToolCallArgumentsStream.text(stream: ToolCallArgumentsStream) -> view str` | raw text received so far |
@@ -221,16 +221,31 @@ Added coverage:
   its actual copied bytes. A completed root is published immediately because
   it is copied only once. Pending scalars longer than 64 bytes are not shown by
   `snapshot`, matching upstream.
-- `ToolCallArgumentsStream`: `append` applies the parser's incremental
-  `JsonChange` list directly to its cached arguments and never calls
-  `snapshot()` or clones the whole partial value, so streamed text remains
-  linear. It returns `{}` until the partial root is an object; unchanged text
-  returns the same partial arguments; `replace` reports the missing suffix for
-  a continuing text and restarts with `delta: None` otherwise; `finish`
-  performs one full `parse_tool_call_arguments` call so malformed arguments are
-  reported with the existing completed-call behavior. The `finish` call clones
-  the raw text once because the existing `json_parse.blood` API takes
-  `Option<str>` by value.
+- `ToolCallArgumentsStream`: `append` never calls `snapshot()` or clones the whole
+  partial value, so streamed text remains linear. The parser it owns emits a
+  private preview change stream (not the public `JsonChange` list) directly to
+  the cached arguments: container and value `Set`, open-string `Append`, and slot
+  `Remove`. That stream includes values `snapshot()` shows but the public change
+  protocol omits, so tool previews match `snapshot()`'s shape at every prefix:
+  unterminated numbers and literal prefixes show immediately (including the
+  mantissa of an exponent without digits), update as more digits arrive, and a
+  token that turns invalid or exceeds 64 bytes is withdrawn to the committed
+  value; a member that only existed as a pending scalar is removed, preserving
+  the position of the other keys. Insertion order, duplicate-key updates in the
+  key's first position and `__proto__` handling follow the rules above.
+  The private channel has no `MAX_REPORTED_DEPTH` cap: open containers below
+  that depth are already in the cache, so deep leaves show as soon as they are
+  read and remain visible through later closes. The public `JsonChange` list is
+  unchanged: it still omits pending scalars, reports a container nested deeper
+  than 32 levels once when it closes, and is never used by the tool stream.
+  Unlike `snapshot()`, the tool stream publishes immediately rather than lagging
+  on copy credit, because its in-place updates do not copy open frames. It
+  returns `{}` until the partial root is an object; unchanged text returns the
+  same partial arguments; `replace` reports the missing suffix for a continuing
+  text and restarts with `delta: None` otherwise; `finish` performs one full
+  `parse_tool_call_arguments` call so malformed arguments are reported with the
+  existing completed-call behavior. The `finish` call clones the raw text once
+  because the existing `json_parse.blood` API takes `Option<str>` by value.
 - JSON values keep insertion order and update duplicate keys in their first
   position; `__proto__` is an ordinary key with no prototype effects. Number
   tokens use the same JSON number grammar and `std.num.parse_f64`; huge
@@ -245,7 +260,7 @@ Added coverage:
 | Object keys | own properties, with integer-like key enumeration order and `__proto__` defined as an own data property | `std.Map` keys with no prototype; `__proto__` is an ordinary key; an existing key updates its value in place | no JS objects/prototypes; duplicate-key first-position behavior is tested |
 | Snapshot ownership | `snapshot()` returns an independent plain value; snapshots never change afterwards | `snapshot()` returns `Option<view JsonValue>` borrowing the parser cache until the next `append()`; `.to_owned()` copies it into an independent value | Blood ownership/view model avoids forcing a clone on every call; copied snapshots remain immutable |
 | Snapshot copy cost | open-path arrays/objects are shallow copies that share completed children and strings, so cost counts open container entries plus a pending-scalar constant | Blood `.clone()` deep-copies open frames and strings; copy cost includes completed child subtrees and pending string bytes, and is charged against the same credit budget | no copy-on-write or shared ownership; billing real copy work preserves linear total cost while allowing preview lag |
-| Partial tool-call storage | `append`/`replace` return a JS object reference (a new object when the partial changed) | `append` applies `JsonChange` values to an owned cached `JsonValue` and returns a view; `replace` returns a `StreamReplace` whose `arguments` is owned; `finish` clones raw text once for the existing by-value parser API | Blood has no shared mutable object references; incremental change application avoids cloning partial arguments on every delta |
+| Partial tool-call storage | `append`/`replace` return a JS object reference (a new object when the partial changed) | `append` applies a private full-depth preview change stream (pending-scalar `Set`s and `Remove` withdrawals included) to an owned cached `JsonValue` and returns a view; `replace` returns a `StreamReplace` whose `arguments` is owned; `finish` clones raw text once for the existing by-value parser API | Blood has no shared mutable object references; incremental in-place updates avoid cloning partial arguments on every delta, and a separate private channel keeps public `JsonChange`'s omissions and depth cap without truncating tool previews |
 | Unicode strings | JS UTF-16 strings can hold lone surrogates; a `\uXXXX` high surrogate shows immediately as a lone UTF-16 unit and `JSON.parse` can retain it | Blood `str` holds Unicode scalars only: a high surrogate is held while the string is open and combined with a following low half; a lone high surrogate becomes U+FFFD at string end or before the next scalar, and a lone low surrogate becomes U+FFFD immediately | Blood strings cannot represent lone surrogates; this is the closest scalar representation of `String.fromCharCode`/`JSON.parse` |
 | Partial vs final argument type | both use the same `JsonValue`/`ToolCall["arguments"]` type | partial `append`/`replace` return streaming `JsonValue`; `finish()` returns `ToolCallArguments` from `json_parse.blood` whose `arguments` is `std.json.Value` | the completed-call parser was ported earlier with `std.json.Value`; preserving its public API keeps the two modules compatible; callers convert between the two value models if they need to compare them |
 | API shape | classes with methods and getters; `replace` returns an inline object type | structs with namespace methods taking `mut`; `StreamReplace` names the inline return type; `text()` is a method | Blood has no classes or structural inline object types; methods on structs are the package convention |
@@ -258,7 +273,7 @@ check `std.f64.is_finite`.
 
 ### Tests
 
-`src/utils/streaming_json_tests.blood` contains 28 tests. Upstream
+`src/utils/streaming_json_tests.blood` contains 30 tests. Upstream
 `streaming-json.test.ts` has 30 `it` cases plus one `it.each` table (74
 partial-json/fixJson vectors) and the 316-document `json-test-suite.json`
 fixture. 26 upstream cases are ported or adapted, and five are not ported:
@@ -288,7 +303,25 @@ arguments in 32-byte deltas, repeated `snapshot()` calls over an open 20 KB
 string, and an open container holding 40 completed 256-byte strings;
 `@budget(max_heap_allocs, max_buffer_copies)` keeps all three linear without
 Node's GC helper or a wall-clock threshold. The malformed-text test also
-checks that each copied snapshot is plain JSON and equals a fresh snapshot.
+checks that each copied snapshot is plain JSON and stays unchanged: every copy
+is retained with the value captured beside it at that prefix, all later pieces
+are appended to the same parser, and only then are the retained copies checked.
+
+The port adds two tool-stream regressions beyond the upstream cases.
+`tool call arguments stream keeps pending scalars in sync at every prefix`
+appends one character at a time and compares each returned object with a fresh
+`snapshot()` of the same prefix (non-object roots normalized to `{}`); it covers
+integers, negatives, decimals, exponents, literals, arrays, duplicate keys that
+are updated or invalidated, invalid-token withdrawal, numbers longer than 64
+bytes, preserved key order and `replace` continuing or restarting.
+`tool call arguments stream keeps open containers deeper than 32 levels in
+sync` builds 40 open objects and checks, after every remaining piece, the empty
+innermost object, an open string whose text appears while unterminated, a pending literal and
+a pending number; it keeps appending through each closing brace. Both the deep
+test and the pending-scalar test run on the VM, the native and the release
+engines; the deep test reads the cached value through views so the VM's
+coverage tracer never clones two deeply nested owners, and the public
+`JsonChange` depth-cap test remains separate.
 
 Randomized document counts are reduced for VM test time, matching the
 deterministic fixtures' coverage role: the differential, snapshot-copy,

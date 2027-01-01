@@ -98,6 +98,14 @@ priv struct OpenChange {
     priv text: str
 }
 
+/// A change applied only to `ToolCallArgumentsStream`'s cached partial value.
+/// Unlike `JsonChange`, it includes pending scalars and paths at any depth.
+priv enum PreviewChange {
+    Set { path: Vec<JsonPathSegment>, value: JsonValue }
+    Append { path: Vec<JsonPathSegment>, text: str }
+    Remove { path: Vec<JsonPathSegment> }
+}
+
 /// The unterminated number, literal or string value that `snapshot()` overlays
 /// on the innermost open container.
 priv struct Pending {
@@ -124,6 +132,8 @@ pub struct StreamingJsonParser {
 
     priv scalar: str
     priv scalar_slot: Option<Slot>
+    /// Whether the tool preview currently shows a pending value for the scalar.
+    priv scalar_preview_pending: bool
 
     /// Sum of the open frames' deep-copy costs: what a fresh snapshot copies.
     priv path_cost: u64
@@ -131,6 +141,8 @@ pub struct StreamingJsonParser {
     priv dirty: bool
     priv snapshot: Option<JsonValue>
     priv changes: Vec<OpenChange>
+    priv preview_mode: bool
+    priv preview_changes: Vec<PreviewChange>
 }
 
 /// Creates an empty streaming JSON parser.
@@ -150,12 +162,23 @@ pub fn StreamingJsonParser.new() -> StreamingJsonParser {
         string_high: .None,
         scalar: "",
         scalar_slot: .None,
+        scalar_preview_pending: false,
         path_cost: 0u64,
         credit: 0u64,
         dirty: false,
         snapshot: .None,
         changes: [],
+        preview_mode: false,
+        preview_changes: [],
     }
+}
+
+/// A parser used only by `ToolCallArgumentsStream`: changes go to its private
+/// full-depth preview channel instead of the public `JsonChange` channel.
+priv fn StreamingJsonParser.new_preview() -> StreamingJsonParser {
+    let p = StreamingJsonParser.new()
+    p.preview_mode = true
+    p
 }
 
 /// Read the next piece of text; returns the changes it made, in order. Costs
@@ -182,6 +205,27 @@ pub fn StreamingJsonParser.append(mut p: StreamingJsonParser, text: str) -> Vec<
         out.push(change.into_public())
     }
     out
+}
+
+/// Read one piece for the private preview consumer. Public change reporting is
+/// bypassed, so a tool-call stream pays only for the updates it applies.
+priv fn StreamingJsonParser.append_preview(mut p: StreamingJsonParser, text: str) -> Vec<PreviewChange> {
+    p.credit += CREDIT_PER_APPEND + CREDIT_PER_CHARACTER * text.len()
+    p.preview_changes.clear()
+    if p.string_open {
+        p.string_change_index = .None
+    }
+    let index = 0u64
+    while index < text.len() && !p.done {
+        if p.string_open {
+            index = p.read_string_open(text, index)
+        } else if !p.scalar.is_empty() {
+            index = p.read_scalar(text, index)
+        } else {
+            index = p.structural(text, index)
+        }
+    }
+    std.mem.take(mut p.preview_changes)
 }
 
 /// The value of the text read so far, or `None` before a value starts. The
@@ -263,6 +307,13 @@ priv fn StreamingJsonParser.read_scalar(mut p: StreamingJsonParser, text: str, s
         if p.scalar_slot is .Some(_) {
             p.dirty = true
         }
+        // Only publish an intermediate value when this piece ends inside the
+        // token. With a delimiter in this piece, end_scalar() publishes the
+        // committed value (or restores the baseline) once below.
+        if p.preview_mode && end == text.len() && p.scalar_slot is .Some(_) {
+            let slot = p.scalar_slot.clone()
+            emit_scalar_preview(mut p, slot)
+        }
     }
     if end < text.len() {
         end_scalar(mut p)
@@ -308,8 +359,13 @@ priv fn StreamingJsonParser.structural(mut p: StreamingJsonParser, text: str, in
     p.scalar = ""
     p.scalar.push(text[index..index + step])
     p.scalar_slot = value_slot(p)
+    p.scalar_preview_pending = false
     if p.scalar_slot is .Some(_) {
         p.dirty = true
+    }
+    if p.preview_mode && p.scalar_slot is .Some(_) {
+        let slot = p.scalar_slot.clone()
+        emit_scalar_preview(mut p, slot)
     }
     index + step
 }
@@ -334,7 +390,8 @@ priv fn value_slot(p: StreamingJsonParser) -> Option<Slot> {
 }
 
 /// The path of a value at `slot` in the innermost open container, when its
-/// changes are reported.
+/// changes are reported. The private tool preview has no depth cap; the public
+/// `JsonChange` channel still stops below `MAX_REPORTED_DEPTH`.
 priv fn reported_path(p: StreamingJsonParser, slot: Option<Slot>) -> Option<Vec<JsonPathSegment>> {
     if slot is .None {
         return .None
@@ -346,7 +403,7 @@ priv fn reported_path(p: StreamingJsonParser, slot: Option<Slot>) -> Option<Vec<
         return .None
     }
     let last = p.stack.len() - 1u64
-    if !p.stack[last].reports_inside {
+    if !p.preview_mode && !p.stack[last].reports_inside {
         return .None
     }
     let path: Vec<JsonPathSegment> = match p.stack[last].path {
@@ -490,7 +547,9 @@ priv fn append_value_text(mut p: StreamingJsonParser, text: str) {
     }
     p.dirty = true
     if p.string_path is .Some(path) {
-        if p.string_change_index is .Some(index) && index + 1u64 == p.changes.len() {
+        if p.preview_mode {
+            push_preview_append(mut p, path.clone(), text.clone())
+        } else if p.string_change_index is .Some(index) && index + 1u64 == p.changes.len() {
             p.changes[index].text.push(text)
         } else {
             let next = push_append(mut p, path.clone(), text.clone())
@@ -527,8 +586,12 @@ priv fn start_string(mut p: StreamingJsonParser) {
         place(mut p, slot, JsonValue.Str(""), 1u64)
     }
     if path is .Some(target) {
-        let index = push_set_string(mut p, target)
-        p.string_change_index = .Some(index)
+        if p.preview_mode {
+            p.preview_changes.push(PreviewChange.Set { path: target.clone(), value: JsonValue.Str("") })
+        } else {
+            let index = push_set_string(mut p, target)
+            p.string_change_index = .Some(index)
+        }
     }
 }
 
@@ -561,15 +624,25 @@ priv fn end_scalar(mut p: StreamingJsonParser) {
     let slot = std.mem.take(mut p.scalar_slot)
     let parsed = scalar_value(token)
     if parsed is .Some(value) {
-        let path = reported_path(p, slot)
-        if path is .Some(target) {
-            place(mut p, slot, value.clone(), 1u64)
-            let _ = push_set(mut p, target, value)
-        } else {
+        if p.preview_mode {
             place(mut p, slot, value, 1u64)
+        } else {
+            let path = reported_path(p, slot)
+            if path is .Some(target) {
+                place(mut p, slot, value.clone(), 1u64)
+                let _ = push_set(mut p, target, value)
+            } else {
+                place(mut p, slot, value, 1u64)
+            }
         }
     }
     value_ended(mut p)
+    if p.preview_mode {
+        // The committed value (or the restored baseline) must replace whatever
+        // pending preview was shown for this scalar.
+        p.scalar_preview_pending = true
+        emit_scalar_preview(mut p, slot)
+    }
 }
 
 /// A value in the innermost frame, or the root value when there is no frame,
@@ -667,7 +740,11 @@ priv fn open_container(mut p: StreamingJsonParser, is_array: bool) {
     p.path_cost += 1u64 + slot_cost
     p.dirty = true
     if path is .Some(target) {
-        let _ = push_set(mut p, target, empty_container(is_array))
+        if p.preview_mode {
+            p.preview_changes.push(PreviewChange.Set { path: target.clone(), value: empty_container(is_array) })
+        } else {
+            let _ = push_set(mut p, target, empty_container(is_array))
+        }
     }
 }
 
@@ -689,7 +766,7 @@ priv fn close_container(mut p: StreamingJsonParser) {
         JsonValue.Object(frame.members)
     }
     // Too deep to report inside: the whole value, final now that it is closed.
-    if !reports_inside && frame_path is .Some(target) {
+    if !p.preview_mode && !reports_inside && frame_path is .Some(target) {
         let _ = push_set(mut p, target, value.clone())
     }
     place(mut p, frame_slot, value, copy_cost)
@@ -738,6 +815,10 @@ priv fn push_append(mut p: StreamingJsonParser, move path: Vec<JsonPathSegment>,
     }
     p.changes.push(change)
     p.changes.len() - 1u64
+}
+
+priv fn push_preview_append(mut p: StreamingJsonParser, move path: Vec<JsonPathSegment>, move text: str) {
+    p.preview_changes.push(PreviewChange.Append { path, text })
 }
 
 priv fn OpenChange.into_public(move change: OpenChange) -> JsonChange {
@@ -958,6 +1039,67 @@ priv fn pending_entry(p: StreamingJsonParser) -> Option<Pending> {
     .None
 }
 
+/// The value already committed at `slot`, without adding a pending scalar.
+/// This is the baseline a tool-argument preview restores when an unterminated
+/// token becomes invalid or too long to show.
+priv fn slot_value(p: StreamingJsonParser, slot: Option<Slot>) -> Option<JsonValue> {
+    match slot {
+        .None => .None,
+        .Some(target) => match target {
+            .Root => p.root.clone(),
+            .Element(index) => {
+                if p.stack.is_empty() {
+                    return .None
+                }
+                let last = p.stack.len() - 1u64
+                if index < p.stack[last].items.len() {
+                    .Some(p.stack[last].items[index].clone())
+                } else {
+                    .None
+                }
+            },
+            .Member(key) => {
+                if p.stack.is_empty() {
+                    return .None
+                }
+                let last = p.stack.len() - 1u64
+                p.stack[last].members.lookup_str(key)
+            },
+        },
+    }
+}
+
+/// Publish the value a tool-argument preview currently shows at a scalar's
+/// slot: the same pending value and length limit as `snapshot()`, otherwise
+/// the committed baseline, or removal when the slot only existed as a preview.
+priv fn emit_scalar_preview(mut p: StreamingJsonParser, slot: Option<Slot>) {
+    if !p.preview_mode {
+        return
+    }
+    let path = match reported_path(p, slot) {
+        .Some(target) => target,
+        .None => return,
+    }
+    let pending: Option<JsonValue> = if !p.scalar.is_empty() && p.scalar.len() <= MAX_PENDING_SCALAR_LENGTH {
+        pending_scalar_value(p.scalar)
+    } else {
+        .None
+    }
+    if pending is .Some(value) {
+        p.scalar_preview_pending = true
+        p.preview_changes.push(PreviewChange.Set { path, value })
+    } else if p.scalar_preview_pending {
+        // Return to the committed baseline. Without a shown pending value the
+        // cache already shows that baseline, so no event is needed.
+        p.scalar_preview_pending = false
+        if slot_value(p, slot) is .Some(value) {
+            p.preview_changes.push(PreviewChange.Set { path, value })
+        } else {
+            p.preview_changes.push(PreviewChange.Remove { path })
+        }
+    }
+}
+
 /// Copy work a fresh snapshot would perform: every open frame is deep-copied,
 /// and an unterminated value adds its pending clone.
 priv fn snapshot_copy_cost(p: StreamingJsonParser, pending_cost: Option<u64>) -> u64 {
@@ -1051,7 +1193,7 @@ pub struct ToolCallArgumentsStream {
 pub fn ToolCallArgumentsStream.new() -> ToolCallArgumentsStream {
     ToolCallArgumentsStream {
         text: "",
-        parser: StreamingJsonParser.new(),
+        parser: StreamingJsonParser.new_preview(),
         arguments: empty_container(false),
     }
 }
@@ -1060,7 +1202,7 @@ pub fn ToolCallArgumentsStream.new() -> ToolCallArgumentsStream {
 /// which stays valid until the next call that changes the stream.
 pub fn ToolCallArgumentsStream.append(mut stream: ToolCallArgumentsStream, delta: str) -> view JsonValue {
     stream.text.push(delta)
-    let changes = stream.parser.append(delta)
+    let changes = stream.parser.append_preview(delta)
     apply_tool_changes(mut stream, move changes)
     stream.arguments
 }
@@ -1079,7 +1221,7 @@ pub fn ToolCallArgumentsStream.replace(mut stream: ToolCallArgumentsStream, text
         }
     } else {
         stream.text = ""
-        stream.parser = StreamingJsonParser.new()
+        stream.parser = StreamingJsonParser.new_preview()
         stream.arguments = empty_container(false)
         let view_partial = stream.append(text)
         StreamReplace { delta: .None, arguments: view_partial.to_owned() }
@@ -1097,9 +1239,10 @@ pub fn ToolCallArgumentsStream.text(stream: ToolCallArgumentsStream) -> view str
     stream.text
 }
 
-/// Apply a piece's changes directly to the cached partial arguments. The root
-/// is an object for valid tool-call arguments; every other root stays `{}`.
-priv fn apply_tool_changes(mut stream: ToolCallArgumentsStream, move changes: Vec<JsonChange>) {
+/// Apply a piece's private preview changes directly to the cached partial
+/// arguments. The root is an object for valid tool-call arguments; every other
+/// root stays `{}`.
+priv fn apply_tool_changes(mut stream: ToolCallArgumentsStream, move changes: Vec<PreviewChange>) {
     for change in move changes {
         match change {
             .Set { path, value } => {
@@ -1118,6 +1261,12 @@ priv fn apply_tool_changes(mut stream: ToolCallArgumentsStream, move changes: Ve
                 if !path.is_empty() && stream.arguments is .Object(_) {
                     let root = std.mem.replace(mut stream.arguments, JsonValue.Null)
                     stream.arguments = apply_cached_append(move root, path, 0u64, text)
+                }
+            },
+            .Remove { path } => {
+                if !path.is_empty() && stream.arguments is .Object(_) {
+                    let root = std.mem.replace(mut stream.arguments, JsonValue.Null)
+                    stream.arguments = apply_cached_remove(move root, path, 0u64)
                 }
             },
         }
@@ -1200,6 +1349,46 @@ priv fn apply_cached_append(
                     apply_cached_append(move child, path, at + 1u64, text)
                 }
                 members.insert_str_view(key, move updated)
+            }
+            JsonValue.Object(members)
+        },
+        other => other,
+    }
+}
+
+priv fn apply_cached_remove(
+    move value: JsonValue,
+    path: Vec<JsonPathSegment>,
+    at: u64,
+) -> JsonValue {
+    let segment = match path[at] {
+        .Key(key) => JsonPathSegment.Key(key.clone()),
+        .Index(index) => JsonPathSegment.Index(index),
+    }
+    let last = at + 1u64 == path.len()
+    match move value {
+        .Array(items) => {
+            if segment is .Index(index) {
+                if last {
+                    if index < items.len() {
+                        let _ = items.try_remove(index)
+                    }
+                } else if index < items.len() {
+                    let child = std.mem.replace(mut items[index], JsonValue.Null)
+                    items[index] = apply_cached_remove(move child, path, at + 1u64)
+                }
+            }
+            JsonValue.Array(items)
+        },
+        .Object(members) => {
+            if segment is .Key(key) {
+                if last {
+                    let _ = members.shift_remove(key)
+                } else if members.contains_str(key) {
+                    let child = members.replace(key.clone(), JsonValue.Null) ?? JsonValue.Null
+                    let updated = apply_cached_remove(move child, path, at + 1u64)
+                    members.insert_str_view(key, move updated)
+                }
             }
             JsonValue.Object(members)
         },

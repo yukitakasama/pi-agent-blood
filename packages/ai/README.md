@@ -172,8 +172,12 @@ unchanged; use `parse_json_with_repair` for the strict-first parse behavior.
   Changes report `Set`/`Append` events in order, with a container deeper than
   32 levels reported whole once it closes.
 - `ToolCallArgumentsStream` returns `{}` until the partial root is an object,
-  keeps the raw text, and applies `JsonChange` values directly to its cached
-  arguments instead of taking snapshots per delta. `replace` returns
+  keeps the raw text, and applies a private full-preview change stream directly
+  to its cached arguments instead of taking snapshots per delta. That stream
+  includes pending scalars (invalid or over-64-byte tokens are withdrawn to
+  the committed value) and has no 32-level path cap, so its immediate previews
+  match `snapshot()`'s shape while the public `JsonChange` list keeps its
+  pending-scalar omission and depth cap. `replace` returns
   `Some(missing)`/`Some("")` for a continuation or `None` when it restarts.
   `finish` delegates to `parse_tool_call_arguments`, cloning the raw text once
   for that existing by-value API, so final malformed-argument errors use the
