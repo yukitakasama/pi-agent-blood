@@ -152,12 +152,15 @@ chunks, and BOM preservation/reuse after `end()`.
 
 ## Benchmarks
 
-`bench/` compares this module with the pinned upstream package on identical
+`bench/` holds the JSON parser harness and `bench/sse/` holds the SSE decoder
+harness; both compare the port with the pinned upstream package on identical
 fixtures. See [BENCHMARKS.md](BENCHMARKS.md) for the environment, commands,
-workloads, full p50/p95 table, and caveats. Raw results are in
-`bench/results/`. In the recorded pinned run, Blood's p50 was faster on every
-measured row (1.61x to 9.77x); this is a module microbenchmark, not an
-agent-level claim.
+workloads, full p50/p95 tables, and caveats. Raw results are in
+`bench/results/` and `bench/sse/results/`. In the recorded pinned runs, the
+JSON parser was faster on every measured row (1.61x to 9.77x); the SSE decoder
+was faster on the small and chunked rows (1.98x to 6.99x) and slower than Node
+on the two ~64 KB single-chunk rows (0.61x and 0.73x). These are module
+microbenchmarks, not agent-level claims.
 
 ## Package layout
 
@@ -168,10 +171,12 @@ agent-level claim.
 - `src/utils/sse.blood` — the SSE decoder module (mirrors upstream
   `src/utils/sse.ts`).
 - `src/utils/sse_tests.blood` — SSE decoder tests.
-- `bench/` — fixture generator, shared fixtures, Blood benchmarks, pinned Node
-  baseline, and raw results.
+- `bench/` — JSON parser fixture generator, shared fixtures, Blood benchmarks,
+  pinned Node baseline, and raw results.
+- `bench/sse/` — SSE decoder fixture generator, shared fixtures, Blood
+  benchmarks, pinned Node baseline, and raw results.
 - `MODULE.md` — upstream mapping and behavioral divergences.
-- `BENCHMARKS.md` — performance results and method.
+- `BENCHMARKS.md` — performance results and method for both modules.
 - `NOTICE` — adaptation notice for this package.
 
 ## License
