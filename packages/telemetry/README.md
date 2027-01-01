@@ -119,6 +119,16 @@ the ten upstream `renderTrace` cases plus edge cases for deduplication
 content/position, every C0/C1 control character and DEL, JSON attribute value
 formatting, and microsecond rounding.
 
+## Benchmarks
+
+`bench/` compares `render_trace` with the pinned upstream package on equivalent
+span fixtures. See [BENCHMARKS.md](BENCHMARKS.md) for the environment, commands,
+workloads, full p50/p95 table, and caveats. Raw results are in `bench/results/`.
+In the recorded pinned pair, Blood's p50 was faster on four of the five
+workloads (2.39x to 6.53x); `render_deep` changed direction between repeat runs,
+so no single speedup is claimed there. This is a module microbenchmark, not an
+adapter-level claim.
+
 ## Package layout
 
 - `package.blood` — Blood package manifest (`pi_telemetry` v0.1.0, no caps, no deps).
@@ -126,6 +136,9 @@ formatting, and microsecond rounding.
 - `src/render.blood` — `render_trace` (mirrors upstream `src/render.ts`).
 - `src/render_tests.blood` — tests.
 - `MODULE.md` — upstream mapping, behavior parity and divergences.
+- `bench/` — fixture generator, shared fixtures, Blood benchmarks, pinned Node
+  baseline, and raw results.
+- `BENCHMARKS.md` — performance results and method.
 - `NOTICE` — adaptation notice for this package.
 
 ## License

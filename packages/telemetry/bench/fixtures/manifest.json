@@ -1,0 +1,27 @@
+[
+  {
+    "name": "small",
+    "bytes": 4335,
+    "sha256": "db57dddd73bb85c0540af8c4503176bd951bc6617167d688047312ab979703cd"
+  },
+  {
+    "name": "typical",
+    "bytes": 65005,
+    "sha256": "941b6e9072e79d629075fa0ba8039c29e13336fa1c9664db32ba4cc16264721f"
+  },
+  {
+    "name": "large",
+    "bytes": 291778,
+    "sha256": "154a4ecc16378889e7d8bc2aa78b763138ee193247ee175c82a455248582689d"
+  },
+  {
+    "name": "duplicates",
+    "bytes": 158795,
+    "sha256": "784fae5952fd18e3bd5a750559c3d38fd6c2b2245b20a2004a4ccaabadfa7691"
+  },
+  {
+    "name": "deep",
+    "bytes": 58891,
+    "sha256": "5b4b64e7a7436f68008aaebf15ae1bf7530d1289cbf0983210d9757866c8ecf0"
+  }
+]

@@ -1,0 +1,61 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 yukitakasama
+// Benchmarks for the trace renderer. Inputs are constructed once from the
+// generated bench/fixtures.blood, matching bench/fixtures/*.json used by Node.
+
+namespace pi_telemetry
+
+pub fn bench_render_small(mut b: std.perf.Bencher) -> u64 {
+    let spans = fixture_small()
+    b.set_bytes_per_iter(fixture_small_bytes())
+    let acc = 0u64
+    while b.step() {
+        let out = render_trace(spans)
+        acc = acc.wrapping_add(out.len())
+    }
+    acc
+}
+
+pub fn bench_render_typical(mut b: std.perf.Bencher) -> u64 {
+    let spans = fixture_typical()
+    b.set_bytes_per_iter(fixture_typical_bytes())
+    let acc = 0u64
+    while b.step() {
+        let out = render_trace(spans)
+        acc = acc.wrapping_add(out.len())
+    }
+    acc
+}
+
+pub fn bench_render_large(mut b: std.perf.Bencher) -> u64 {
+    let spans = fixture_large()
+    b.set_bytes_per_iter(fixture_large_bytes())
+    let acc = 0u64
+    while b.step() {
+        let out = render_trace(spans)
+        acc = acc.wrapping_add(out.len())
+    }
+    acc
+}
+
+pub fn bench_render_duplicates(mut b: std.perf.Bencher) -> u64 {
+    let spans = fixture_duplicates()
+    b.set_bytes_per_iter(fixture_duplicates_bytes())
+    let acc = 0u64
+    while b.step() {
+        let out = render_trace(spans)
+        acc = acc.wrapping_add(out.len())
+    }
+    acc
+}
+
+pub fn bench_render_deep(mut b: std.perf.Bencher) -> u64 {
+    let spans = fixture_deep()
+    b.set_bytes_per_iter(fixture_deep_bytes())
+    let acc = 0u64
+    while b.step() {
+        let out = render_trace(spans)
+        acc = acc.wrapping_add(out.len())
+    }
+    acc
+}

@@ -22,7 +22,10 @@ Per package, under `packages/<pkg>/bench/`:
 | `node/run.mjs` | Node runner for the upstream implementation |
 | `results/` | Raw outputs: `blood.json`, `blood.stderr.txt`, `node.json`, `node.stderr.txt` |
 
-`packages/ai/bench/` is the reference implementation of this layout.
+`packages/ai/bench/` is the reference implementation of this layout. When a
+package has more than one benchmarked module, the first module keeps the
+`bench/` layout above and each additional module uses `bench/<module>/` with
+the same layout (for example `packages/ai/bench/sse/`).
 
 ## Method rules
 

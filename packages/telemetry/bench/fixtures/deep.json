@@ -1,0 +1,2964 @@
+{
+  "spans": [
+    {
+      "id": "deep-199",
+      "traceId": "trace-deep",
+      "parentId": "deep-198",
+      "name": "level-199",
+      "startedMs": 1990,
+      "endedMs": 1995,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-198",
+      "traceId": "trace-deep",
+      "parentId": "deep-197",
+      "name": "level-198",
+      "startedMs": 1980,
+      "endedMs": 1985,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-197",
+      "traceId": "trace-deep",
+      "parentId": "deep-196",
+      "name": "level-197",
+      "startedMs": 1970,
+      "endedMs": 1975,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-196",
+      "traceId": "trace-deep",
+      "parentId": "deep-195",
+      "name": "level-196",
+      "startedMs": 1960,
+      "endedMs": 1965,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-195",
+      "traceId": "trace-deep",
+      "parentId": "deep-194",
+      "name": "level-195",
+      "startedMs": 1950,
+      "endedMs": 1955,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-194",
+      "traceId": "trace-deep",
+      "parentId": "deep-193",
+      "name": "level-194",
+      "startedMs": 1940,
+      "endedMs": 1945,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-193",
+      "traceId": "trace-deep",
+      "parentId": "deep-192",
+      "name": "level-193",
+      "startedMs": 1930,
+      "endedMs": 1935,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-192",
+      "traceId": "trace-deep",
+      "parentId": "deep-191",
+      "name": "level-192",
+      "startedMs": 1920,
+      "endedMs": 1925,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-191",
+      "traceId": "trace-deep",
+      "parentId": "deep-190",
+      "name": "level-191",
+      "startedMs": 1910,
+      "endedMs": 1915,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-190",
+      "traceId": "trace-deep",
+      "parentId": "deep-189",
+      "name": "level-190",
+      "startedMs": 1900,
+      "endedMs": 1905,
+      "attributes": [
+        [
+          "depth",
+          {
+            "kind": "num",
+            "value": 190
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-189",
+      "traceId": "trace-deep",
+      "parentId": "deep-188",
+      "name": "level-189",
+      "startedMs": 1890,
+      "endedMs": 1895,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-188",
+      "traceId": "trace-deep",
+      "parentId": "deep-187",
+      "name": "level-188",
+      "startedMs": 1880,
+      "endedMs": 1885,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-187",
+      "traceId": "trace-deep",
+      "parentId": "deep-186",
+      "name": "level-187",
+      "startedMs": 1870,
+      "endedMs": 1875,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-186",
+      "traceId": "trace-deep",
+      "parentId": "deep-185",
+      "name": "level-186",
+      "startedMs": 1860,
+      "endedMs": 1865,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-185",
+      "traceId": "trace-deep",
+      "parentId": "deep-184",
+      "name": "level-185",
+      "startedMs": 1850,
+      "endedMs": 1855,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-184",
+      "traceId": "trace-deep",
+      "parentId": "deep-183",
+      "name": "level-184",
+      "startedMs": 1840,
+      "endedMs": 1845,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-183",
+      "traceId": "trace-deep",
+      "parentId": "deep-182",
+      "name": "level-183",
+      "startedMs": 1830,
+      "endedMs": 1835,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-182",
+      "traceId": "trace-deep",
+      "parentId": "deep-181",
+      "name": "level-182",
+      "startedMs": 1820,
+      "endedMs": 1825,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-181",
+      "traceId": "trace-deep",
+      "parentId": "deep-180",
+      "name": "level-181",
+      "startedMs": 1810,
+      "endedMs": 1815,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-180",
+      "traceId": "trace-deep",
+      "parentId": "deep-179",
+      "name": "level-180",
+      "startedMs": 1800,
+      "endedMs": 1805,
+      "attributes": [
+        [
+          "depth",
+          {
+            "kind": "num",
+            "value": 180
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-179",
+      "traceId": "trace-deep",
+      "parentId": "deep-178",
+      "name": "level-179",
+      "startedMs": 1790,
+      "endedMs": 1795,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-178",
+      "traceId": "trace-deep",
+      "parentId": "deep-177",
+      "name": "level-178",
+      "startedMs": 1780,
+      "endedMs": 1785,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-177",
+      "traceId": "trace-deep",
+      "parentId": "deep-176",
+      "name": "level-177",
+      "startedMs": 1770,
+      "endedMs": 1775,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-176",
+      "traceId": "trace-deep",
+      "parentId": "deep-175",
+      "name": "level-176",
+      "startedMs": 1760,
+      "endedMs": 1765,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-175",
+      "traceId": "trace-deep",
+      "parentId": "deep-174",
+      "name": "level-175",
+      "startedMs": 1750,
+      "endedMs": 1755,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-174",
+      "traceId": "trace-deep",
+      "parentId": "deep-173",
+      "name": "level-174",
+      "startedMs": 1740,
+      "endedMs": 1745,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-173",
+      "traceId": "trace-deep",
+      "parentId": "deep-172",
+      "name": "level-173",
+      "startedMs": 1730,
+      "endedMs": 1735,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-172",
+      "traceId": "trace-deep",
+      "parentId": "deep-171",
+      "name": "level-172",
+      "startedMs": 1720,
+      "endedMs": 1725,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-171",
+      "traceId": "trace-deep",
+      "parentId": "deep-170",
+      "name": "level-171",
+      "startedMs": 1710,
+      "endedMs": 1715,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-170",
+      "traceId": "trace-deep",
+      "parentId": "deep-169",
+      "name": "level-170",
+      "startedMs": 1700,
+      "endedMs": 1705,
+      "attributes": [
+        [
+          "depth",
+          {
+            "kind": "num",
+            "value": 170
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-169",
+      "traceId": "trace-deep",
+      "parentId": "deep-168",
+      "name": "level-169",
+      "startedMs": 1690,
+      "endedMs": 1695,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-168",
+      "traceId": "trace-deep",
+      "parentId": "deep-167",
+      "name": "level-168",
+      "startedMs": 1680,
+      "endedMs": 1685,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-167",
+      "traceId": "trace-deep",
+      "parentId": "deep-166",
+      "name": "level-167",
+      "startedMs": 1670,
+      "endedMs": 1675,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-166",
+      "traceId": "trace-deep",
+      "parentId": "deep-165",
+      "name": "level-166",
+      "startedMs": 1660,
+      "endedMs": 1665,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-165",
+      "traceId": "trace-deep",
+      "parentId": "deep-164",
+      "name": "level-165",
+      "startedMs": 1650,
+      "endedMs": 1655,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-164",
+      "traceId": "trace-deep",
+      "parentId": "deep-163",
+      "name": "level-164",
+      "startedMs": 1640,
+      "endedMs": 1645,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-163",
+      "traceId": "trace-deep",
+      "parentId": "deep-162",
+      "name": "level-163",
+      "startedMs": 1630,
+      "endedMs": 1635,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-162",
+      "traceId": "trace-deep",
+      "parentId": "deep-161",
+      "name": "level-162",
+      "startedMs": 1620,
+      "endedMs": 1625,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-161",
+      "traceId": "trace-deep",
+      "parentId": "deep-160",
+      "name": "level-161",
+      "startedMs": 1610,
+      "endedMs": 1615,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-160",
+      "traceId": "trace-deep",
+      "parentId": "deep-159",
+      "name": "level-160",
+      "startedMs": 1600,
+      "endedMs": 1605,
+      "attributes": [
+        [
+          "depth",
+          {
+            "kind": "num",
+            "value": 160
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-159",
+      "traceId": "trace-deep",
+      "parentId": "deep-158",
+      "name": "level-159",
+      "startedMs": 1590,
+      "endedMs": 1595,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-158",
+      "traceId": "trace-deep",
+      "parentId": "deep-157",
+      "name": "level-158",
+      "startedMs": 1580,
+      "endedMs": 1585,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-157",
+      "traceId": "trace-deep",
+      "parentId": "deep-156",
+      "name": "level-157",
+      "startedMs": 1570,
+      "endedMs": 1575,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-156",
+      "traceId": "trace-deep",
+      "parentId": "deep-155",
+      "name": "level-156",
+      "startedMs": 1560,
+      "endedMs": 1565,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-155",
+      "traceId": "trace-deep",
+      "parentId": "deep-154",
+      "name": "level-155",
+      "startedMs": 1550,
+      "endedMs": 1555,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-154",
+      "traceId": "trace-deep",
+      "parentId": "deep-153",
+      "name": "level-154",
+      "startedMs": 1540,
+      "endedMs": 1545,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-153",
+      "traceId": "trace-deep",
+      "parentId": "deep-152",
+      "name": "level-153",
+      "startedMs": 1530,
+      "endedMs": 1535,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-152",
+      "traceId": "trace-deep",
+      "parentId": "deep-151",
+      "name": "level-152",
+      "startedMs": 1520,
+      "endedMs": 1525,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-151",
+      "traceId": "trace-deep",
+      "parentId": "deep-150",
+      "name": "level-151",
+      "startedMs": 1510,
+      "endedMs": 1515,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-150",
+      "traceId": "trace-deep",
+      "parentId": "deep-149",
+      "name": "level-150",
+      "startedMs": 1500,
+      "endedMs": 1505,
+      "attributes": [
+        [
+          "depth",
+          {
+            "kind": "num",
+            "value": 150
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-149",
+      "traceId": "trace-deep",
+      "parentId": "deep-148",
+      "name": "level-149",
+      "startedMs": 1490,
+      "endedMs": 1495,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-148",
+      "traceId": "trace-deep",
+      "parentId": "deep-147",
+      "name": "level-148",
+      "startedMs": 1480,
+      "endedMs": 1485,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-147",
+      "traceId": "trace-deep",
+      "parentId": "deep-146",
+      "name": "level-147",
+      "startedMs": 1470,
+      "endedMs": 1475,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-146",
+      "traceId": "trace-deep",
+      "parentId": "deep-145",
+      "name": "level-146",
+      "startedMs": 1460,
+      "endedMs": 1465,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-145",
+      "traceId": "trace-deep",
+      "parentId": "deep-144",
+      "name": "level-145",
+      "startedMs": 1450,
+      "endedMs": 1455,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-144",
+      "traceId": "trace-deep",
+      "parentId": "deep-143",
+      "name": "level-144",
+      "startedMs": 1440,
+      "endedMs": 1445,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-143",
+      "traceId": "trace-deep",
+      "parentId": "deep-142",
+      "name": "level-143",
+      "startedMs": 1430,
+      "endedMs": 1435,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-142",
+      "traceId": "trace-deep",
+      "parentId": "deep-141",
+      "name": "level-142",
+      "startedMs": 1420,
+      "endedMs": 1425,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-141",
+      "traceId": "trace-deep",
+      "parentId": "deep-140",
+      "name": "level-141",
+      "startedMs": 1410,
+      "endedMs": 1415,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-140",
+      "traceId": "trace-deep",
+      "parentId": "deep-139",
+      "name": "level-140",
+      "startedMs": 1400,
+      "endedMs": 1405,
+      "attributes": [
+        [
+          "depth",
+          {
+            "kind": "num",
+            "value": 140
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-139",
+      "traceId": "trace-deep",
+      "parentId": "deep-138",
+      "name": "level-139",
+      "startedMs": 1390,
+      "endedMs": 1395,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-138",
+      "traceId": "trace-deep",
+      "parentId": "deep-137",
+      "name": "level-138",
+      "startedMs": 1380,
+      "endedMs": 1385,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-137",
+      "traceId": "trace-deep",
+      "parentId": "deep-136",
+      "name": "level-137",
+      "startedMs": 1370,
+      "endedMs": 1375,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-136",
+      "traceId": "trace-deep",
+      "parentId": "deep-135",
+      "name": "level-136",
+      "startedMs": 1360,
+      "endedMs": 1365,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-135",
+      "traceId": "trace-deep",
+      "parentId": "deep-134",
+      "name": "level-135",
+      "startedMs": 1350,
+      "endedMs": 1355,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-134",
+      "traceId": "trace-deep",
+      "parentId": "deep-133",
+      "name": "level-134",
+      "startedMs": 1340,
+      "endedMs": 1345,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-133",
+      "traceId": "trace-deep",
+      "parentId": "deep-132",
+      "name": "level-133",
+      "startedMs": 1330,
+      "endedMs": 1335,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-132",
+      "traceId": "trace-deep",
+      "parentId": "deep-131",
+      "name": "level-132",
+      "startedMs": 1320,
+      "endedMs": 1325,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-131",
+      "traceId": "trace-deep",
+      "parentId": "deep-130",
+      "name": "level-131",
+      "startedMs": 1310,
+      "endedMs": 1315,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-130",
+      "traceId": "trace-deep",
+      "parentId": "deep-129",
+      "name": "level-130",
+      "startedMs": 1300,
+      "endedMs": 1305,
+      "attributes": [
+        [
+          "depth",
+          {
+            "kind": "num",
+            "value": 130
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-129",
+      "traceId": "trace-deep",
+      "parentId": "deep-128",
+      "name": "level-129",
+      "startedMs": 1290,
+      "endedMs": 1295,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-128",
+      "traceId": "trace-deep",
+      "parentId": "deep-127",
+      "name": "level-128",
+      "startedMs": 1280,
+      "endedMs": 1285,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-127",
+      "traceId": "trace-deep",
+      "parentId": "deep-126",
+      "name": "level-127",
+      "startedMs": 1270,
+      "endedMs": 1275,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-126",
+      "traceId": "trace-deep",
+      "parentId": "deep-125",
+      "name": "level-126",
+      "startedMs": 1260,
+      "endedMs": 1265,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-125",
+      "traceId": "trace-deep",
+      "parentId": "deep-124",
+      "name": "level-125",
+      "startedMs": 1250,
+      "endedMs": 1255,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-124",
+      "traceId": "trace-deep",
+      "parentId": "deep-123",
+      "name": "level-124",
+      "startedMs": 1240,
+      "endedMs": 1245,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-123",
+      "traceId": "trace-deep",
+      "parentId": "deep-122",
+      "name": "level-123",
+      "startedMs": 1230,
+      "endedMs": 1235,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-122",
+      "traceId": "trace-deep",
+      "parentId": "deep-121",
+      "name": "level-122",
+      "startedMs": 1220,
+      "endedMs": 1225,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-121",
+      "traceId": "trace-deep",
+      "parentId": "deep-120",
+      "name": "level-121",
+      "startedMs": 1210,
+      "endedMs": 1215,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-120",
+      "traceId": "trace-deep",
+      "parentId": "deep-119",
+      "name": "level-120",
+      "startedMs": 1200,
+      "endedMs": 1205,
+      "attributes": [
+        [
+          "depth",
+          {
+            "kind": "num",
+            "value": 120
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-119",
+      "traceId": "trace-deep",
+      "parentId": "deep-118",
+      "name": "level-119",
+      "startedMs": 1190,
+      "endedMs": 1195,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-118",
+      "traceId": "trace-deep",
+      "parentId": "deep-117",
+      "name": "level-118",
+      "startedMs": 1180,
+      "endedMs": 1185,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-117",
+      "traceId": "trace-deep",
+      "parentId": "deep-116",
+      "name": "level-117",
+      "startedMs": 1170,
+      "endedMs": 1175,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-116",
+      "traceId": "trace-deep",
+      "parentId": "deep-115",
+      "name": "level-116",
+      "startedMs": 1160,
+      "endedMs": 1165,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-115",
+      "traceId": "trace-deep",
+      "parentId": "deep-114",
+      "name": "level-115",
+      "startedMs": 1150,
+      "endedMs": 1155,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-114",
+      "traceId": "trace-deep",
+      "parentId": "deep-113",
+      "name": "level-114",
+      "startedMs": 1140,
+      "endedMs": 1145,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-113",
+      "traceId": "trace-deep",
+      "parentId": "deep-112",
+      "name": "level-113",
+      "startedMs": 1130,
+      "endedMs": 1135,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-112",
+      "traceId": "trace-deep",
+      "parentId": "deep-111",
+      "name": "level-112",
+      "startedMs": 1120,
+      "endedMs": 1125,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-111",
+      "traceId": "trace-deep",
+      "parentId": "deep-110",
+      "name": "level-111",
+      "startedMs": 1110,
+      "endedMs": 1115,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-110",
+      "traceId": "trace-deep",
+      "parentId": "deep-109",
+      "name": "level-110",
+      "startedMs": 1100,
+      "endedMs": 1105,
+      "attributes": [
+        [
+          "depth",
+          {
+            "kind": "num",
+            "value": 110
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-109",
+      "traceId": "trace-deep",
+      "parentId": "deep-108",
+      "name": "level-109",
+      "startedMs": 1090,
+      "endedMs": 1095,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-108",
+      "traceId": "trace-deep",
+      "parentId": "deep-107",
+      "name": "level-108",
+      "startedMs": 1080,
+      "endedMs": 1085,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-107",
+      "traceId": "trace-deep",
+      "parentId": "deep-106",
+      "name": "level-107",
+      "startedMs": 1070,
+      "endedMs": 1075,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-106",
+      "traceId": "trace-deep",
+      "parentId": "deep-105",
+      "name": "level-106",
+      "startedMs": 1060,
+      "endedMs": 1065,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-105",
+      "traceId": "trace-deep",
+      "parentId": "deep-104",
+      "name": "level-105",
+      "startedMs": 1050,
+      "endedMs": 1055,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-104",
+      "traceId": "trace-deep",
+      "parentId": "deep-103",
+      "name": "level-104",
+      "startedMs": 1040,
+      "endedMs": 1045,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-103",
+      "traceId": "trace-deep",
+      "parentId": "deep-102",
+      "name": "level-103",
+      "startedMs": 1030,
+      "endedMs": 1035,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-102",
+      "traceId": "trace-deep",
+      "parentId": "deep-101",
+      "name": "level-102",
+      "startedMs": 1020,
+      "endedMs": 1025,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-101",
+      "traceId": "trace-deep",
+      "parentId": "deep-100",
+      "name": "level-101",
+      "startedMs": 1010,
+      "endedMs": 1015,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-100",
+      "traceId": "trace-deep",
+      "parentId": "deep-99",
+      "name": "level-100",
+      "startedMs": 1000,
+      "endedMs": 1005,
+      "attributes": [
+        [
+          "depth",
+          {
+            "kind": "num",
+            "value": 100
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-99",
+      "traceId": "trace-deep",
+      "parentId": "deep-98",
+      "name": "level-99",
+      "startedMs": 990,
+      "endedMs": 995,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-98",
+      "traceId": "trace-deep",
+      "parentId": "deep-97",
+      "name": "level-98",
+      "startedMs": 980,
+      "endedMs": 985,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-97",
+      "traceId": "trace-deep",
+      "parentId": "deep-96",
+      "name": "level-97",
+      "startedMs": 970,
+      "endedMs": 975,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-96",
+      "traceId": "trace-deep",
+      "parentId": "deep-95",
+      "name": "level-96",
+      "startedMs": 960,
+      "endedMs": 965,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-95",
+      "traceId": "trace-deep",
+      "parentId": "deep-94",
+      "name": "level-95",
+      "startedMs": 950,
+      "endedMs": 955,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-94",
+      "traceId": "trace-deep",
+      "parentId": "deep-93",
+      "name": "level-94",
+      "startedMs": 940,
+      "endedMs": 945,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-93",
+      "traceId": "trace-deep",
+      "parentId": "deep-92",
+      "name": "level-93",
+      "startedMs": 930,
+      "endedMs": 935,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-92",
+      "traceId": "trace-deep",
+      "parentId": "deep-91",
+      "name": "level-92",
+      "startedMs": 920,
+      "endedMs": 925,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-91",
+      "traceId": "trace-deep",
+      "parentId": "deep-90",
+      "name": "level-91",
+      "startedMs": 910,
+      "endedMs": 915,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-90",
+      "traceId": "trace-deep",
+      "parentId": "deep-89",
+      "name": "level-90",
+      "startedMs": 900,
+      "endedMs": 905,
+      "attributes": [
+        [
+          "depth",
+          {
+            "kind": "num",
+            "value": 90
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-89",
+      "traceId": "trace-deep",
+      "parentId": "deep-88",
+      "name": "level-89",
+      "startedMs": 890,
+      "endedMs": 895,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-88",
+      "traceId": "trace-deep",
+      "parentId": "deep-87",
+      "name": "level-88",
+      "startedMs": 880,
+      "endedMs": 885,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-87",
+      "traceId": "trace-deep",
+      "parentId": "deep-86",
+      "name": "level-87",
+      "startedMs": 870,
+      "endedMs": 875,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-86",
+      "traceId": "trace-deep",
+      "parentId": "deep-85",
+      "name": "level-86",
+      "startedMs": 860,
+      "endedMs": 865,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-85",
+      "traceId": "trace-deep",
+      "parentId": "deep-84",
+      "name": "level-85",
+      "startedMs": 850,
+      "endedMs": 855,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-84",
+      "traceId": "trace-deep",
+      "parentId": "deep-83",
+      "name": "level-84",
+      "startedMs": 840,
+      "endedMs": 845,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-83",
+      "traceId": "trace-deep",
+      "parentId": "deep-82",
+      "name": "level-83",
+      "startedMs": 830,
+      "endedMs": 835,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-82",
+      "traceId": "trace-deep",
+      "parentId": "deep-81",
+      "name": "level-82",
+      "startedMs": 820,
+      "endedMs": 825,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-81",
+      "traceId": "trace-deep",
+      "parentId": "deep-80",
+      "name": "level-81",
+      "startedMs": 810,
+      "endedMs": 815,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-80",
+      "traceId": "trace-deep",
+      "parentId": "deep-79",
+      "name": "level-80",
+      "startedMs": 800,
+      "endedMs": 805,
+      "attributes": [
+        [
+          "depth",
+          {
+            "kind": "num",
+            "value": 80
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-79",
+      "traceId": "trace-deep",
+      "parentId": "deep-78",
+      "name": "level-79",
+      "startedMs": 790,
+      "endedMs": 795,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-78",
+      "traceId": "trace-deep",
+      "parentId": "deep-77",
+      "name": "level-78",
+      "startedMs": 780,
+      "endedMs": 785,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-77",
+      "traceId": "trace-deep",
+      "parentId": "deep-76",
+      "name": "level-77",
+      "startedMs": 770,
+      "endedMs": 775,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-76",
+      "traceId": "trace-deep",
+      "parentId": "deep-75",
+      "name": "level-76",
+      "startedMs": 760,
+      "endedMs": 765,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-75",
+      "traceId": "trace-deep",
+      "parentId": "deep-74",
+      "name": "level-75",
+      "startedMs": 750,
+      "endedMs": 755,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-74",
+      "traceId": "trace-deep",
+      "parentId": "deep-73",
+      "name": "level-74",
+      "startedMs": 740,
+      "endedMs": 745,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-73",
+      "traceId": "trace-deep",
+      "parentId": "deep-72",
+      "name": "level-73",
+      "startedMs": 730,
+      "endedMs": 735,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-72",
+      "traceId": "trace-deep",
+      "parentId": "deep-71",
+      "name": "level-72",
+      "startedMs": 720,
+      "endedMs": 725,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-71",
+      "traceId": "trace-deep",
+      "parentId": "deep-70",
+      "name": "level-71",
+      "startedMs": 710,
+      "endedMs": 715,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-70",
+      "traceId": "trace-deep",
+      "parentId": "deep-69",
+      "name": "level-70",
+      "startedMs": 700,
+      "endedMs": 705,
+      "attributes": [
+        [
+          "depth",
+          {
+            "kind": "num",
+            "value": 70
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-69",
+      "traceId": "trace-deep",
+      "parentId": "deep-68",
+      "name": "level-69",
+      "startedMs": 690,
+      "endedMs": 695,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-68",
+      "traceId": "trace-deep",
+      "parentId": "deep-67",
+      "name": "level-68",
+      "startedMs": 680,
+      "endedMs": 685,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-67",
+      "traceId": "trace-deep",
+      "parentId": "deep-66",
+      "name": "level-67",
+      "startedMs": 670,
+      "endedMs": 675,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-66",
+      "traceId": "trace-deep",
+      "parentId": "deep-65",
+      "name": "level-66",
+      "startedMs": 660,
+      "endedMs": 665,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-65",
+      "traceId": "trace-deep",
+      "parentId": "deep-64",
+      "name": "level-65",
+      "startedMs": 650,
+      "endedMs": 655,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-64",
+      "traceId": "trace-deep",
+      "parentId": "deep-63",
+      "name": "level-64",
+      "startedMs": 640,
+      "endedMs": 645,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-63",
+      "traceId": "trace-deep",
+      "parentId": "deep-62",
+      "name": "level-63",
+      "startedMs": 630,
+      "endedMs": 635,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-62",
+      "traceId": "trace-deep",
+      "parentId": "deep-61",
+      "name": "level-62",
+      "startedMs": 620,
+      "endedMs": 625,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-61",
+      "traceId": "trace-deep",
+      "parentId": "deep-60",
+      "name": "level-61",
+      "startedMs": 610,
+      "endedMs": 615,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-60",
+      "traceId": "trace-deep",
+      "parentId": "deep-59",
+      "name": "level-60",
+      "startedMs": 600,
+      "endedMs": 605,
+      "attributes": [
+        [
+          "depth",
+          {
+            "kind": "num",
+            "value": 60
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-59",
+      "traceId": "trace-deep",
+      "parentId": "deep-58",
+      "name": "level-59",
+      "startedMs": 590,
+      "endedMs": 595,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-58",
+      "traceId": "trace-deep",
+      "parentId": "deep-57",
+      "name": "level-58",
+      "startedMs": 580,
+      "endedMs": 585,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-57",
+      "traceId": "trace-deep",
+      "parentId": "deep-56",
+      "name": "level-57",
+      "startedMs": 570,
+      "endedMs": 575,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-56",
+      "traceId": "trace-deep",
+      "parentId": "deep-55",
+      "name": "level-56",
+      "startedMs": 560,
+      "endedMs": 565,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-55",
+      "traceId": "trace-deep",
+      "parentId": "deep-54",
+      "name": "level-55",
+      "startedMs": 550,
+      "endedMs": 555,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-54",
+      "traceId": "trace-deep",
+      "parentId": "deep-53",
+      "name": "level-54",
+      "startedMs": 540,
+      "endedMs": 545,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-53",
+      "traceId": "trace-deep",
+      "parentId": "deep-52",
+      "name": "level-53",
+      "startedMs": 530,
+      "endedMs": 535,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-52",
+      "traceId": "trace-deep",
+      "parentId": "deep-51",
+      "name": "level-52",
+      "startedMs": 520,
+      "endedMs": 525,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-51",
+      "traceId": "trace-deep",
+      "parentId": "deep-50",
+      "name": "level-51",
+      "startedMs": 510,
+      "endedMs": 515,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-50",
+      "traceId": "trace-deep",
+      "parentId": "deep-49",
+      "name": "level-50",
+      "startedMs": 500,
+      "endedMs": 505,
+      "attributes": [
+        [
+          "depth",
+          {
+            "kind": "num",
+            "value": 50
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-49",
+      "traceId": "trace-deep",
+      "parentId": "deep-48",
+      "name": "level-49",
+      "startedMs": 490,
+      "endedMs": 495,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-48",
+      "traceId": "trace-deep",
+      "parentId": "deep-47",
+      "name": "level-48",
+      "startedMs": 480,
+      "endedMs": 485,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-47",
+      "traceId": "trace-deep",
+      "parentId": "deep-46",
+      "name": "level-47",
+      "startedMs": 470,
+      "endedMs": 475,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-46",
+      "traceId": "trace-deep",
+      "parentId": "deep-45",
+      "name": "level-46",
+      "startedMs": 460,
+      "endedMs": 465,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-45",
+      "traceId": "trace-deep",
+      "parentId": "deep-44",
+      "name": "level-45",
+      "startedMs": 450,
+      "endedMs": 455,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-44",
+      "traceId": "trace-deep",
+      "parentId": "deep-43",
+      "name": "level-44",
+      "startedMs": 440,
+      "endedMs": 445,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-43",
+      "traceId": "trace-deep",
+      "parentId": "deep-42",
+      "name": "level-43",
+      "startedMs": 430,
+      "endedMs": 435,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-42",
+      "traceId": "trace-deep",
+      "parentId": "deep-41",
+      "name": "level-42",
+      "startedMs": 420,
+      "endedMs": 425,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-41",
+      "traceId": "trace-deep",
+      "parentId": "deep-40",
+      "name": "level-41",
+      "startedMs": 410,
+      "endedMs": 415,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-40",
+      "traceId": "trace-deep",
+      "parentId": "deep-39",
+      "name": "level-40",
+      "startedMs": 400,
+      "endedMs": 405,
+      "attributes": [
+        [
+          "depth",
+          {
+            "kind": "num",
+            "value": 40
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-39",
+      "traceId": "trace-deep",
+      "parentId": "deep-38",
+      "name": "level-39",
+      "startedMs": 390,
+      "endedMs": 395,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-38",
+      "traceId": "trace-deep",
+      "parentId": "deep-37",
+      "name": "level-38",
+      "startedMs": 380,
+      "endedMs": 385,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-37",
+      "traceId": "trace-deep",
+      "parentId": "deep-36",
+      "name": "level-37",
+      "startedMs": 370,
+      "endedMs": 375,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-36",
+      "traceId": "trace-deep",
+      "parentId": "deep-35",
+      "name": "level-36",
+      "startedMs": 360,
+      "endedMs": 365,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-35",
+      "traceId": "trace-deep",
+      "parentId": "deep-34",
+      "name": "level-35",
+      "startedMs": 350,
+      "endedMs": 355,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-34",
+      "traceId": "trace-deep",
+      "parentId": "deep-33",
+      "name": "level-34",
+      "startedMs": 340,
+      "endedMs": 345,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-33",
+      "traceId": "trace-deep",
+      "parentId": "deep-32",
+      "name": "level-33",
+      "startedMs": 330,
+      "endedMs": 335,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-32",
+      "traceId": "trace-deep",
+      "parentId": "deep-31",
+      "name": "level-32",
+      "startedMs": 320,
+      "endedMs": 325,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-31",
+      "traceId": "trace-deep",
+      "parentId": "deep-30",
+      "name": "level-31",
+      "startedMs": 310,
+      "endedMs": 315,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-30",
+      "traceId": "trace-deep",
+      "parentId": "deep-29",
+      "name": "level-30",
+      "startedMs": 300,
+      "endedMs": 305,
+      "attributes": [
+        [
+          "depth",
+          {
+            "kind": "num",
+            "value": 30
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-29",
+      "traceId": "trace-deep",
+      "parentId": "deep-28",
+      "name": "level-29",
+      "startedMs": 290,
+      "endedMs": 295,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-28",
+      "traceId": "trace-deep",
+      "parentId": "deep-27",
+      "name": "level-28",
+      "startedMs": 280,
+      "endedMs": 285,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-27",
+      "traceId": "trace-deep",
+      "parentId": "deep-26",
+      "name": "level-27",
+      "startedMs": 270,
+      "endedMs": 275,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-26",
+      "traceId": "trace-deep",
+      "parentId": "deep-25",
+      "name": "level-26",
+      "startedMs": 260,
+      "endedMs": 265,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-25",
+      "traceId": "trace-deep",
+      "parentId": "deep-24",
+      "name": "level-25",
+      "startedMs": 250,
+      "endedMs": 255,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-24",
+      "traceId": "trace-deep",
+      "parentId": "deep-23",
+      "name": "level-24",
+      "startedMs": 240,
+      "endedMs": 245,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-23",
+      "traceId": "trace-deep",
+      "parentId": "deep-22",
+      "name": "level-23",
+      "startedMs": 230,
+      "endedMs": 235,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-22",
+      "traceId": "trace-deep",
+      "parentId": "deep-21",
+      "name": "level-22",
+      "startedMs": 220,
+      "endedMs": 225,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-21",
+      "traceId": "trace-deep",
+      "parentId": "deep-20",
+      "name": "level-21",
+      "startedMs": 210,
+      "endedMs": 215,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-20",
+      "traceId": "trace-deep",
+      "parentId": "deep-19",
+      "name": "level-20",
+      "startedMs": 200,
+      "endedMs": 205,
+      "attributes": [
+        [
+          "depth",
+          {
+            "kind": "num",
+            "value": 20
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-19",
+      "traceId": "trace-deep",
+      "parentId": "deep-18",
+      "name": "level-19",
+      "startedMs": 190,
+      "endedMs": 195,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-18",
+      "traceId": "trace-deep",
+      "parentId": "deep-17",
+      "name": "level-18",
+      "startedMs": 180,
+      "endedMs": 185,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-17",
+      "traceId": "trace-deep",
+      "parentId": "deep-16",
+      "name": "level-17",
+      "startedMs": 170,
+      "endedMs": 175,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-16",
+      "traceId": "trace-deep",
+      "parentId": "deep-15",
+      "name": "level-16",
+      "startedMs": 160,
+      "endedMs": 165,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-15",
+      "traceId": "trace-deep",
+      "parentId": "deep-14",
+      "name": "level-15",
+      "startedMs": 150,
+      "endedMs": 155,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-14",
+      "traceId": "trace-deep",
+      "parentId": "deep-13",
+      "name": "level-14",
+      "startedMs": 140,
+      "endedMs": 145,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-13",
+      "traceId": "trace-deep",
+      "parentId": "deep-12",
+      "name": "level-13",
+      "startedMs": 130,
+      "endedMs": 135,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-12",
+      "traceId": "trace-deep",
+      "parentId": "deep-11",
+      "name": "level-12",
+      "startedMs": 120,
+      "endedMs": 125,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-11",
+      "traceId": "trace-deep",
+      "parentId": "deep-10",
+      "name": "level-11",
+      "startedMs": 110,
+      "endedMs": 115,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-10",
+      "traceId": "trace-deep",
+      "parentId": "deep-9",
+      "name": "level-10",
+      "startedMs": 100,
+      "endedMs": 105,
+      "attributes": [
+        [
+          "depth",
+          {
+            "kind": "num",
+            "value": 10
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-9",
+      "traceId": "trace-deep",
+      "parentId": "deep-8",
+      "name": "level-9",
+      "startedMs": 90,
+      "endedMs": 95,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-8",
+      "traceId": "trace-deep",
+      "parentId": "deep-7",
+      "name": "level-8",
+      "startedMs": 80,
+      "endedMs": 85,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-7",
+      "traceId": "trace-deep",
+      "parentId": "deep-6",
+      "name": "level-7",
+      "startedMs": 70,
+      "endedMs": 75,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-6",
+      "traceId": "trace-deep",
+      "parentId": "deep-5",
+      "name": "level-6",
+      "startedMs": 60,
+      "endedMs": 65,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-5",
+      "traceId": "trace-deep",
+      "parentId": "deep-4",
+      "name": "level-5",
+      "startedMs": 50,
+      "endedMs": 55,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-4",
+      "traceId": "trace-deep",
+      "parentId": "deep-3",
+      "name": "level-4",
+      "startedMs": 40,
+      "endedMs": 45,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-3",
+      "traceId": "trace-deep",
+      "parentId": "deep-2",
+      "name": "level-3",
+      "startedMs": 30,
+      "endedMs": 35,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-2",
+      "traceId": "trace-deep",
+      "parentId": "deep-1",
+      "name": "level-2",
+      "startedMs": 20,
+      "endedMs": 25,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-1",
+      "traceId": "trace-deep",
+      "parentId": "deep-0",
+      "name": "level-1",
+      "startedMs": 10,
+      "endedMs": 15,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "deep-0",
+      "traceId": "trace-deep",
+      "parentId": null,
+      "name": "level-0",
+      "startedMs": 0,
+      "endedMs": 5,
+      "attributes": [
+        [
+          "depth",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    }
+  ]
+}

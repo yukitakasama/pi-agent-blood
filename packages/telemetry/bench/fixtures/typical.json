@@ -1,0 +1,3576 @@
+{
+  "spans": [
+    {
+      "id": "t0-eq0",
+      "traceId": "trace-0",
+      "parentId": "t0-root",
+      "name": "equal-0",
+      "startedMs": 1010,
+      "endedMs": 1011,
+      "attributes": [
+        [
+          "equal",
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t3-14",
+      "traceId": "trace-3",
+      "parentId": "t3-2",
+      "name": "span-3-14",
+      "startedMs": 1122.2508,
+      "endedMs": 1123.2508,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-0"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.75
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "error",
+        "error": {
+          "name": "TimeoutError",
+          "message": "timed out\u0001"
+        }
+      }
+    },
+    {
+      "id": "t1-2",
+      "traceId": "trace-1",
+      "parentId": "t1-root",
+      "name": "span-1-2",
+      "startedMs": 1038.7508,
+      "endedMs": 1039.5008,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-2"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.25
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t1-8",
+      "traceId": "trace-1",
+      "parentId": "t1-4",
+      "name": "span-1-8",
+      "startedMs": 1043.2508,
+      "endedMs": 1044.1258,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-1"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ],
+        [
+          "flag",
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ],
+        [
+          "labels",
+          {
+            "kind": "strs",
+            "value": [
+              "l8",
+              "x"
+            ]
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t0-5",
+      "traceId": "trace-0",
+      "parentId": "t0-1",
+      "name": "tool\ncall\u0001",
+      "startedMs": 1003.7508,
+      "endedMs": 1004.2508,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool\ncall\u0001"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.625
+          }
+        ],
+        [
+          "missing",
+          null
+        ]
+      ],
+      "events": [],
+      "links": [
+        {
+          "traceId": "trace-1",
+          "spanId": "t1-2",
+          "attributes": [
+            [
+              "kind",
+              {
+                "kind": "str",
+                "value": "handoff"
+              }
+            ]
+          ]
+        }
+      ],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t1-3",
+      "traceId": "trace-1",
+      "parentId": "t1-root",
+      "name": "span-1-3",
+      "startedMs": 1039.5,
+      "endedMs": 1040.375,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-3"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 3
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.375
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "tick",
+          "timeMs": 1.5,
+          "attributes": [
+            [
+              "step",
+              {
+                "kind": "num",
+                "value": 3
+              }
+            ]
+          ]
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t0-eq1",
+      "traceId": "trace-0",
+      "parentId": "t0-root",
+      "name": "equal-1",
+      "startedMs": 1010,
+      "endedMs": 1012,
+      "attributes": [
+        [
+          "equal",
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t3-2",
+      "traceId": "trace-3",
+      "parentId": "t3-root",
+      "name": "span-3-2",
+      "startedMs": 1113.2508,
+      "endedMs": 1114.0008,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-2"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.25
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t1-5",
+      "traceId": "trace-1",
+      "parentId": "t1-1",
+      "name": "tool\ncall\u0001",
+      "startedMs": 1041.0008,
+      "endedMs": 1041.5008,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool\ncall\u0001"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.625
+          }
+        ],
+        [
+          "missing",
+          null
+        ]
+      ],
+      "events": [],
+      "links": [
+        {
+          "traceId": "trace-2",
+          "spanId": "t2-2",
+          "attributes": [
+            [
+              "kind",
+              {
+                "kind": "str",
+                "value": "handoff"
+              }
+            ]
+          ]
+        }
+      ],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t2-eq1",
+      "traceId": "trace-2",
+      "parentId": "t2-root",
+      "name": "equal-1",
+      "startedMs": 1084.5,
+      "endedMs": 1086.5,
+      "attributes": [
+        [
+          "equal",
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t1-root",
+      "traceId": "trace-1",
+      "parentId": null,
+      "name": "request-1",
+      "startedMs": 1037.25,
+      "endedMs": 1057.25,
+      "attributes": [
+        [
+          "http.method",
+          {
+            "kind": "str",
+            "value": "POST"
+          }
+        ],
+        [
+          "http.route",
+          {
+            "kind": "str",
+            "value": "/items/1"
+          }
+        ],
+        [
+          "retry.count",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ],
+        [
+          "cached",
+          {
+            "kind": "bool",
+            "value": false
+          }
+        ],
+        [
+          "tags",
+          {
+            "kind": "strs",
+            "value": [
+              "a",
+              "b",
+              "r1"
+            ]
+          }
+        ],
+        [
+          "sizes",
+          {
+            "kind": "nums",
+            "value": [
+              1,
+              2.5,
+              1
+            ]
+          }
+        ],
+        [
+          "flags",
+          {
+            "kind": "bools",
+            "value": [
+              true,
+              false
+            ]
+          }
+        ],
+        [
+          "missing",
+          null
+        ],
+        [
+          "bad\u0007key",
+          {
+            "kind": "str",
+            "value": "control key"
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "checkpoint",
+          "timeMs": 2,
+          "attributes": [
+            [
+              "phase",
+              {
+                "kind": "str",
+                "value": "tools"
+              }
+            ]
+          ]
+        }
+      ],
+      "links": [
+        {
+          "traceId": "remote-1",
+          "spanId": "remote:1",
+          "attributes": [
+            [
+              "reason",
+              {
+                "kind": "str",
+                "value": "steer"
+              }
+            ]
+          ]
+        },
+        {
+          "traceId": "other-trace",
+          "spanId": "other",
+          "attributes": null
+        }
+      ],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t2-9",
+      "traceId": "trace-2",
+      "parentId": "t2-1",
+      "name": "span-2-9",
+      "startedMs": 1081.25,
+      "endedMs": 1082.25,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-2"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.125
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "tick",
+          "timeMs": 4.5,
+          "attributes": [
+            [
+              "step",
+              {
+                "kind": "num",
+                "value": 9
+              }
+            ]
+          ]
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t3-4",
+      "traceId": "trace-3",
+      "parentId": "t3-root",
+      "name": "span-3-4",
+      "startedMs": 1114.7504,
+      "endedMs": 1115.7504,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-4"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.5
+          }
+        ],
+        [
+          "flag",
+          {
+            "kind": "bool",
+            "value": false
+          }
+        ],
+        [
+          "labels",
+          {
+            "kind": "strs",
+            "value": [
+              "l4",
+              "x"
+            ]
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t0-13",
+      "traceId": "trace-0",
+      "parentId": "t0-1",
+      "name": "span-0-13",
+      "startedMs": 1009.7504,
+      "endedMs": 1010.6254,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-6"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.625
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t1-9",
+      "traceId": "trace-1",
+      "parentId": "t1-1",
+      "name": "span-1-9",
+      "startedMs": 1044,
+      "endedMs": 1045,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-2"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.125
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "tick",
+          "timeMs": 4.5,
+          "attributes": [
+            [
+              "step",
+              {
+                "kind": "num",
+                "value": 9
+              }
+            ]
+          ]
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t1-15",
+      "traceId": "trace-1",
+      "parentId": "t1-3",
+      "name": "span-1-15",
+      "startedMs": 1048.5,
+      "endedMs": 1049,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-1"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 3
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.875
+          }
+        ],
+        [
+          "missing",
+          null
+        ]
+      ],
+      "events": [
+        {
+          "name": "tick",
+          "timeMs": 7.5,
+          "attributes": [
+            [
+              "step",
+              {
+                "kind": "num",
+                "value": 15
+              }
+            ]
+          ]
+        }
+      ],
+      "links": [
+        {
+          "traceId": "trace-2",
+          "spanId": "t2-4",
+          "attributes": [
+            [
+              "kind",
+              {
+                "kind": "str",
+                "value": "handoff"
+              }
+            ]
+          ]
+        }
+      ],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t3-5",
+      "traceId": "trace-3",
+      "parentId": "t3-1",
+      "name": "tool\ncall\u0001",
+      "startedMs": 1115.5008,
+      "endedMs": 1116.0008,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool\ncall\u0001"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.625
+          }
+        ],
+        [
+          "missing",
+          null
+        ]
+      ],
+      "events": [],
+      "links": [
+        {
+          "traceId": "trace-0",
+          "spanId": "t0-2",
+          "attributes": [
+            [
+              "kind",
+              {
+                "kind": "str",
+                "value": "handoff"
+              }
+            ]
+          ]
+        }
+      ],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t1-eq0",
+      "traceId": "trace-1",
+      "parentId": "t1-root",
+      "name": "equal-0",
+      "startedMs": 1047.25,
+      "endedMs": 1048.25,
+      "attributes": [
+        [
+          "equal",
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t3-1",
+      "traceId": "trace-3",
+      "parentId": "t3-root",
+      "name": "span-3-1",
+      "startedMs": 1112.5004,
+      "endedMs": 1113.1254,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-1"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.125
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t0-7",
+      "traceId": "trace-0",
+      "parentId": "t0-3",
+      "name": "span-0-7",
+      "startedMs": 1005.2504,
+      "endedMs": 1006.0004,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-0"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 3
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.875
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "error"
+      }
+    },
+    {
+      "id": "t2-1",
+      "traceId": "trace-2",
+      "parentId": "t2-root",
+      "name": "span-2-1",
+      "startedMs": 1075.2504,
+      "endedMs": 1075.8754,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-1"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.125
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t2-root",
+      "traceId": "trace-2",
+      "parentId": null,
+      "name": "request-2",
+      "startedMs": 1074.5,
+      "endedMs": 1094.5,
+      "attributes": [
+        [
+          "http.method",
+          {
+            "kind": "str",
+            "value": "GET"
+          }
+        ],
+        [
+          "http.route",
+          {
+            "kind": "str",
+            "value": "/items/2"
+          }
+        ],
+        [
+          "retry.count",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ],
+        [
+          "cached",
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ],
+        [
+          "tags",
+          {
+            "kind": "strs",
+            "value": [
+              "a",
+              "b",
+              "r2"
+            ]
+          }
+        ],
+        [
+          "sizes",
+          {
+            "kind": "nums",
+            "value": [
+              1,
+              2.5,
+              2
+            ]
+          }
+        ],
+        [
+          "flags",
+          {
+            "kind": "bools",
+            "value": [
+              true,
+              false
+            ]
+          }
+        ],
+        [
+          "missing",
+          null
+        ],
+        [
+          "bad\u0007key",
+          {
+            "kind": "str",
+            "value": "control key"
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "checkpoint",
+          "timeMs": 2,
+          "attributes": [
+            [
+              "phase",
+              {
+                "kind": "str",
+                "value": "tools"
+              }
+            ]
+          ]
+        }
+      ],
+      "links": [
+        {
+          "traceId": "remote-2",
+          "spanId": "remote:2",
+          "attributes": [
+            [
+              "reason",
+              {
+                "kind": "str",
+                "value": "steer"
+              }
+            ]
+          ]
+        },
+        {
+          "traceId": "other-trace",
+          "spanId": "other",
+          "attributes": null
+        }
+      ],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t1-4",
+      "traceId": "trace-1",
+      "parentId": "t1-root",
+      "name": "span-1-4",
+      "startedMs": 1040.2504,
+      "endedMs": 1041.2504,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-4"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.5
+          }
+        ],
+        [
+          "flag",
+          {
+            "kind": "bool",
+            "value": false
+          }
+        ],
+        [
+          "labels",
+          {
+            "kind": "strs",
+            "value": [
+              "l4",
+              "x"
+            ]
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t0-1",
+      "traceId": "trace-0",
+      "parentId": "t0-root",
+      "name": "span-0-1",
+      "startedMs": 1000.7504,
+      "endedMs": 1001.3754,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-1"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.125
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t1-10",
+      "traceId": "trace-1",
+      "parentId": "t1-2",
+      "name": "span-1-10",
+      "startedMs": 1044.7504,
+      "endedMs": 1045.2504,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-3"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.25
+          }
+        ],
+        [
+          "missing",
+          null
+        ]
+      ],
+      "events": [],
+      "links": [
+        {
+          "traceId": "trace-2",
+          "spanId": "t2-3",
+          "attributes": [
+            [
+              "kind",
+              {
+                "kind": "str",
+                "value": "handoff"
+              }
+            ]
+          ]
+        }
+      ],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t3-12",
+      "traceId": "trace-3",
+      "parentId": "t3-4",
+      "name": "span-3-12",
+      "startedMs": 1120.75,
+      "endedMs": 1121.5,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-5"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.5
+          }
+        ],
+        [
+          "flag",
+          {
+            "kind": "bool",
+            "value": false
+          }
+        ],
+        [
+          "labels",
+          {
+            "kind": "strs",
+            "value": [
+              "l12",
+              "x"
+            ]
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "tick",
+          "timeMs": 6,
+          "attributes": [
+            [
+              "step",
+              {
+                "kind": "num",
+                "value": 12
+              }
+            ]
+          ]
+        },
+        {
+          "name": "done",
+          "timeMs": 9,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t2-11",
+      "traceId": "trace-2",
+      "parentId": "t2-3",
+      "name": "span-2-11",
+      "startedMs": 1082.7508,
+      "endedMs": 1083.3758,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-4"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 3
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.375
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t0-14",
+      "traceId": "trace-0",
+      "parentId": "t0-2",
+      "name": "span-0-14",
+      "startedMs": 1010.5008,
+      "endedMs": 1011.5008,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-0"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.75
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "error",
+        "error": {
+          "name": "TimeoutError",
+          "message": "timed out\u0001"
+        }
+      }
+    },
+    {
+      "id": "t1-11",
+      "traceId": "trace-1",
+      "parentId": "t1-3",
+      "name": "span-1-11",
+      "startedMs": 1045.5008,
+      "endedMs": 1046.1258,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-4"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 3
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.375
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t3-9",
+      "traceId": "trace-3",
+      "parentId": "t3-1",
+      "name": "span-3-9",
+      "startedMs": 1118.5,
+      "endedMs": 1119.5,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-2"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.125
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "tick",
+          "timeMs": 4.5,
+          "attributes": [
+            [
+              "step",
+              {
+                "kind": "num",
+                "value": 9
+              }
+            ]
+          ]
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t0-4",
+      "traceId": "trace-0",
+      "parentId": "t0-root",
+      "name": "span-0-4",
+      "startedMs": 1003.0004,
+      "endedMs": 1004.0004,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-4"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.5
+          }
+        ],
+        [
+          "flag",
+          {
+            "kind": "bool",
+            "value": false
+          }
+        ],
+        [
+          "labels",
+          {
+            "kind": "strs",
+            "value": [
+              "l4",
+              "x"
+            ]
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t2-6",
+      "traceId": "trace-2",
+      "parentId": "t2-2",
+      "name": "span-2-6",
+      "startedMs": 1079,
+      "endedMs": 1079.625,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-6"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.75
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "tick",
+          "timeMs": 3,
+          "attributes": [
+            [
+              "step",
+              {
+                "kind": "num",
+                "value": 6
+              }
+            ]
+          ]
+        },
+        {
+          "name": "done",
+          "timeMs": 4.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t3-7",
+      "traceId": "trace-3",
+      "parentId": "t3-3",
+      "name": "span-3-7",
+      "startedMs": 1117.0004,
+      "endedMs": 1117.7504,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-0"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 3
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.875
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "error"
+      }
+    },
+    {
+      "id": "t2-12",
+      "traceId": "trace-2",
+      "parentId": "t2-4",
+      "name": "span-2-12",
+      "startedMs": 1083.5,
+      "endedMs": 1084.25,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-5"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.5
+          }
+        ],
+        [
+          "flag",
+          {
+            "kind": "bool",
+            "value": false
+          }
+        ],
+        [
+          "labels",
+          {
+            "kind": "strs",
+            "value": [
+              "l12",
+              "x"
+            ]
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "tick",
+          "timeMs": 6,
+          "attributes": [
+            [
+              "step",
+              {
+                "kind": "num",
+                "value": 12
+              }
+            ]
+          ]
+        },
+        {
+          "name": "done",
+          "timeMs": 9,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t2-2",
+      "traceId": "trace-2",
+      "parentId": "t2-root",
+      "name": "span-2-2",
+      "startedMs": 1076.0008,
+      "endedMs": 1076.7508,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-2"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.25
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t1-6",
+      "traceId": "trace-1",
+      "parentId": "t1-2",
+      "name": "span-1-6",
+      "startedMs": 1041.75,
+      "endedMs": 1042.375,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-6"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.75
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "tick",
+          "timeMs": 3,
+          "attributes": [
+            [
+              "step",
+              {
+                "kind": "num",
+                "value": 6
+              }
+            ]
+          ]
+        },
+        {
+          "name": "done",
+          "timeMs": 4.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t3-11",
+      "traceId": "trace-3",
+      "parentId": "t3-3",
+      "name": "span-3-11",
+      "startedMs": 1120.0008,
+      "endedMs": 1120.6258,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-4"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 3
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.375
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t1-eq1",
+      "traceId": "trace-1",
+      "parentId": "t1-root",
+      "name": "equal-1",
+      "startedMs": 1047.25,
+      "endedMs": 1049.25,
+      "attributes": [
+        [
+          "equal",
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t2-8",
+      "traceId": "trace-2",
+      "parentId": "t2-4",
+      "name": "span-2-8",
+      "startedMs": 1080.5008,
+      "endedMs": 1081.3758,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-1"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ],
+        [
+          "flag",
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ],
+        [
+          "labels",
+          {
+            "kind": "strs",
+            "value": [
+              "l8",
+              "x"
+            ]
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t3-10",
+      "traceId": "trace-3",
+      "parentId": "t3-2",
+      "name": "span-3-10",
+      "startedMs": 1119.2504,
+      "endedMs": 1119.7504,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-3"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.25
+          }
+        ],
+        [
+          "missing",
+          null
+        ]
+      ],
+      "events": [],
+      "links": [
+        {
+          "traceId": "trace-0",
+          "spanId": "t0-3",
+          "attributes": [
+            [
+              "kind",
+              {
+                "kind": "str",
+                "value": "handoff"
+              }
+            ]
+          ]
+        }
+      ],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t0-6",
+      "traceId": "trace-0",
+      "parentId": "t0-2",
+      "name": "span-0-6",
+      "startedMs": 1004.5,
+      "endedMs": 1005.125,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-6"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.75
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "tick",
+          "timeMs": 3,
+          "attributes": [
+            [
+              "step",
+              {
+                "kind": "num",
+                "value": 6
+              }
+            ]
+          ]
+        },
+        {
+          "name": "done",
+          "timeMs": 4.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t1-1",
+      "traceId": "trace-1",
+      "parentId": "t1-root",
+      "name": "span-1-1",
+      "startedMs": 1038.0004,
+      "endedMs": 1038.6254,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-1"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.125
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t0-3",
+      "traceId": "trace-0",
+      "parentId": "t0-root",
+      "name": "span-0-3",
+      "startedMs": 1002.25,
+      "endedMs": 1003.125,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-3"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 3
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.375
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "tick",
+          "timeMs": 1.5,
+          "attributes": [
+            [
+              "step",
+              {
+                "kind": "num",
+                "value": 3
+              }
+            ]
+          ]
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t2-eq0",
+      "traceId": "trace-2",
+      "parentId": "t2-root",
+      "name": "equal-0",
+      "startedMs": 1084.5,
+      "endedMs": 1085.5,
+      "attributes": [
+        [
+          "equal",
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t0-15",
+      "traceId": "trace-0",
+      "parentId": "t0-3",
+      "name": "span-0-15",
+      "startedMs": 1011.25,
+      "endedMs": 1011.75,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-1"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 3
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.875
+          }
+        ],
+        [
+          "missing",
+          null
+        ]
+      ],
+      "events": [
+        {
+          "name": "tick",
+          "timeMs": 7.5,
+          "attributes": [
+            [
+              "step",
+              {
+                "kind": "num",
+                "value": 15
+              }
+            ]
+          ]
+        }
+      ],
+      "links": [
+        {
+          "traceId": "trace-1",
+          "spanId": "t1-4",
+          "attributes": [
+            [
+              "kind",
+              {
+                "kind": "str",
+                "value": "handoff"
+              }
+            ]
+          ]
+        }
+      ],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t2-4",
+      "traceId": "trace-2",
+      "parentId": "t2-root",
+      "name": "span-2-4",
+      "startedMs": 1077.5004,
+      "endedMs": 1078.5004,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-4"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.5
+          }
+        ],
+        [
+          "flag",
+          {
+            "kind": "bool",
+            "value": false
+          }
+        ],
+        [
+          "labels",
+          {
+            "kind": "strs",
+            "value": [
+              "l4",
+              "x"
+            ]
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t2-3",
+      "traceId": "trace-2",
+      "parentId": "t2-root",
+      "name": "span-2-3",
+      "startedMs": 1076.75,
+      "endedMs": 1077.625,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-3"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 3
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.375
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "tick",
+          "timeMs": 1.5,
+          "attributes": [
+            [
+              "step",
+              {
+                "kind": "num",
+                "value": 3
+              }
+            ]
+          ]
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t3-13",
+      "traceId": "trace-3",
+      "parentId": "t3-1",
+      "name": "span-3-13",
+      "startedMs": 1121.5004,
+      "endedMs": 1122.3754,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-6"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.625
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t1-13",
+      "traceId": "trace-1",
+      "parentId": "t1-1",
+      "name": "span-1-13",
+      "startedMs": 1047.0004,
+      "endedMs": 1047.8754,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-6"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.625
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t2-5",
+      "traceId": "trace-2",
+      "parentId": "t2-1",
+      "name": "tool\ncall\u0001",
+      "startedMs": 1078.2508,
+      "endedMs": 1078.7508,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool\ncall\u0001"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.625
+          }
+        ],
+        [
+          "missing",
+          null
+        ]
+      ],
+      "events": [],
+      "links": [
+        {
+          "traceId": "trace-3",
+          "spanId": "t3-2",
+          "attributes": [
+            [
+              "kind",
+              {
+                "kind": "str",
+                "value": "handoff"
+              }
+            ]
+          ]
+        }
+      ],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t0-12",
+      "traceId": "trace-0",
+      "parentId": "t0-4",
+      "name": "span-0-12",
+      "startedMs": 1009,
+      "endedMs": 1009.75,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-5"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.5
+          }
+        ],
+        [
+          "flag",
+          {
+            "kind": "bool",
+            "value": false
+          }
+        ],
+        [
+          "labels",
+          {
+            "kind": "strs",
+            "value": [
+              "l12",
+              "x"
+            ]
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "tick",
+          "timeMs": 6,
+          "attributes": [
+            [
+              "step",
+              {
+                "kind": "num",
+                "value": 12
+              }
+            ]
+          ]
+        },
+        {
+          "name": "done",
+          "timeMs": 9,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t0-8",
+      "traceId": "trace-0",
+      "parentId": "t0-4",
+      "name": "span-0-8",
+      "startedMs": 1006.0008,
+      "endedMs": 1006.8758,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-1"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ],
+        [
+          "flag",
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ],
+        [
+          "labels",
+          {
+            "kind": "strs",
+            "value": [
+              "l8",
+              "x"
+            ]
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t0-root",
+      "traceId": "trace-0",
+      "parentId": null,
+      "name": "procédé-😀",
+      "startedMs": 1000,
+      "endedMs": 1020,
+      "attributes": [
+        [
+          "http.method",
+          {
+            "kind": "str",
+            "value": "GET"
+          }
+        ],
+        [
+          "http.route",
+          {
+            "kind": "str",
+            "value": "/items/0"
+          }
+        ],
+        [
+          "retry.count",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ],
+        [
+          "cached",
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ],
+        [
+          "tags",
+          {
+            "kind": "strs",
+            "value": [
+              "a",
+              "b",
+              "r0"
+            ]
+          }
+        ],
+        [
+          "sizes",
+          {
+            "kind": "nums",
+            "value": [
+              1,
+              2.5,
+              0
+            ]
+          }
+        ],
+        [
+          "flags",
+          {
+            "kind": "bools",
+            "value": [
+              true,
+              false
+            ]
+          }
+        ],
+        [
+          "missing",
+          null
+        ],
+        [
+          "bad\u0007key",
+          {
+            "kind": "str",
+            "value": "control key"
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "checkpoint",
+          "timeMs": 2,
+          "attributes": [
+            [
+              "phase",
+              {
+                "kind": "str",
+                "value": "tools"
+              }
+            ]
+          ]
+        }
+      ],
+      "links": [
+        {
+          "traceId": "remote-0",
+          "spanId": "remote:0",
+          "attributes": [
+            [
+              "reason",
+              {
+                "kind": "str",
+                "value": "steer"
+              }
+            ]
+          ]
+        },
+        {
+          "traceId": "other-trace",
+          "spanId": "other",
+          "attributes": null
+        }
+      ],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t0-10",
+      "traceId": "trace-0",
+      "parentId": "t0-2",
+      "name": "span-0-10",
+      "startedMs": 1007.5004,
+      "endedMs": 1008.0004,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-3"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.25
+          }
+        ],
+        [
+          "missing",
+          null
+        ]
+      ],
+      "events": [],
+      "links": [
+        {
+          "traceId": "trace-1",
+          "spanId": "t1-3",
+          "attributes": [
+            [
+              "kind",
+              {
+                "kind": "str",
+                "value": "handoff"
+              }
+            ]
+          ]
+        }
+      ],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t3-root",
+      "traceId": "trace-3",
+      "parentId": null,
+      "name": "request-3",
+      "startedMs": 1111.75,
+      "endedMs": 1131.75,
+      "attributes": [
+        [
+          "http.method",
+          {
+            "kind": "str",
+            "value": "POST"
+          }
+        ],
+        [
+          "http.route",
+          {
+            "kind": "str",
+            "value": "/items/3"
+          }
+        ],
+        [
+          "retry.count",
+          {
+            "kind": "num",
+            "value": 3
+          }
+        ],
+        [
+          "cached",
+          {
+            "kind": "bool",
+            "value": false
+          }
+        ],
+        [
+          "tags",
+          {
+            "kind": "strs",
+            "value": [
+              "a",
+              "b",
+              "r3"
+            ]
+          }
+        ],
+        [
+          "sizes",
+          {
+            "kind": "nums",
+            "value": [
+              1,
+              2.5,
+              3
+            ]
+          }
+        ],
+        [
+          "flags",
+          {
+            "kind": "bools",
+            "value": [
+              true,
+              false
+            ]
+          }
+        ],
+        [
+          "missing",
+          null
+        ],
+        [
+          "bad\u0007key",
+          {
+            "kind": "str",
+            "value": "control key"
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "checkpoint",
+          "timeMs": 2,
+          "attributes": [
+            [
+              "phase",
+              {
+                "kind": "str",
+                "value": "tools"
+              }
+            ]
+          ]
+        }
+      ],
+      "links": [
+        {
+          "traceId": "remote-3",
+          "spanId": "remote:3",
+          "attributes": [
+            [
+              "reason",
+              {
+                "kind": "str",
+                "value": "steer"
+              }
+            ]
+          ]
+        },
+        {
+          "traceId": "other-trace",
+          "spanId": "other",
+          "attributes": null
+        }
+      ],
+      "status": {
+        "status": "error",
+        "error": {
+          "name": "Error",
+          "message": "root failed\nsecond line"
+        }
+      }
+    },
+    {
+      "id": "t1-14",
+      "traceId": "trace-1",
+      "parentId": "t1-2",
+      "name": "span-1-14",
+      "startedMs": 1047.7508,
+      "endedMs": 1048.7508,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-0"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.75
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "error",
+        "error": {
+          "name": "TimeoutError",
+          "message": "timed out\u0001"
+        }
+      }
+    },
+    {
+      "id": "t0-11",
+      "traceId": "trace-0",
+      "parentId": "t0-3",
+      "name": "span-0-11",
+      "startedMs": 1008.2508,
+      "endedMs": 1008.8758,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-4"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 3
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.375
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t3-6",
+      "traceId": "trace-3",
+      "parentId": "t3-2",
+      "name": "span-3-6",
+      "startedMs": 1116.25,
+      "endedMs": 1116.875,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-6"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.75
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "tick",
+          "timeMs": 3,
+          "attributes": [
+            [
+              "step",
+              {
+                "kind": "num",
+                "value": 6
+              }
+            ]
+          ]
+        },
+        {
+          "name": "done",
+          "timeMs": 4.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t2-7",
+      "traceId": "trace-2",
+      "parentId": "t2-3",
+      "name": "span-2-7",
+      "startedMs": 1079.7504,
+      "endedMs": 1080.5004,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-0"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 3
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.875
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "error"
+      }
+    },
+    {
+      "id": "t1-12",
+      "traceId": "trace-1",
+      "parentId": "t1-4",
+      "name": "span-1-12",
+      "startedMs": 1046.25,
+      "endedMs": 1047,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-5"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.5
+          }
+        ],
+        [
+          "flag",
+          {
+            "kind": "bool",
+            "value": false
+          }
+        ],
+        [
+          "labels",
+          {
+            "kind": "strs",
+            "value": [
+              "l12",
+              "x"
+            ]
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "tick",
+          "timeMs": 6,
+          "attributes": [
+            [
+              "step",
+              {
+                "kind": "num",
+                "value": 12
+              }
+            ]
+          ]
+        },
+        {
+          "name": "done",
+          "timeMs": 9,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t3-15",
+      "traceId": "trace-3",
+      "parentId": "t3-3",
+      "name": "span-3-15",
+      "startedMs": 1123,
+      "endedMs": 1123.5,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-1"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 3
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.875
+          }
+        ],
+        [
+          "missing",
+          null
+        ]
+      ],
+      "events": [
+        {
+          "name": "tick",
+          "timeMs": 7.5,
+          "attributes": [
+            [
+              "step",
+              {
+                "kind": "num",
+                "value": 15
+              }
+            ]
+          ]
+        }
+      ],
+      "links": [
+        {
+          "traceId": "trace-0",
+          "spanId": "t0-4",
+          "attributes": [
+            [
+              "kind",
+              {
+                "kind": "str",
+                "value": "handoff"
+              }
+            ]
+          ]
+        }
+      ],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t0-9",
+      "traceId": "trace-0",
+      "parentId": "t0-1",
+      "name": "span-0-9",
+      "startedMs": 1006.75,
+      "endedMs": 1007.75,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-2"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.125
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "tick",
+          "timeMs": 4.5,
+          "attributes": [
+            [
+              "step",
+              {
+                "kind": "num",
+                "value": 9
+              }
+            ]
+          ]
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t3-eq0",
+      "traceId": "trace-3",
+      "parentId": "t3-root",
+      "name": "equal-0",
+      "startedMs": 1121.75,
+      "endedMs": 1122.75,
+      "attributes": [
+        [
+          "equal",
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t2-10",
+      "traceId": "trace-2",
+      "parentId": "t2-2",
+      "name": "span-2-10",
+      "startedMs": 1082.0004,
+      "endedMs": 1082.5004,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-3"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.25
+          }
+        ],
+        [
+          "missing",
+          null
+        ]
+      ],
+      "events": [],
+      "links": [
+        {
+          "traceId": "trace-3",
+          "spanId": "t3-3",
+          "attributes": [
+            [
+              "kind",
+              {
+                "kind": "str",
+                "value": "handoff"
+              }
+            ]
+          ]
+        }
+      ],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t2-15",
+      "traceId": "trace-2",
+      "parentId": "t2-3",
+      "name": "span-2-15",
+      "startedMs": 1085.75,
+      "endedMs": 1086.25,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-1"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 3
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.875
+          }
+        ],
+        [
+          "missing",
+          null
+        ]
+      ],
+      "events": [
+        {
+          "name": "tick",
+          "timeMs": 7.5,
+          "attributes": [
+            [
+              "step",
+              {
+                "kind": "num",
+                "value": 15
+              }
+            ]
+          ]
+        }
+      ],
+      "links": [
+        {
+          "traceId": "trace-3",
+          "spanId": "t3-4",
+          "attributes": [
+            [
+              "kind",
+              {
+                "kind": "str",
+                "value": "handoff"
+              }
+            ]
+          ]
+        }
+      ],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t0-2",
+      "traceId": "trace-0",
+      "parentId": "t0-root",
+      "name": "span-0-2",
+      "startedMs": 1001.5008,
+      "endedMs": 1002.2508,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-2"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.25
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t3-eq1",
+      "traceId": "trace-3",
+      "parentId": "t3-root",
+      "name": "equal-1",
+      "startedMs": 1121.75,
+      "endedMs": 1123.75,
+      "attributes": [
+        [
+          "equal",
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t3-3",
+      "traceId": "trace-3",
+      "parentId": "t3-root",
+      "name": "span-3-3",
+      "startedMs": 1114,
+      "endedMs": 1114.875,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-3"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 3
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.375
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "tick",
+          "timeMs": 1.5,
+          "attributes": [
+            [
+              "step",
+              {
+                "kind": "num",
+                "value": 3
+              }
+            ]
+          ]
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t2-13",
+      "traceId": "trace-2",
+      "parentId": "t2-1",
+      "name": "span-2-13",
+      "startedMs": 1084.2504,
+      "endedMs": 1085.1254,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-6"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.625
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t2-14",
+      "traceId": "trace-2",
+      "parentId": "t2-2",
+      "name": "span-2-14",
+      "startedMs": 1085.0008,
+      "endedMs": 1086.0008,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-0"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1.75
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "error",
+        "error": {
+          "name": "TimeoutError",
+          "message": "timed out\u0001"
+        }
+      }
+    },
+    {
+      "id": "t3-8",
+      "traceId": "trace-3",
+      "parentId": "t3-4",
+      "name": "span-3-8",
+      "startedMs": 1117.7508,
+      "endedMs": 1118.6258,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-1"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ],
+        [
+          "flag",
+          {
+            "kind": "bool",
+            "value": true
+          }
+        ],
+        [
+          "labels",
+          {
+            "kind": "strs",
+            "value": [
+              "l8",
+              "x"
+            ]
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "t1-7",
+      "traceId": "trace-1",
+      "parentId": "t1-3",
+      "name": "span-1-7",
+      "startedMs": 1042.5004,
+      "endedMs": 1043.2504,
+      "attributes": [
+        [
+          "tool.name",
+          {
+            "kind": "str",
+            "value": "tool-0"
+          }
+        ],
+        [
+          "attempt",
+          {
+            "kind": "num",
+            "value": 3
+          }
+        ],
+        [
+          "duration.ms",
+          {
+            "kind": "num",
+            "value": 0.875
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "error"
+      }
+    }
+  ]
+}

@@ -1,10 +1,15 @@
 # Benchmarks
 
+This file records module-level microbenchmarks for the `pi_ai` package. Each
+module section follows the layout in `docs/benchmarking.md`.
+
+## Completed tool-call JSON parser
+
 Completed tool-call argument parsing: Blood port vs the upstream TypeScript
 implementation running on Node. This is a module-level microbenchmark, not a
 measurement of the whole Pi agent or of a provider/model call.
 
-## Environment and versions
+### Environment and versions
 
 - Device: Android phone, 8 ARM64 cores in `lscpu`:
   1x Cortex-X925 (max 3.73 GHz), 3x Cortex-X4 (max 3.30 GHz),
@@ -28,7 +33,7 @@ governor; the absolute numbers vary between runs. The table is one pinned pair
 of runs, and the speedup is the ratio of medians in that pair, not a confidence
 interval.
 
-## Commands
+### Commands
 
 Run from `packages/ai` (paths below are relative to that package):
 
@@ -50,7 +55,7 @@ blood bench --samples 31 --json > bench/results/blood.json \
 `.bin` symlinks npm normally creates; module imports still work. The installed
 `node_modules` is ignored and is not part of the repository.
 
-## Method
+### Method
 
 - Inputs are the seven files in `bench/fixtures/`; the same bytes are embedded
   in `bench/fixtures.blood` for Blood. Sizes and hashes are in
@@ -70,7 +75,7 @@ blood bench --samples 31 --json > bench/results/blood.json \
   pass the same fixture without a copy. This slightly penalizes Blood in these
   rows, most visibly for the 64 KB input.
 
-## Workloads
+### Workloads
 
 | Fixture | Bytes | Purpose |
 |---|---:|---|
@@ -82,7 +87,7 @@ blood bench --samples 31 --json > bench/results/blood.json \
 | `large_valid` | 67491 | ~64 KB strict-valid object with 1640 items |
 | `large_invalid` | 67511 | ~64 KB object with invalid escapes at the end |
 
-## Results
+### Results
 
 | Workload | Bytes | Blood p50 (ns) | Blood p95 (ns) | Blood MB/s | Node p50 (ns) | Node p95 (ns) | Node MB/s | p50 speedup |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -105,7 +110,7 @@ blood bench --samples 31 --json > bench/results/blood.json \
 Raw outputs: [blood.json](bench/results/blood.json), [node.json](bench/results/node.json),
 and the per-run stderr files in `bench/results/`.
 
-## What this comparison does and does not mean
+### What this comparison does and does not mean
 
 - The Blood and Node functions return the same parsed documents for these
   fixtures, but their value models differ. Blood's `std.json.Value` is a static
@@ -123,3 +128,129 @@ and the per-run stderr files in `bench/results/`.
   runs here, but this is one phone, one architecture, and a benchmark process
   without a performance governor. Treat absolute ns/op as local observations,
   not portable hardware constants.
+
+## Server-sent-event decoder
+
+Incremental server-sent-event decoding (`SseDecoder`): Blood port vs the
+upstream TypeScript implementation running on Node. This is a module-level
+microbenchmark, not a measurement of provider streams, the agent loop, or the
+rest of Pi.
+
+### Environment and versions
+
+- Device: Windows PC, Intel Core i7-14650HX, 16 cores / 24 logical processors,
+  ~32 GiB RAM.
+- OS: Windows 11 Home (Chinese), version `10.0.26300`, build `26300`, x64.
+- Blood: `blood 0.0.25 (#02fef4fd, store vintage #e480e909)`. Benchmarks ran
+  through `blood bench`, which builds and runs the package's `bench_*` functions
+  (not `blood test`).
+- Node: v26.14.0, V8 `14.6.202.34-node.58`, npm 11.21.3.
+- Upstream baseline: `@earendil-works/pi-ai` **1.12.0**, pinned in
+  `bench/sse/node/package.json` and `bench/sse/node/package-lock.json`; source
+  snapshot commit `58ac65df2476a35430267a9d0c77fb9f9cb9a5a4`. The runner
+  imports `SseDecoder` from `@earendil-works/pi-ai/utils/sse`.
+- Run time: 2027-01-01, around 03:20-03:24 UTC.
+
+Both processes were spawned with PowerShell `Start-Process` and pinned with
+`ProcessorAffinity = 4` immediately after spawn (logical CPU 2, affinity mask
+`0x4`); the Blood benchmark child inherits the affinity. Affinity is set just
+after process creation rather than at creation, and Windows frequency scaling
+and boost are not controlled (no governor). A second pinned pair on the same
+core kept the same direction on every row; the committed files are the first
+matched pair.
+
+### Commands
+
+Run from `packages/ai` (paths below are relative to that package):
+
+```sh
+# one-time fixture generation (already committed)
+node bench/sse/generate.mjs
+
+# upstream baseline: package install in bench/sse/node
+cd bench/sse/node && npm install --no-audit --no-fund --no-bin-links && cd ../../..
+powershell -NoProfile -Command '$p = Start-Process -FilePath node -ArgumentList "bench/sse/node/run.mjs" -PassThru -NoNewWindow -RedirectStandardOutput "bench/sse/results/node.json" -RedirectStandardError "bench/sse/results/node.stderr.txt"; $p.ProcessorAffinity = 4; $p.WaitForExit(); exit $p.ExitCode'
+
+# Blood port (only the SSE workloads; the JSON parser results stay in bench/results/)
+powershell -NoProfile -Command '$p = Start-Process -FilePath blood -ArgumentList "bench","-k","bench_sse_","--samples","31","--json" -PassThru -NoNewWindow -RedirectStandardOutput "bench/sse/results/blood.json" -RedirectStandardError "bench/sse/results/blood.stderr.txt"; $p.ProcessorAffinity = 4; $p.WaitForExit(); exit $p.ExitCode'
+```
+
+On this machine `blood` was invoked by its full path
+(`C:\Users\Yuki\AppData\Local\Programs\Blood\bin\blood.exe`) inside the
+PowerShell wrapper; `blood` above assumes the install directory is on `PATH`.
+The installed `node_modules` is ignored and is not part of the repository.
+
+### Method
+
+- Inputs are the six `.sse` files in `bench/sse/fixtures/`; sizes and SHA-256
+  hashes are in `bench/sse/fixtures/manifest.json`. The same bytes are embedded
+  as string literals in `bench/sse/fixtures.blood`. Both sides encode the
+  fixture to bytes once before timing (`std.bytes.of_str` / `TextEncoder`) and
+  precompute chunk ranges or views once; neither setup step is timed.
+- Node: calibrate iterations to a ~50 ms batch, 5 warmup batches, 31 timed
+  batches, `performance.now()` timing, median and nearest-rank p95. Each
+  iteration creates a new `SseDecoder`, pushes every chunk, calls `end()`, and
+  XORs event `data`, `raw` and event-name lengths into a sink.
+- Blood: `blood bench -k bench_sse_ --samples 31 --json`; each `bench_sse_*`
+  function creates a new `SseDecoder` per `b.step()` iteration, pushes each
+  chunk, calls `end()`, and adds the same event lengths into its checksum.
+  Median and p95 come from its JSON report.
+- Throughput is decimal MB/s (1,000,000 bytes/s) computed from p50 and the
+  byte count of the input fixture.
+- Speedup is upstream p50 / Blood p50 for the same workload. Chunk size is
+  part of the workload: `0` in the Node raw file means one whole-fixture push.
+- Asymmetry: Node precomputes `Uint8Array` subarray views for chunked
+  workloads; Blood precomputes `(start, end)` ranges and takes a `[u8]` slice
+  view per push. Both pay one decoder allocation per iteration. Blood decodes
+  UTF-8 through `std.bytes.Bytes` / `std.text.from_utf8_lossy` into `str`
+  values; upstream uses native `TextDecoder` and JavaScript strings. The
+  checksum arithmetic differs (Node XOR, Blood wrapping addition), but both
+  consume every returned event's lengths so the work cannot be optimized away.
+
+### Workloads
+
+| Fixture | Bytes | Purpose |
+|---|---:|---|
+| `small_single` | 34 | one small event in one push |
+| `typical_stream` | 1334 | 18 events with comments, event names, `id`/`retry` fields, multi-line and empty `data` lines, unicode, and mixed LF/CRLF/CR; run as one chunk and as 7-byte chunks |
+| `large_stream` | 64007 | many events, mostly LF with periodic CRLF, one chunk |
+| `large_event` | 64066 | one large event with many data lines, 1024-byte chunks |
+| `unicode_bom` | 1433 | leading BOM plus 20 events with multibyte text and mixed CRLF/LF, 5-byte chunks that split UTF-8 sequences |
+| `crlf_boundary` | 69 | mixed line endings and multibyte text, 1-byte chunks |
+
+### Results
+
+| Workload | Bytes | Blood p50 (ns) | Blood p95 (ns) | Blood MB/s | Node p50 (ns) | Node p95 (ns) | Node MB/s | p50 speedup |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `sse_single_small` | 34 | 548.3 | 558.6 | 62.0 | 1925.4 | 4900.2 | 17.7 | 3.51x |
+| `sse_typical_one_chunk` | 1334 | 11711.1 | 11967.6 | 113.9 | 23240.3 | 35478.1 | 57.4 | 1.98x |
+| `sse_typical_chunked_7` | 1334 | 25182.0 | 25844.9 | 53.0 | 117499.3 | 134190.7 | 11.4 | 4.67x |
+| `sse_large_stream_one_chunk` | 64007 | 915212.5 | 1081912.5 | 69.9 | 559343.0 | 652819.0 | 114.4 | 0.61x |
+| `sse_large_event_chunked_1024` | 64066 | 631512.5 | 728837.5 | 101.4 | 458382.0 | 485002.0 | 139.8 | 0.73x |
+| `sse_unicode_chunked_5` | 1433 | 31544.1 | 32158.2 | 45.4 | 220516.7 | 260627.3 | 6.5 | 6.99x |
+| `sse_crlf_boundary_1byte` | 69 | 4847.2 | 5155.9 | 14.2 | 23864.6 | 29452.7 | 2.9 | 4.92x |
+
+Raw outputs: [blood.json](bench/sse/results/blood.json),
+[node.json](bench/sse/results/node.json), and the per-run stderr files in
+`bench/sse/results/`.
+
+### What this comparison does and does not mean
+
+- It measures only `SseDecoder.push`/`end` on finished byte fixtures. It says
+  nothing about HTTP transport, provider parsing, backpressure, or the rest of
+  the unported pi-ai package.
+- Blood is faster on the small and chunked rows (1.98x to 6.99x), but Node is
+  faster on both ~64 KB rows: `sse_large_stream_one_chunk` (0.61x) and
+  `sse_large_event_chunked_1024` (0.73x). The benchmark does not profile why;
+  the Blood port copies incoming bytes into `pending_bytes` and decodes through
+  `from_utf8_lossy`, while upstream uses native `TextDecoder`. Treat this as an
+  observed tradeoff, not a general claim that one runtime is faster.
+- The value models differ: upstream returns `string | null` and `string[]`
+  over UTF-16 strings; Blood returns `Option<str>`, `str` and `Vec<str>` over
+  Unicode scalars. The benchmark checks only lengths, not value equality; the
+  ported tests cover behavior parity. All fixtures are valid UTF-8, so the
+  malformed-UTF-8 replacement path is not measured.
+- MB/s normalizes by input fixture bytes, not by decoded event or string bytes.
+- One machine, one architecture, one core, without a controlled performance
+  governor. Absolute ns/op values are local observations, not portable
+  constants. The repeat pair kept the same direction on every row.

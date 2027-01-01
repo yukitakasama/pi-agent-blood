@@ -1,0 +1,231 @@
+{
+  "spans": [
+    {
+      "id": "second",
+      "traceId": "trace-small",
+      "parentId": "root",
+      "name": "second",
+      "startedMs": 1010,
+      "endedMs": 1012,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "error"
+      }
+    },
+    {
+      "id": "nested",
+      "traceId": "trace-small",
+      "parentId": "first",
+      "name": "nested",
+      "startedMs": 1006,
+      "endedMs": 1007,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "first",
+      "traceId": "trace-small",
+      "parentId": "root",
+      "name": "first",
+      "startedMs": 1005,
+      "endedMs": 1009.5,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "error",
+        "error": {
+          "name": "Error",
+          "message": "failed call"
+        }
+      }
+    },
+    {
+      "id": "third",
+      "traceId": "trace-small",
+      "parentId": "root",
+      "name": "third",
+      "startedMs": 1012,
+      "endedMs": 1015.25,
+      "attributes": [
+        [
+          "status.code",
+          {
+            "kind": "num",
+            "value": 200
+          }
+        ],
+        [
+          "note",
+          {
+            "kind": "str",
+            "value": "line one\n\"line two\""
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "root",
+      "traceId": "trace-small",
+      "parentId": null,
+      "name": "request",
+      "startedMs": 1000,
+      "endedMs": 1020,
+      "attributes": [
+        [
+          "http.method",
+          {
+            "kind": "str",
+            "value": "GET"
+          }
+        ],
+        [
+          "http.route",
+          {
+            "kind": "str",
+            "value": "/items"
+          }
+        ],
+        [
+          "retry.count",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ],
+        [
+          "cached",
+          {
+            "kind": "bool",
+            "value": false
+          }
+        ],
+        [
+          "tags",
+          {
+            "kind": "strs",
+            "value": [
+              "a",
+              "b"
+            ]
+          }
+        ],
+        [
+          "sizes",
+          {
+            "kind": "nums",
+            "value": [
+              1,
+              2.5
+            ]
+          }
+        ],
+        [
+          "flags",
+          {
+            "kind": "bools",
+            "value": [
+              true,
+              false
+            ]
+          }
+        ],
+        [
+          "missing",
+          null
+        ]
+      ],
+      "events": [
+        {
+          "name": "checkpoint",
+          "timeMs": 2,
+          "attributes": [
+            [
+              "phase",
+              {
+                "kind": "str",
+                "value": "tools"
+              }
+            ]
+          ]
+        }
+      ],
+      "links": [
+        {
+          "traceId": "remote-trace",
+          "spanId": "remote",
+          "attributes": [
+            [
+              "reason",
+              {
+                "kind": "str",
+                "value": "steer"
+              }
+            ]
+          ]
+        },
+        {
+          "traceId": "other-trace",
+          "spanId": "other",
+          "attributes": null
+        }
+      ],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "leaf",
+      "traceId": "trace-small",
+      "parentId": "second",
+      "name": "leaf",
+      "startedMs": 1011,
+      "endedMs": 1011.125,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "external",
+      "traceId": "trace-small",
+      "parentId": "missing-parent",
+      "name": "external root",
+      "startedMs": 990,
+      "endedMs": 995,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "sibling",
+      "traceId": "trace-small",
+      "parentId": "first",
+      "name": "sibling",
+      "startedMs": 1007.5,
+      "endedMs": 1008,
+      "attributes": [],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    }
+  ]
+}

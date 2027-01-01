@@ -1,0 +1,32 @@
+[
+  {
+    "name": "small_single",
+    "bytes": 34,
+    "sha256": "c7946ce0ca9cded9e5e287c124089889fa035c320cf8c43602790f09a63ca9b5"
+  },
+  {
+    "name": "typical_stream",
+    "bytes": 1334,
+    "sha256": "ebea3ff5024f61ef230d941e323b1e33a4af8a5a6512563c88c9204840d06d37"
+  },
+  {
+    "name": "large_stream",
+    "bytes": 64007,
+    "sha256": "53e09604e23d02b1f49585c01ea35595070fef5f292f1d5225c845042596b719"
+  },
+  {
+    "name": "large_event",
+    "bytes": 64066,
+    "sha256": "557fd55902a4e0d208e15d3e41cecf2626bc9db782bbc93be236f1089ee3c978"
+  },
+  {
+    "name": "unicode_bom",
+    "bytes": 1433,
+    "sha256": "b36f9cdaf502608a396824caa3df0256d25e27cfe350dac4c191e2d17ccd6c05"
+  },
+  {
+    "name": "crlf_boundary",
+    "bytes": 69,
+    "sha256": "99b64d3443605d20dca31812380811313cc699e06cf8a541e669ebddda94efab"
+  }
+]
