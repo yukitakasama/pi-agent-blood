@@ -1,0 +1,2731 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 yukitakasama
+// Portions derived from Pi (https://github.com/earendil-works/pi), MIT,
+// Copyright (c) 2026 Earendil Inc.
+
+namespace pi_ai
+
+// ---------------------------------------------------------------------------
+// Value helpers
+
+priv fn empty_object_value() -> JsonValue {
+    JsonValue.Object(std.Map.new<str, JsonValue>())
+}
+
+priv fn obj(move keys: Vec<str>, move values: Vec<JsonValue>) -> JsonValue {
+    let members = std.Map.new<str, JsonValue>()
+    let i = 0u64
+    while i < keys.len() {
+        members.insert(keys[i].clone(), values[i].clone())
+        i += 1u64
+    }
+    JsonValue.Object(members)
+}
+
+priv fn arr(move items: Vec<JsonValue>) -> JsonValue {
+    JsonValue.Array(items)
+}
+
+priv fn num(x: f64) -> JsonValue { JsonValue.Num(x) }
+priv fn strv(s: str) -> JsonValue { JsonValue.Str(s.clone()) }
+
+priv fn json_eq(a: JsonValue, b: JsonValue) -> bool {
+    match a {
+        .Null => b is .Null,
+        .Bool(x) => if b is .Bool(y) { x == y } else { false },
+        .Num(x) => if b is .Num(y) { std.f64.to_bits(x) == std.f64.to_bits(y) } else { false },
+        .Str(x) => if b is .Str(y) { x == y } else { false },
+        .Array(xs) => {
+            if b is .Array(ys) {
+                if xs.len() != ys.len() { return false }
+                let i = 0u64
+                while i < xs.len() {
+                    if !json_eq(xs[i], ys[i]) { return false }
+                    i += 1u64
+                }
+                true
+            } else {
+                false
+            }
+        },
+        .Object(m) => {
+            if b is .Object(n) {
+                if m.len() != n.len() { return false }
+                let keys = m.keys_view()
+                let i = 0u64
+                while i < keys.len() {
+                    let key = keys[i]
+                    if n.lookup_str(key) is .Some(other) {
+                        if m.lookup_str(key) is .Some(own) {
+                            if !json_eq(own, other) { return false }
+                        } else {
+                            return false
+                        }
+                    } else {
+                        return false
+                    }
+                    i += 1u64
+                }
+                true
+            } else {
+                false
+            }
+        },
+    }
+}
+
+priv fn option_json_eq(actual: Option<JsonValue>, expected: Option<JsonValue>) -> bool {
+    if actual is .Some(a) {
+        if expected is .Some(b) {
+            json_eq(a, b)
+        } else {
+            false
+        }
+    } else {
+        expected.is_none()
+    }
+}
+
+priv fn from_std_json(v: std.json.Value) -> JsonValue {
+    match v {
+        .Null => JsonValue.Null,
+        .Bool { value } => JsonValue.Bool(value),
+        .Number { .. } => JsonValue.Num(parse_json_number(std.json.encode(v))),
+        .Str { value } => JsonValue.Str(value.clone()),
+        .List { items } => {
+            let out: Vec<JsonValue> = []
+            let i = 0u64
+            while i < items.len() {
+                out.push(from_std_json(items[i]))
+                i += 1u64
+            }
+            JsonValue.Array(out)
+        },
+        .Object { keys, values } => {
+            let members = std.Map.new<str, JsonValue>()
+            let i = 0u64
+            while i < keys.len() {
+                members.insert(keys[i].clone(), from_std_json(values[i]))
+                i += 1u64
+            }
+            JsonValue.Object(members)
+        },
+    }
+}
+
+priv fn parse_expected(text: str) -> Option<JsonValue> {
+    let parsed = try {
+        std.json.Value.parse(text)?
+    } catch {
+        std.json.Bad { .. } => return .None
+    }
+    .Some(from_std_json(parsed))
+}
+
+priv fn chunk_end(text: str, index: u64, size: u64) -> u64 {
+    let end = std.num.min(index + size, text.len())
+    end = std.text.floor_char_boundary(text, end)
+    if end == index && index < text.len() {
+        end = index + std.text.scalar_len(text.byte(index))
+    }
+    end
+}
+
+priv fn final_snapshot(text: str, chunk_size: u64) -> Option<JsonValue> {
+    let source = text.clone()
+    let parser = StreamingJsonParser.new()
+    let size = if chunk_size == 0u64 { 1u64 } else { chunk_size }
+    let index = 0u64
+    let last: Option<JsonValue> = .None
+    while index < source.len() {
+        let end = chunk_end(source, index, size)
+        let _ = parser.append(source[index..end])
+        if parser.snapshot() is .Some(value) {
+            last = .Some(value.to_owned())
+        } else {
+            last = .None
+        }
+        index = end
+    }
+    last
+}
+
+priv fn expect_json_ok(value: JsonValue) {
+    match value {
+        .Num(number) => assert std.f64.is_finite(number),
+        .Array(items) => {
+            for item in items {
+                expect_json_ok(item)
+            }
+        },
+        .Object(members) => {
+            let keys = members.keys_view()
+            let i = 0u64
+            while i < keys.len() {
+                if members.get_view_str(keys[i]) is .Some(item) {
+                    expect_json_ok(item)
+                }
+                i += 1u64
+            }
+        },
+        _ => {},
+    }
+}
+
+priv fn expect_json_ok_opt(value: Option<JsonValue>) {
+    if value is .Some(inner) {
+        expect_json_ok(inner)
+    }
+}
+
+priv fn repeat_unit(unit: str, count: u64) -> str {
+    let out = std.text.with_capacity(unit.len() * count)
+    let i = 0u64
+    while i < count {
+        out.push(unit)
+        i += 1u64
+    }
+    out
+}
+
+// ---------------------------------------------------------------------------
+// Independent reference reader (ported from the upstream test's reference)
+
+priv struct RefRead {
+    priv value: JsonValue
+    priv complete: bool
+    priv end: u64
+}
+
+priv fn ref_space(byte: u8) -> bool {
+    byte == ' ' || byte == '\t' || byte == '\n' || byte == '\r'
+}
+
+priv fn ref_skip_space(text: str, start: u64) -> u64 {
+    let index = start
+    while index < text.len() && ref_space(text.byte(index)) {
+        index += 1u64
+    }
+    index
+}
+
+priv fn ref_digit(byte: u8) -> bool {
+    byte >= '0' && byte <= '9'
+}
+
+priv fn ref_digits(text: str, start: u64) -> u64 {
+    let index = start
+    while index < text.len() && ref_digit(text.byte(index)) {
+        index += 1u64
+    }
+    index
+}
+
+/// Independent JSON-number grammar used only by the reference reader.
+priv fn ref_is_json_number(token: str) -> bool {
+    let n = token.len()
+    if n == 0u64 {
+        return false
+    }
+    let i = if token.byte(0u64) == '-' { 1u64 } else { 0u64 }
+    if i >= n {
+        return false
+    }
+    let first = token.byte(i)
+    if first == '0' {
+        i += 1u64
+    } else if first >= '1' && first <= '9' {
+        i = ref_digits(token, i + 1u64)
+    } else {
+        return false
+    }
+    if i < n && token.byte(i) == '.' {
+        i = ref_digits(token, i + 1u64)
+        if i > 0u64 && !ref_digit(token.byte(i - 1u64)) {
+            return false
+        }
+    }
+    if i < n && (token.byte(i) == 'e' || token.byte(i) == 'E') {
+        i += 1u64
+        if i < n && (token.byte(i) == '+' || token.byte(i) == '-') {
+            i += 1u64
+        }
+        let exponent_start = i
+        i = ref_digits(token, i)
+        if i == exponent_start {
+            return false
+        }
+    }
+    i == n
+}
+
+priv fn ref_parse_number(token: str) -> f64 {
+    std.num.parse_f64(token) ?? 0.0
+}
+
+/// The mantissa of `token` when only exponent digits are missing.
+priv fn ref_number_without_exponent_digits(token: str) -> Option<f64> {
+    let n = token.len()
+    if n == 0u64 {
+        return .None
+    }
+    let i = if token.byte(0u64) == '-' { 1u64 } else { 0u64 }
+    if i >= n {
+        return .None
+    }
+    let first = token.byte(i)
+    if first == '0' {
+        i += 1u64
+    } else if first >= '1' && first <= '9' {
+        i = ref_digits(token, i + 1u64)
+    } else {
+        return .None
+    }
+    if i < n && token.byte(i) == '.' {
+        i = ref_digits(token, i + 1u64)
+        if i > 0u64 && !ref_digit(token.byte(i - 1u64)) {
+            return .None
+        }
+    }
+    let mantissa_end = i
+    if i >= n || (token.byte(i) != 'e' && token.byte(i) != 'E') {
+        return .None
+    }
+    i += 1u64
+    if i < n && (token.byte(i) == '+' || token.byte(i) == '-') {
+        i += 1u64
+    }
+    if i != n {
+        return .None
+    }
+    .Some(ref_parse_number(token[0u64..mantissa_end]))
+}
+
+priv fn ref_simple_escape(byte: u8) -> Option<u32> {
+    match byte {
+        '"' => .Some(0x22u32),
+        '\\' => .Some(0x5cu32),
+        '/' => .Some(0x2fu32),
+        'b' => .Some(0x08u32),
+        'f' => .Some(0x0cu32),
+        'n' => .Some(0x0au32),
+        'r' => .Some(0x0du32),
+        't' => .Some(0x09u32),
+        _ => .None,
+    }
+}
+
+priv fn ref_hex_byte(byte: u8) -> bool {
+    (byte >= '0' && byte <= '9') || (byte >= 'a' && byte <= 'f') || (byte >= 'A' && byte <= 'F')
+}
+
+priv fn ref_hex_value(byte: u8) -> u32 {
+    if byte >= '0' && byte <= '9' {
+        (byte - '0').to_u32()
+    } else if byte >= 'a' && byte <= 'f' {
+        (byte - 'a' + 10u8).to_u32()
+    } else {
+        (byte - 'A' + 10u8).to_u32()
+    }
+}
+
+priv fn ref_flush_high(mut out: str, mut high: Option<u32>) {
+    if high is .Some(_) {
+        let _ = std.mem.take(mut high)
+        out.push_scalar(0xFFFDu32)
+    }
+}
+
+priv fn ref_append_code(mut out: str, mut high: Option<u32>, code: u32) {
+    if code >= 0xD800u32 && code <= 0xDBFFu32 {
+        ref_flush_high(mut out, mut high)
+        high = .Some(code)
+        return
+    }
+    if code >= 0xDC00u32 && code <= 0xDFFFu32 {
+        if high is .Some(unit) {
+            let _ = std.mem.take(mut high)
+            let scalar = 0x10000u32 + (unit - 0xD800u32) * 0x400u32 + (code - 0xDC00u32)
+            out.push_scalar(scalar)
+        } else {
+            out.push_scalar(0xFFFDu32)
+        }
+        return
+    }
+    ref_flush_high(mut out, mut high)
+    out.push_scalar(code)
+}
+
+priv fn ref_append_text(mut out: str, mut high: Option<u32>, text: str) {
+    ref_flush_high(mut out, mut high)
+    out.push(text)
+}
+
+priv fn ref_read_string(text: str, start: u64) -> Option<RefRead> {
+    let value = ""
+    let high: Option<u32> = .None
+    let index = start + 1u64
+    while index < text.len() {
+        let byte = text.byte(index)
+        if byte == '"' {
+            ref_flush_high(mut value, mut high)
+            return .Some(RefRead { value: JsonValue.Str(value), complete: true, end: index + 1u64 })
+        }
+        if byte != '\\' {
+            let run_start = index
+            while index < text.len() && text.byte(index) != '"' && text.byte(index) != '\\' {
+                index += 1u64
+            }
+            ref_append_text(mut value, mut high, text[run_start..index])
+            continue
+        }
+        if index + 1u64 >= text.len() {
+            return .Some(RefRead { value: JsonValue.Str(value), complete: false, end: text.len() })
+        }
+        let next = text.byte(index + 1u64)
+        if ref_simple_escape(next) is .Some(code) {
+            ref_append_code(mut value, mut high, code)
+            index += 2u64
+            continue
+        }
+        if next == 'u' {
+            let end = index + 2u64
+            let count = 0u64
+            while count < 4u64 && end + count < text.len() && ref_hex_byte(text.byte(end + count)) {
+                count += 1u64
+            }
+            if count == 4u64 {
+                let code = ref_hex_value(text.byte(end)) * 4096u32
+                    + ref_hex_value(text.byte(end + 1u64)) * 256u32
+                    + ref_hex_value(text.byte(end + 2u64)) * 16u32
+                    + ref_hex_value(text.byte(end + 3u64))
+                ref_append_code(mut value, mut high, code)
+                index = end + 4u64
+                continue
+            }
+            if end + count == text.len() {
+                return .Some(RefRead { value: JsonValue.Str(value), complete: false, end: text.len() })
+            }
+            ref_append_text(mut value, mut high, text[index..end + count])
+            index = end + count
+            continue
+        }
+        ref_append_text(mut value, mut high, "\\")
+        index += 1u64
+    }
+    .Some(RefRead { value: JsonValue.Str(value), complete: false, end: text.len() })
+}
+
+priv fn ref_read_value(text: str, start: u64, pending: bool) -> Option<RefRead> {
+    if start >= text.len() {
+        return .None
+    }
+    let byte = text.byte(start)
+    if byte == '"' {
+        return ref_read_string(text, start)
+    }
+    if byte == '{' {
+        return ref_read_object(text, start, pending)
+    }
+    if byte == '[' {
+        return ref_read_array(text, start, pending)
+    }
+    ref_read_scalar(text, start, pending)
+}
+
+priv fn ref_read_object(text: str, start: u64, pending: bool) -> Option<RefRead> {
+    let members = std.Map.new<str, JsonValue>()
+    let index = ref_skip_space(text, start + 1u64)
+    if index >= text.len() {
+        return .Some(RefRead { value: JsonValue.Object(members), complete: false, end: text.len() })
+    }
+    if text.byte(index) == '}' {
+        return .Some(RefRead { value: JsonValue.Object(members), complete: true, end: index + 1u64 })
+    }
+    let at = index
+    while true {
+        if at >= text.len() || text.byte(at) != '"' {
+            return .Some(RefRead { value: JsonValue.Object(members), complete: false, end: text.len() })
+        }
+        let key_read = ref_read_string(text, at)
+        if key_read is .None {
+            return .Some(RefRead { value: JsonValue.Object(members), complete: false, end: text.len() })
+        }
+        let key_read = key_read ?? return .Some(RefRead { value: JsonValue.Object(members), complete: false, end: text.len() })
+        if !key_read.complete {
+            return .Some(RefRead { value: JsonValue.Object(members), complete: false, end: text.len() })
+        }
+        let key = match key_read.value {
+            .Str(s) => s.clone(),
+            _ => return .None,
+        }
+        let after_key = ref_skip_space(text, key_read.end)
+        if after_key >= text.len() {
+            return .Some(RefRead { value: JsonValue.Object(members), complete: false, end: text.len() })
+        }
+        let value_start = ref_skip_space(text, after_key + 1u64)
+        let member_opt = ref_read_value(text, value_start, pending)
+        if member_opt is .None {
+            return .Some(RefRead { value: JsonValue.Object(members), complete: false, end: text.len() })
+        }
+        let member = member_opt ?? return .Some(RefRead { value: JsonValue.Object(members), complete: false, end: text.len() })
+        members.insert_str_view(key, member.value.clone())
+        if !member.complete {
+            return .Some(RefRead { value: JsonValue.Object(members), complete: false, end: text.len() })
+        }
+        let after_member = ref_skip_space(text, member.end)
+        if after_member >= text.len() {
+            return .Some(RefRead { value: JsonValue.Object(members), complete: false, end: text.len() })
+        }
+        if text.byte(after_member) == '}' {
+            return .Some(RefRead { value: JsonValue.Object(members), complete: true, end: after_member + 1u64 })
+        }
+        let next = ref_skip_space(text, after_member + 1u64)
+        if next >= text.len() {
+            return .Some(RefRead { value: JsonValue.Object(members), complete: false, end: text.len() })
+        }
+        at = next
+    }
+    .None
+}
+
+priv fn ref_read_array(text: str, start: u64, pending: bool) -> Option<RefRead> {
+    let elements: Vec<JsonValue> = []
+    let index = ref_skip_space(text, start + 1u64)
+    if index >= text.len() {
+        return .Some(RefRead { value: JsonValue.Array(elements), complete: false, end: text.len() })
+    }
+    if text.byte(index) == ']' {
+        return .Some(RefRead { value: JsonValue.Array(elements), complete: true, end: index + 1u64 })
+    }
+    let at = index
+    while true {
+        let element_opt = ref_read_value(text, at, pending)
+        if element_opt is .None {
+            return .Some(RefRead { value: JsonValue.Array(elements), complete: false, end: text.len() })
+        }
+        let element = element_opt ?? return .Some(RefRead { value: JsonValue.Array(elements), complete: false, end: text.len() })
+        elements.push(element.value.clone())
+        if !element.complete {
+            return .Some(RefRead { value: JsonValue.Array(elements), complete: false, end: text.len() })
+        }
+        let after = ref_skip_space(text, element.end)
+        if after >= text.len() {
+            return .Some(RefRead { value: JsonValue.Array(elements), complete: false, end: text.len() })
+        }
+        if text.byte(after) == ']' {
+            return .Some(RefRead { value: JsonValue.Array(elements), complete: true, end: after + 1u64 })
+        }
+        let next = ref_skip_space(text, after + 1u64)
+        if next >= text.len() {
+            return .Some(RefRead { value: JsonValue.Array(elements), complete: false, end: text.len() })
+        }
+        at = next
+    }
+    .None
+}
+
+priv fn ref_delimiter(byte: u8) -> bool {
+    ref_space(byte)
+        || byte == ','
+        || byte == ':'
+        || byte == '{'
+        || byte == '}'
+        || byte == '['
+        || byte == ']'
+        || byte == '"'
+}
+
+priv fn ref_read_scalar(text: str, start: u64, pending: bool) -> Option<RefRead> {
+    let end = start
+    while end < text.len() && !ref_delimiter(text.byte(end)) {
+        end += 1u64
+    }
+    let token = text[start..end]
+    if end < text.len() {
+        if token.is_empty() {
+            return .None
+        }
+        let value = try {
+            std.json.Value.parse(token)?
+        } catch {
+            std.json.Bad { .. } => return .None
+        }
+        return .Some(RefRead { value: from_std_json(value), complete: true, end })
+    }
+    if !pending || token.is_empty() {
+        return .None
+    }
+    if "true".starts_with(token) {
+        return .Some(RefRead { value: JsonValue.Bool(true), complete: false, end })
+    }
+    if "false".starts_with(token) {
+        return .Some(RefRead { value: JsonValue.Bool(false), complete: false, end })
+    }
+    if "null".starts_with(token) {
+        return .Some(RefRead { value: JsonValue.Null, complete: false, end })
+    }
+    if ref_is_json_number(token) {
+        return .Some(RefRead { value: JsonValue.Num(ref_parse_number(token)), complete: false, end })
+    }
+    if ref_number_without_exponent_digits(token) is .Some(value) {
+        return .Some(RefRead { value: JsonValue.Num(value), complete: false, end })
+    }
+    .None
+}
+
+priv fn reference_snapshot(text: str, pending_scalars: bool) -> Option<JsonValue> {
+    let read = ref_read_value(text, ref_skip_space(text, 0u64), pending_scalars) ?? return .None
+    .Some(read.value.clone())
+}
+
+// ---------------------------------------------------------------------------
+// Deterministic document generator (ported from the upstream differential tests)
+
+@derive(Copy)
+priv struct Rand {
+    priv state: u64
+}
+
+priv fn Rand.new(seed: u64) -> Rand {
+    Rand { state: seed }
+}
+
+priv fn Rand.next_f64(mut r: Rand) -> f64 {
+    r.state = (r.state * 1103515245u64 + 12345u64) & 0x7fff_ffffu64
+    r.state.to_f64() / 2147483647.0
+}
+
+priv fn random_string(mut rand: Rand) -> str {
+    let pieces: Vec<str> = [
+        "a", "b", "x y", " ", "\n", "\t", "\\", "\"", "/", "é", "😀", "\u{1}", "\u{1f}", "\u{2028}", "{", "]", ",",
+    ]
+    let text = ""
+    let length = std.f64.floor(rand.next_f64() * 6.0).to_u64()
+    let i = 0u64
+    while i < length {
+        let index = std.f64.floor(rand.next_f64() * pieces.len().to_f64()).to_u64()
+        text.push(pieces[index])
+        i += 1u64
+    }
+    text
+}
+
+priv fn random_scalar(mut rand: Rand) -> JsonValue {
+    let kind = std.f64.floor(rand.next_f64() * 10.0).to_u64()
+    if kind == 0u64 {
+        JsonValue.Str(random_string(mut rand))
+    } else if kind == 1u64 {
+        JsonValue.Num(std.f64.floor(rand.next_f64() * 2000.0) - 1000.0)
+    } else if kind == 2u64 {
+        JsonValue.Num(rand.next_f64() * 100.0)
+    } else if kind == 3u64 {
+        JsonValue.Num(1e21)
+    } else if kind == 4u64 {
+        JsonValue.Num(-5e-8)
+    } else if kind == 5u64 {
+        JsonValue.Num(std.f64.from_bits(0x8000_0000_0000_0000u64))
+    } else if kind == 6u64 {
+        JsonValue.Num(0.0)
+    } else if kind == 7u64 {
+        JsonValue.Bool(true)
+    } else if kind == 8u64 {
+        JsonValue.Bool(false)
+    } else {
+        JsonValue.Null
+    }
+}
+
+priv fn random_value(mut rand: Rand, depth: u64) -> JsonValue {
+    let roll = rand.next_f64()
+    if depth > 3u64 || roll < 0.3 {
+        return random_scalar(mut rand)
+    }
+    if roll < 0.65 {
+        let members = std.Map.new<str, JsonValue>()
+        let count = std.f64.floor(rand.next_f64() * 4.0).to_u64()
+        let i = 0u64
+        while i < count {
+            let key = random_string(mut rand)
+            let item = random_value(mut rand, depth + 1u64)
+            members.insert(key, item)
+            i += 1u64
+        }
+        JsonValue.Object(members)
+    } else {
+        let items: Vec<JsonValue> = []
+        let count = std.f64.floor(rand.next_f64() * 4.0).to_u64()
+        let i = 0u64
+        while i < count {
+            items.push(random_value(mut rand, depth + 1u64))
+            i += 1u64
+        }
+        JsonValue.Array(items)
+    }
+}
+
+priv fn rand_space(mut rand: Rand, spaced: bool) -> str {
+    if !spaced {
+        return ""
+    }
+    let choice = std.f64.floor(rand.next_f64() * 6.0).to_u64()
+    if choice == 2u64 {
+        " "
+    } else if choice == 3u64 {
+        "\n  "
+    } else if choice == 4u64 {
+        "\t"
+    } else if choice == 5u64 {
+        "\r\n"
+    } else {
+        ""
+    }
+}
+
+priv fn render_into(mut out: str, value: JsonValue, mut rand: Rand, spaced: bool) {
+    match value {
+        .Null => out.push("null"),
+        .Bool(flag) => out.push(if flag { "true" } else { "false" }),
+        .Str(text) => out.push(std.json.encode(text)),
+        .Num(number) => {
+            if std.f64.to_bits(number) == 0x8000_0000_0000_0000u64 {
+                out.push("-0")
+            } else {
+                out.push_f64_shortest(number)
+            }
+        },
+        .Array(items) => {
+            out.push("[")
+            out.push(rand_space(mut rand, spaced))
+            let i = 0u64
+            while i < items.len() {
+                if i > 0u64 {
+                    out.push(rand_space(mut rand, spaced))
+                    out.push(",")
+                    out.push(rand_space(mut rand, spaced))
+                }
+                render_into(mut out, items[i], mut rand, spaced)
+                i += 1u64
+            }
+            out.push(rand_space(mut rand, spaced))
+            out.push("]")
+        },
+        .Object(members) => {
+            out.push("{")
+            out.push(rand_space(mut rand, spaced))
+            let keys = members.keys_view()
+            let i = 0u64
+            while i < keys.len() {
+                if i > 0u64 {
+                    out.push(rand_space(mut rand, spaced))
+                    out.push(",")
+                    out.push(rand_space(mut rand, spaced))
+                }
+                out.push(std.json.encode(keys[i]))
+                out.push(rand_space(mut rand, spaced))
+                out.push(":")
+                out.push(rand_space(mut rand, spaced))
+                if members.get_view_str(keys[i]) is .Some(item) {
+                    render_into(mut out, item, mut rand, spaced)
+                }
+                i += 1u64
+            }
+            out.push(rand_space(mut rand, spaced))
+            out.push("}")
+        },
+    }
+}
+
+priv fn render_value(value: JsonValue, mut rand: Rand, spaced: bool) -> str {
+    let out = ""
+    render_into(mut out, value, mut rand, spaced)
+    out
+}
+
+priv fn random_documents(seed: u64, count: u64, spaced: bool) -> Vec<str> {
+    let rand = Rand.new(seed)
+    let docs: Vec<str> = []
+    let i = 0u64
+    while i < count {
+        let roll = rand.next_f64()
+        let root = if roll < 0.8 {
+            let members = std.Map.new<str, JsonValue>()
+            members.insert("path", JsonValue.Str(random_string(mut rand)))
+            members.insert("args", random_value(mut rand, 0u64))
+            JsonValue.Object(members)
+        } else {
+            random_value(mut rand, 0u64)
+        }
+        docs.push(render_value(root, mut rand, spaced))
+        i += 1u64
+    }
+    docs
+}
+
+priv fn hash_seed(text: str) -> u64 {
+    let hash = 7u64
+    let i = 0u64
+    while i < text.len() {
+        hash = (hash * 31u64 + text.byte(i).to_u64()) & 0x0fff_ffffu64
+        i += 1u64
+    }
+    hash + 1u64
+}
+
+// ---------------------------------------------------------------------------
+// Streaming helpers
+
+priv fn check_reference_prefixes(text: str, chunk_size: u64) {
+    let parser = StreamingJsonParser.new()
+    let index = 0u64
+    while index < text.len() {
+        let end = chunk_end(text, index, chunk_size)
+        let _ = parser.append(text[index..end])
+        index = end
+        let actual: Option<JsonValue> = if parser.snapshot() is .Some(value) {
+            .Some(value.to_owned())
+        } else {
+            .None
+        }
+        let expected = reference_snapshot(text[0..index], true)
+        assert option_json_eq(actual, expected)
+    }
+}
+
+priv fn check_reference_random_chunks(text: str, mut rand: Rand) {
+    let parser = StreamingJsonParser.new()
+    let index = 0u64
+    while index < text.len() {
+        let size = 1u64 + std.f64.floor(rand.next_f64() * 12.0).to_u64()
+        let end = chunk_end(text, index, size)
+        let _ = parser.append(text[index..end])
+        index = end
+        let actual: Option<JsonValue> = if parser.snapshot() is .Some(value) {
+            .Some(value.to_owned())
+        } else {
+            .None
+        }
+        let expected = reference_snapshot(text[0..index], true)
+        assert option_json_eq(actual, expected)
+    }
+}
+
+priv fn check_complete_document(text: str, expected: JsonValue) {
+    for size in [1u64, 2u64, 3u64, 7u64] {
+        let actual = final_snapshot(text, size)
+        if actual is .Some(value) {
+            assert json_eq(value, expected)
+        } else {
+            assert false
+        }
+    }
+    let actual_random = final_snapshot(text, hash_seed(text) % 7u64 + 1u64)
+    if actual_random is .Some(value) {
+        assert json_eq(value, expected)
+    } else {
+        assert false
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Differential fuzzing (deterministic, reduced document counts for the VM)
+
+test "streaming json matches the reference after every piece at every chunk size" {
+    let docs = random_documents(1u64, 20u64, true)
+    for text in docs {
+        check_reference_prefixes(text, 1u64)
+        check_reference_prefixes(text, 2u64)
+        check_reference_prefixes(text, 3u64)
+        check_reference_prefixes(text, 7u64)
+        let rand = Rand.new(hash_seed(text))
+        check_reference_random_chunks(text, mut rand)
+    }
+}
+
+test "streaming json reads complete documents like JSON parse" {
+    let docs = random_documents(3u64, 20u64, true)
+    for text in docs {
+        let expected = parse_expected(text)
+        if expected is .Some(value) {
+            check_complete_document(text, value)
+        } else {
+            assert false
+        }
+    }
+    let compact = random_documents(4u64, 20u64, false)
+    for text in compact {
+        let expected = parse_expected(text)
+        if expected is .Some(value) {
+            check_complete_document(text, value)
+        } else {
+            assert false
+        }
+    }
+}
+
+test "streaming json snapshots copied before further appends do not change" {
+    let docs = random_documents(5u64, 8u64, true)
+    for text in docs {
+        let kept: Vec<(JsonValue, Option<JsonValue>)> = []
+        let parser = StreamingJsonParser.new()
+        let rand = Rand.new(hash_seed(text))
+        let index = 0u64
+        while index < text.len() {
+            let size = 1u64 + std.f64.floor(rand.next_f64() * 12.0).to_u64()
+            let end = chunk_end(text, index, size)
+            let _ = parser.append(text[index..end])
+            index = end
+            if parser.snapshot() is .Some(value) {
+                let copy = value.to_owned()
+                let expected = reference_snapshot(text[0..index], true)
+                kept.push((copy, expected))
+            }
+        }
+        for entry in kept {
+            if entry.1 is .Some(expected) {
+                assert json_eq(entry.0, expected)
+            } else {
+                assert false
+            }
+        }
+    }
+}
+
+test "streaming json repairs raw control characters and invalid escapes like parse json with repair" {
+    let rand = Rand.new(6u64)
+    let malformed: Vec<str> = ["\n", "\t", "\u{0}", "\\d", "\\x41", "\\u12", "\\uZZZZ", "\\u00e9", "\\\\", "\\q"]
+    let letters: Vec<str> = ["a", " ", "é"]
+    let round = 0u64
+    while round < 25u64 {
+        let content = ""
+        let i = 0u64
+        while i < 6u64 {
+            if rand.next_f64() < 0.7 {
+                let index = std.f64.floor(rand.next_f64() * malformed.len().to_f64()).to_u64()
+                content.push(malformed[index])
+            } else {
+                let index = std.f64.floor(rand.next_f64() * letters.len().to_f64()).to_u64()
+                content.push(letters[index])
+            }
+            i += 1u64
+        }
+        let text = "{\"path\":\"p\",\"content\":\""
+        text.push(content)
+        text.push("\",\"n\":")
+        text.push_u64(round)
+        text.push("}")
+        let repaired_opt: Option<std.json.Value> = try {
+            .Some(parse_json_with_repair(text)?)
+        } catch {
+            std.json.Bad { .. } => .None
+        }
+        if repaired_opt is .Some(repaired) {
+            let expected = from_std_json(repaired)
+            let actual = final_snapshot(text, 1u64)
+            if actual is .Some(value) {
+                assert json_eq(value, expected)
+            } else {
+                assert false
+            }
+            check_reference_prefixes(text, 1u64)
+        } else {
+            assert false
+        }
+        round += 1u64
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Strings
+
+priv fn char_boundaries(text: str) -> Vec<u64> {
+    let boundaries: Vec<u64> = []
+    let i = 0u64
+    while i <= text.len() {
+        if text.is_char_boundary(i) {
+            boundaries.push(i)
+        }
+        i += 1u64
+    }
+    boundaries
+}
+
+priv fn check_split_escape_value(text: str, expected: JsonValue) {
+    let boundaries = char_boundaries(text)
+    for split in boundaries {
+        let parser = StreamingJsonParser.new()
+        let _ = parser.append(text[0..split])
+        let actual_partial: Option<JsonValue> = if parser.snapshot() is .Some(value) {
+            .Some(value.to_owned())
+        } else {
+            .None
+        }
+        assert option_json_eq(actual_partial, reference_snapshot(text[0..split], true))
+        let _ = parser.append(text[split..text.len()])
+        if parser.snapshot() is .Some(value) {
+            assert json_eq(value.to_owned(), expected)
+        } else {
+            assert false
+        }
+    }
+}
+
+test "streaming json holds an escape back until it is complete at every split position" {
+    check_split_escape_value(r#"{"a":"x\u00e9y"}"#, obj(["a"], [strv("xéy")]))
+    check_split_escape_value("{\"a\":\"x\\ny\"}", obj(["a"], [strv("x\ny")]))
+    check_split_escape_value(r#"{"a":"x\\y"}"#, obj(["a"], [strv("x\\y")]))
+    check_split_escape_value(r#"{"a":"x\"y"}"#, obj(["a"], [strv("x\"y")]))
+    check_split_escape_value(r#"{"a":"x\/y"}"#, obj(["a"], [strv("x/y")]))
+}
+
+test "streaming json joins surrogate pairs split across pieces" {
+    check_split_escape_value(r#"{"a":"\ud83d\ude00!"}"#, obj(["a"], [strv("😀!")]))
+    check_split_escape_value("{\"a\":\"😀!\"}", obj(["a"], [strv("😀!")]))
+
+    // A high surrogate whose low half has not arrived is held back until the
+    // string ends or another scalar follows; Blood strings hold scalars only.
+    let parser = StreamingJsonParser.new()
+    let _ = parser.append(r#"{"a":"\ud83d"#)
+    if parser.snapshot() is .Some(value) {
+        assert json_eq(value.to_owned(), obj(["a"], [strv("")]))
+    } else {
+        assert false
+    }
+    let _ = parser.append(r#"\ude00"}"#)
+    if parser.snapshot() is .Some(value) {
+        assert json_eq(value.to_owned(), obj(["a"], [strv("😀")]))
+    } else {
+        assert false
+    }
+    let lone = final_snapshot(r#"{"a":"\ud83d"}"#, 1u64)
+    if lone is .Some(value) {
+        assert json_eq(value, obj(["a"], [strv("\u{fffd}")]))
+    } else {
+        assert false
+    }
+}
+
+test "streaming json keeps trailing whitespace of an unterminated string" {
+    let parser = StreamingJsonParser.new()
+    let _ = parser.append("{\"code\":\"x\t\t  ")
+    if parser.snapshot() is .Some(value) {
+        assert json_eq(value.to_owned(), obj(["code"], [strv("x\t\t  ")]))
+    } else {
+        assert false
+    }
+}
+
+test "streaming json keeps raw control characters and invalid escapes visible while streaming" {
+    let parser = StreamingJsonParser.new()
+    let _ = parser.append("{\"a\":\"x\ny \\d \\u12\"")
+    if parser.snapshot() is .Some(value) {
+        assert json_eq(value.to_owned(), obj(["a"], [strv("x\ny \\d \\u12")]))
+    } else {
+        assert false
+    }
+}
+
+test "streaming json keeps invalid unicode escapes literal without dropping fields" {
+    let first = final_snapshot(r#"{"path":"a.tex","content":"\usepackage{x}","mode":"w"}"#, 1u64)
+    if first is .Some(value) {
+        assert json_eq(value, obj(
+            ["path", "content", "mode"],
+            [strv("a.tex"), strv("\\usepackage{x}"), strv("w")],
+        ))
+    } else {
+        assert false
+    }
+    let second = final_snapshot(r#"{"text":"caf\u00e9 \url"}"#, 3u64)
+    if second is .Some(value) {
+        assert json_eq(value, obj(["text"], [strv("café \\url")]))
+    } else {
+        assert false
+    }
+    let parser = StreamingJsonParser.new()
+    let _ = parser.append(r#"{"text":"ab\u00"#)
+    if parser.snapshot() is .Some(value) {
+        assert json_eq(value.to_owned(), obj(["text"], [strv("ab")]))
+    } else {
+        assert false
+    }
+}
+
+test "streaming json makes the __proto__ key an ordinary own member" {
+    let text = "{\"__proto__\":{\"polluted\":true},\"b\":{\"__proto__\":\"x\"}}"
+    let expected = obj(
+        ["__proto__", "b"],
+        [obj(["polluted"], [JsonValue.Bool(true)]), obj(["__proto__"], [strv("x")])],
+    )
+    let boundaries = char_boundaries(text)
+    for split in boundaries {
+        let parser = StreamingJsonParser.new()
+        let _ = parser.append(text[0..split])
+        let partial = parser.snapshot()
+        let _ = partial
+        let _ = parser.append(text[split..text.len()])
+        if parser.snapshot() is .Some(value) {
+            assert json_eq(value.to_owned(), expected)
+        } else {
+            assert false
+        }
+    }
+}
+
+test "streaming json keeps the last value of a duplicate key in the first position" {
+    let text = "{\"a\":1,\"b\":2,\"a\":\"three\"}"
+    let actual = final_snapshot(text, 1u64)
+    if actual is .Some(value) {
+        assert json_eq(value, obj(["a", "b"], [strv("three"), num(2.0)]))
+        match value {
+            .Object(members) => {
+                let keys = members.keys_view()
+                assert keys.len() == 2u64
+                assert keys[0] == "a"
+                assert keys[1] == "b"
+            },
+            _ => assert false,
+        }
+    } else {
+        assert false
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Malformed text and changes
+
+priv fn check_chunk_sizes_agree(text: str) {
+    let expected = final_snapshot(text, 1u64)
+    expect_json_ok_opt(expected)
+    for size in [2u64, 3u64, 7u64] {
+        let actual = final_snapshot(text, size)
+        expect_json_ok_opt(actual)
+        assert option_json_eq(actual, expected)
+    }
+    let random_size = hash_seed(text) % 7u64 + 1u64
+    let actual_random = final_snapshot(text, random_size)
+    expect_json_ok_opt(actual_random)
+    assert option_json_eq(actual_random, expected)
+    check_copied_snapshots_stay_unchanged(text, 1u64)
+    check_copied_snapshots_stay_unchanged(text, random_size)
+}
+
+priv fn check_copied_snapshots_stay_unchanged(text: str, chunk_size: u64) {
+    let parser = StreamingJsonParser.new()
+    let kept: Vec<(JsonValue, JsonValue)> = []
+    let index = 0u64
+    while index < text.len() {
+        let end = chunk_end(text, index, chunk_size)
+        let _ = parser.append(text[index..end])
+        index = end
+        if parser.snapshot() is .Some(value) {
+            let copy = value.to_owned()
+            let expected = value.to_owned()
+            expect_json_ok(copy)
+            kept.push((copy, expected))
+        }
+    }
+    // All appends above are finished: each copy captured at an earlier prefix
+    // must still be plain and equal to the value captured beside it then.
+    for entry in kept {
+        expect_json_ok(entry.0)
+        assert json_eq(entry.0, entry.1)
+    }
+}
+
+test "streaming json never throws on malformed text and keeps snapshots plain" {
+    let malformed: Vec<str> = [
+        "{\"a\":1 \"b\":2}",
+        "{\"a\" 1, \"b\": 2}",
+        "{a:1, 'b': 2}",
+        "{\"a\":1,,\"b\":2,}",
+        "[1 2, , 3,]",
+        "{\"a\":[1,2}, \"b\":3]",
+        "]]]}}}{",
+        "{\"a\":NaN,\"b\":Infinity,\"c\":-Infinity,\"d\":undefined,\"e\":1}",
+        "{\"a\":01,\"b\":1.,\"c\":.5,\"d\":+1,\"e\":0x10,\"f\":1e}",
+        "{\"a\":\"x\"} trailing garbage {\"b\":2}",
+        "{\"a\": tru, \"b\": nulll, \"c\": falsey}",
+        "{\"a\":{\"b\":{\"c\":",
+        "{\"a\\\": 1}",
+        "\"unterminated \\",
+        "// comment\n{\"a\":1}",
+        "\u{0}{\u{1}\"a\"\u{2}:\u{3}1}",
+        "{\"a\":\"x\"}}}]]]",
+    ]
+    for text in malformed {
+        check_chunk_sizes_agree(text)
+    }
+}
+
+test "streaming json tolerates missing commas and colons and drops invalid values" {
+    let missing = final_snapshot("{\"a\":1 \"b\":2}", 1u64)
+    if missing is .Some(value) {
+        assert json_eq(value, obj(["a", "b"], [num(1.0), num(2.0)]))
+    } else {
+        assert false
+    }
+    let missing_colon = final_snapshot("{\"a\" 1, \"b\": 2}", 1u64)
+    if missing_colon is .Some(value) {
+        assert json_eq(value, obj(["a", "b"], [num(1.0), num(2.0)]))
+    } else {
+        assert false
+    }
+    let array = final_snapshot("[1 2, , 3,]", 1u64)
+    if array is .Some(value) {
+        assert json_eq(value, arr([num(1.0), num(2.0), num(3.0)]))
+    } else {
+        assert false
+    }
+    let dropped = final_snapshot("{\"a\":NaN,\"b\":Infinity,\"e\":1}", 1u64)
+    if dropped is .Some(value) {
+        assert json_eq(value, obj(["e"], [num(1.0)]))
+    } else {
+        assert false
+    }
+    let trailing = final_snapshot("{\"a\":\"x\"} trailing garbage {\"b\":2}", 1u64)
+    if trailing is .Some(value) {
+        assert json_eq(value, obj(["a"], [strv("x")]))
+    } else {
+        assert false
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Mirror and changes
+
+priv struct Mirror {
+    priv value: Option<JsonValue>
+}
+
+priv fn Mirror.new() -> Mirror {
+    Mirror { value: .None }
+}
+
+priv fn append_to_value(move value: JsonValue, text: str) -> JsonValue {
+    match move value {
+        .Str(s) => {
+            let out = s.clone()
+            out.push(text)
+            JsonValue.Str(out)
+        },
+        other => other,
+    }
+}
+
+priv fn mirror_put(move v: JsonValue, path: Vec<JsonPathSegment>, at: u64, move value: JsonValue) -> JsonValue {
+    let segment = match path[at] {
+        .Key(k) => JsonPathSegment.Key(k.clone()),
+        .Index(i) => JsonPathSegment.Index(i),
+    }
+    if at + 1u64 == path.len() {
+        match move v {
+            .Array(items) => {
+                if segment is .Index(index) {
+                    if index < items.len() {
+                        items[index] = value
+                    } else if index == items.len() {
+                        items.push(value)
+                    }
+                }
+                JsonValue.Array(items)
+            },
+            .Object(members) => {
+                if segment is .Key(key) {
+                    members.insert_str_view(key, move value)
+                }
+                JsonValue.Object(members)
+            },
+            other => other,
+        }
+    } else {
+        match move v {
+            .Array(items) => {
+                if segment is .Index(index) {
+                    if index < items.len() {
+                        let child = std.mem.replace(mut items[index], JsonValue.Null)
+                        let updated = mirror_put(move child, path, at + 1u64, move value)
+                        items[index] = updated
+                    }
+                }
+                JsonValue.Array(items)
+            },
+            .Object(members) => {
+                if segment is .Key(key) {
+                    let child = members.replace(key.clone(), JsonValue.Null) ?? JsonValue.Null
+                    let updated = mirror_put(move child, path, at + 1u64, move value)
+                    members.insert_str_view(key, move updated)
+                }
+                JsonValue.Object(members)
+            },
+            other => other,
+        }
+    }
+}
+
+priv fn mirror_append(move v: JsonValue, path: Vec<JsonPathSegment>, at: u64, text: str) -> JsonValue {
+    let segment = match path[at] {
+        .Key(k) => JsonPathSegment.Key(k.clone()),
+        .Index(i) => JsonPathSegment.Index(i),
+    }
+    if at + 1u64 == path.len() {
+        match move v {
+            .Array(items) => {
+                if segment is .Index(index) {
+                    if index < items.len() {
+                        let child = std.mem.replace(mut items[index], JsonValue.Null)
+                        items[index] = append_to_value(move child, text)
+                    }
+                }
+                JsonValue.Array(items)
+            },
+            .Object(members) => {
+                if segment is .Key(key) {
+                    let child = members.replace(key.clone(), JsonValue.Null) ?? JsonValue.Null
+                    let updated = append_to_value(move child, text)
+                    members.insert_str_view(key, move updated)
+                }
+                JsonValue.Object(members)
+            },
+            other => other,
+        }
+    } else {
+        match move v {
+            .Array(items) => {
+                if segment is .Index(index) {
+                    if index < items.len() {
+                        let child = std.mem.replace(mut items[index], JsonValue.Null)
+                        let updated = mirror_append(move child, path, at + 1u64, text)
+                        items[index] = updated
+                    }
+                }
+                JsonValue.Array(items)
+            },
+            .Object(members) => {
+                if segment is .Key(key) {
+                    let child = members.replace(key.clone(), JsonValue.Null) ?? JsonValue.Null
+                    let updated = mirror_append(move child, path, at + 1u64, text)
+                    members.insert_str_view(key, move updated)
+                }
+                JsonValue.Object(members)
+            },
+            other => other,
+        }
+    }
+}
+
+priv fn Mirror.apply(mut m: Mirror, move changes: Vec<JsonChange>) {
+    for change in move changes {
+        match change {
+            .Set { path, value } => {
+                if path.is_empty() {
+                    m.value = .Some(value.clone())
+                } else {
+                    let taken = std.mem.take(mut m.value)
+                    let root = match taken {
+                        .Some(inner) => inner,
+                        .None => JsonValue.Null,
+                    }
+                    m.value = .Some(mirror_put(move root, path, 0u64, value.clone()))
+                }
+            },
+            .Append { path, text } => {
+                if path.is_empty() {
+                    let taken = std.mem.take(mut m.value)
+                    let root = match taken {
+                        .Some(inner) => inner,
+                        .None => JsonValue.Null,
+                    }
+                    m.value = .Some(append_to_value(move root, text))
+                } else {
+                    let taken = std.mem.take(mut m.value)
+                    let root = match taken {
+                        .Some(inner) => inner,
+                        .None => JsonValue.Null,
+                    }
+                    m.value = .Some(mirror_append(move root, path, 0u64, text))
+                }
+            },
+        }
+    }
+}
+
+priv fn mirror_stream(text: str, chunk_size: u64) -> Mirror {
+    let parser = StreamingJsonParser.new()
+    let mirror = Mirror.new()
+    let index = 0u64
+    while index < text.len() {
+        let end = chunk_end(text, index, chunk_size)
+        let changes = parser.append(text[index..end])
+        mirror.apply(move changes)
+        index = end
+        let expected = reference_snapshot(text[0..index], false)
+        assert option_json_eq(mirror.value, expected)
+    }
+    mirror
+}
+
+priv fn mirror_stream_random(text: str, mut rand: Rand) -> Mirror {
+    let parser = StreamingJsonParser.new()
+    let mirror = Mirror.new()
+    let index = 0u64
+    while index < text.len() {
+        let size = 1u64 + std.f64.floor(rand.next_f64() * 12.0).to_u64()
+        let end = chunk_end(text, index, size)
+        let changes = parser.append(text[index..end])
+        mirror.apply(move changes)
+        index = end
+        let expected = reference_snapshot(text[0..index], false)
+        assert option_json_eq(mirror.value, expected)
+    }
+    mirror
+}
+
+priv fn corrupt_text(text: str, mut rand: Rand) -> str {
+    let noise: Vec<str> = ["\"", "\\", "{", "}", "[", "]", ",", ":", "x", "1", "-", "\n", "t"]
+    let current = text.clone()
+    let edit = 0u64
+    while edit < 3u64 {
+        let roll = rand.next_f64()
+        let at = std.f64.floor(rand.next_f64() * (current.len() + 1u64).to_f64()).to_u64()
+        let boundary = std.text.floor_char_boundary(current, std.num.min(at, current.len()))
+        if roll < 0.5 {
+            if boundary < current.len() {
+                let next = boundary + std.text.scalar_len(current.byte(boundary))
+                let rebuilt = ""
+                rebuilt.push(current[0..boundary])
+                rebuilt.push(current[next..current.len()])
+                current = rebuilt
+            }
+        } else {
+            let noise_index = std.f64.floor(rand.next_f64() * noise.len().to_f64()).to_u64()
+            let rebuilt = ""
+            rebuilt.push(current[0..boundary])
+            rebuilt.push(noise[noise_index])
+            rebuilt.push(current[boundary..current.len()])
+            current = rebuilt
+        }
+        edit += 1u64
+    }
+    current
+}
+
+test "streaming json survives random corruption of valid documents" {
+    let rand = Rand.new(7u64)
+    let docs = random_documents(8u64, 25u64, true)
+    for text in docs {
+        let corrupted = corrupt_text(text, mut rand)
+        check_chunk_sizes_agree(corrupted)
+        let parser = StreamingJsonParser.new()
+        let mirror = Mirror.new()
+        let index = 0u64
+        while index < corrupted.len() {
+            let end = chunk_end(corrupted, index, 4u64)
+            let changes = parser.append(corrupted[index..end])
+            mirror.apply(move changes)
+            index = end
+        }
+        let tail = parser.append(" ")
+        mirror.apply(move tail)
+        let actual: Option<JsonValue> = if parser.snapshot() is .Some(value) {
+            .Some(value.to_owned())
+        } else {
+            .None
+        }
+        assert option_json_eq(mirror.value, actual)
+    }
+}
+
+priv fn path_eq(a: Vec<JsonPathSegment>, b: Vec<JsonPathSegment>) -> bool {
+    if a.len() != b.len() {
+        return false
+    }
+    let i = 0u64
+    while i < a.len() {
+        let same = match a[i] {
+            .Key(x) => if b[i] is .Key(y) { x == y } else { false },
+            .Index(x) => if b[i] is .Index(y) { x == y } else { false },
+        }
+        if !same {
+            return false
+        }
+        i += 1u64
+    }
+    true
+}
+
+priv fn assert_change_set(change: JsonChange, path: Vec<JsonPathSegment>, expected: JsonValue) {
+    match change {
+        .Set { path: actual_path, value } => {
+            assert path_eq(actual_path, path)
+            assert json_eq(value, expected)
+        },
+        .Append { .. } => assert false,
+    }
+}
+
+priv fn assert_change_append(change: JsonChange, path: Vec<JsonPathSegment>, text: str) {
+    match change {
+        .Append { path: actual_path, text: actual_text } => {
+            assert path_eq(actual_path, path)
+            assert actual_text == text
+        },
+        .Set { .. } => assert false,
+    }
+}
+
+test "streaming json changes keep a copy equal to the value read so far" {
+    let docs = random_documents(9u64, 12u64, true)
+    for text in docs {
+        for size in [1u64, 2u64, 3u64, 7u64] {
+            let mirror = mirror_stream(text, size)
+            let expected = parse_expected(text)
+            if expected is .Some(value) {
+                if mirror.value is .Some(actual) {
+                    assert json_eq(actual, value)
+                } else {
+                    assert false
+                }
+            } else {
+                assert false
+            }
+        }
+        let rand = Rand.new(hash_seed(text))
+        let mirror = mirror_stream_random(text, mut rand)
+        let expected = parse_expected(text)
+        if expected is .Some(value) {
+            if mirror.value is .Some(actual) {
+                assert json_eq(actual, value)
+            } else {
+                assert false
+            }
+        } else {
+            assert false
+        }
+    }
+}
+
+test "streaming json changes report a number and a string in one piece in order" {
+    let parser = StreamingJsonParser.new()
+    let first = parser.append("{\"n\":1")
+    assert first.len() == 1u64
+    assert_change_set(first[0], [], empty_object_value())
+    let second = parser.append("2,\"s\":\"ab")
+    assert second.len() == 2u64
+    assert_change_set(second[0], [JsonPathSegment.Key("n")], num(12.0))
+    assert_change_set(second[1], [JsonPathSegment.Key("s")], strv("ab"))
+    let third = parser.append("c\",\"t\":tru")
+    assert third.len() == 1u64
+    assert_change_append(third[0], [JsonPathSegment.Key("s")], "c")
+    let fourth = parser.append("e}")
+    assert fourth.len() == 1u64
+    assert_change_set(fourth[0], [JsonPathSegment.Key("t")], JsonValue.Bool(true))
+    let fifth = parser.append(" {\"ignored\":1}")
+    assert fifth.len() == 0u64
+}
+
+test "streaming json changes report nested containers and their members" {
+    let parser = StreamingJsonParser.new()
+    let first = parser.append("{\"a\":[1,{\"b\":[\"x\"")
+    assert first.len() == 6u64
+    assert_change_set(first[0], [], empty_object_value())
+    assert_change_set(first[1], [JsonPathSegment.Key("a")], arr([]))
+    assert_change_set(first[2], [JsonPathSegment.Key("a"), JsonPathSegment.Index(0u64)], num(1.0))
+    assert_change_set(first[3], [JsonPathSegment.Key("a"), JsonPathSegment.Index(1u64)], empty_object_value())
+    assert_change_set(first[4], [JsonPathSegment.Key("a"), JsonPathSegment.Index(1u64), JsonPathSegment.Key("b")], arr([]))
+    assert_change_set(first[5], [JsonPathSegment.Key("a"), JsonPathSegment.Index(1u64), JsonPathSegment.Key("b"), JsonPathSegment.Index(0u64)], strv("x"))
+    let second = parser.append(",\"y")
+    assert second.len() == 1u64
+    assert_change_set(second[0], [JsonPathSegment.Key("a"), JsonPathSegment.Index(1u64), JsonPathSegment.Key("b"), JsonPathSegment.Index(1u64)], strv("y"))
+    let third = parser.append("z\"]}],\"a\":\"again\"}")
+    assert third.len() == 2u64
+    assert_change_append(third[0], [JsonPathSegment.Key("a"), JsonPathSegment.Index(1u64), JsonPathSegment.Key("b"), JsonPathSegment.Index(1u64)], "z")
+    assert_change_set(third[1], [JsonPathSegment.Key("a")], strv("again"))
+}
+
+test "streaming json changes hold split escapes back and report decoded text once complete" {
+    let text = r#"{"a":"x\u00e9\n\\\"\ud83d\ude00\q"}"#
+    let expected_str = "x"
+    expected_str.push("é")
+    expected_str.push("\n")
+    expected_str.push("\\")
+    expected_str.push("\"")
+    expected_str.push("😀")
+    expected_str.push("\\")
+    expected_str.push("q")
+    let expected = obj(["a"], [JsonValue.Str(expected_str)])
+    let boundaries = char_boundaries(text)
+    for first in boundaries {
+        if first == 0u64 || first >= text.len() { continue }
+        for second in boundaries {
+            if second < first || second >= text.len() { continue }
+            let parser = StreamingJsonParser.new()
+            let mirror = Mirror.new()
+            let changes0 = parser.append(text[0..first])
+            mirror.apply(move changes0)
+            let changes1 = parser.append(text[first..second])
+            mirror.apply(move changes1)
+            let changes2 = parser.append(text[second..text.len()])
+            mirror.apply(move changes2)
+            if mirror.value is .Some(value) {
+                assert json_eq(value, expected)
+            } else {
+                assert false
+            }
+        }
+    }
+    let parser = StreamingJsonParser.new()
+    let _ = parser.append("{\"a\":\"x")
+    let pending = parser.append("\\u00")
+    assert pending.len() == 0u64
+    let completed = parser.append("e9")
+    assert completed.len() == 1u64
+    assert_change_append(completed[0], [JsonPathSegment.Key("a")], "é")
+}
+
+test "streaming json changes report a container deeper than 32 levels once whole at close" {
+    let depth = 40u64
+    let text = repeat_unit("{\"a\":", depth)
+    let full = ""
+    full.push(text)
+    full.push("\"deep\"")
+    full.push(repeat_unit("}", depth))
+    let parser = StreamingJsonParser.new()
+    let mirror = Mirror.new()
+    let index = 0u64
+    while index < full.len() {
+        let end = chunk_end(full, index, 3u64)
+        let changes = parser.append(full[index..end])
+        mirror.apply(move changes)
+        index = end
+    }
+    let inner_text = full[32u64 * 5u64..full.len() - 32u64]
+    let inner_expected = final_snapshot(inner_text, 1u64)
+    let full_expected = final_snapshot(full, 1u64)
+    if mirror.value is .Some(value) {
+        if full_expected is .Some(expected_full) {
+            assert json_eq(value, expected_full)
+        } else {
+            assert false
+        }
+    } else {
+        assert false
+    }
+    let fresh = StreamingJsonParser.new()
+    let changes = fresh.append(full)
+    assert changes.len() == 34u64
+    let last = changes.len() - 1u64
+    match changes[last] {
+        .Set { path, value } => {
+            assert path.len() == 32u64
+            if inner_expected is .Some(expected_inner) {
+                assert json_eq(value, expected_inner)
+            } else {
+                assert false
+            }
+        },
+        _ => assert false,
+    }
+}
+
+test "streaming json changes report nothing for invalid positions and text after the root" {
+    let parser = StreamingJsonParser.new()
+    let changes = parser.append("{\"a\":1 2, \"b\" \"x\"}")
+    assert changes.len() == 3u64
+    assert_change_set(changes[0], [], empty_object_value())
+    assert_change_set(changes[1], [JsonPathSegment.Key("a")], num(1.0))
+    assert_change_set(changes[2], [JsonPathSegment.Key("b")], strv("x"))
+    let after = parser.append("{\"c\":3}")
+    assert after.len() == 0u64
+}
+
+// ---------------------------------------------------------------------------
+// ToolCallArgumentsStream
+
+test "tool call arguments stream shows partial arguments and finishes with one full parse" {
+    let args = ToolCallArgumentsStream.new()
+    let _ = args.append("  ")
+    let partial_view = args.append("{\"path\":\"a.ts\",\"content\":\"x")
+    let partial_value = partial_view.to_owned()
+    assert json_eq(partial_value, obj(["path", "content"], [strv("a.ts"), strv("x")]))
+    assert args.text() == "  {\"path\":\"a.ts\",\"content\":\"x"
+    let before = args.append("y").to_owned()
+    let after_empty = args.append("").to_owned()
+    assert json_eq(before, after_empty)
+    assert args.text() == "  {\"path\":\"a.ts\",\"content\":\"xy"
+    let result = args.finish()
+    assert result.error.is_some()
+    let _ = args.append("\"}")
+    let done = args.finish()
+    assert done.error.is_none()
+    assert std.text.show(done.arguments) == "{\"path\":\"a.ts\",\"content\":\"xy\"}"
+}
+
+test "tool call arguments stream shows non-object roots as no arguments yet" {
+    let args = ToolCallArgumentsStream.new()
+    let partial_view = args.append("[1,2")
+    let partial_value = partial_view.to_owned()
+    assert json_eq(partial_value, empty_object_value())
+    let _ = args.append("]")
+    let done = args.finish()
+    if done.error is .Some(message) {
+        assert message.starts_with("Tool arguments must be a JSON object")
+    } else {
+        assert false
+    }
+}
+
+test "tool call arguments stream replaces text and returns the missing piece" {
+    let args = ToolCallArgumentsStream.new()
+    let _ = args.append("{\"a\":\"x")
+    let first = args.replace("{\"a\":\"xyz\"}")
+    if first.delta is .Some(delta) {
+        assert delta == "yz\"}"
+    } else {
+        assert false
+    }
+    assert json_eq(first.arguments, obj(["a"], [strv("xyz")]))
+    let second = args.replace("{\"b\":2}")
+    assert second.delta.is_none()
+    assert args.text() == "{\"b\":2}"
+    assert json_eq(second.arguments, obj(["b"], [num(2.0)]))
+}
+
+// Compare each prefix against a fresh parser. The streamed view is owned only
+// as a temporary for the comparison: the VM's coverage instrumentation cannot
+// clone deeply nested owned locals across steps.
+priv fn check_tool_matches_snapshot_at_every_prefix(text: str) {
+    let source = text.clone()
+    let stream = ToolCallArgumentsStream.new()
+    let index = 0u64
+    while index < source.len() {
+        let end = chunk_end(source, index, 1u64)
+        let actual = stream.append(source[index..end])
+        index = end
+        let expected_parser = StreamingJsonParser.new()
+        let _ = expected_parser.append(source[0..index].clone())
+        if expected_parser.snapshot() is .Some(snapshot) {
+            if snapshot is .Object(_) {
+                assert json_eq(actual.to_owned(), snapshot.to_owned())
+            } else {
+                assert json_eq(actual.to_owned(), empty_object_value())
+            }
+        } else {
+            assert json_eq(actual.to_owned(), empty_object_value())
+        }
+    }
+}
+
+priv fn nested_open_objects(depth: u64, leaf: str) -> str {
+    let text = repeat_unit("{\"a\":", depth)
+    text.push(leaf)
+    text
+}
+
+test "tool call arguments stream keeps pending scalars in sync at every prefix" {
+    let long_number = "{\"a\":"
+    long_number.push(repeat_unit("9", 70u64))
+    long_number.push(",\"b\":2}")
+    let long_duplicate = "{\"a\":{\"old\":1},\"a\":"
+    long_duplicate.push(repeat_unit("9", 70u64))
+    long_duplicate.push("}")
+    let docs: Vec<str> = [
+        "{\"a\":1}",
+        "{\"a\":-12.5e+4}",
+        "{\"a\":5e}",
+        "{\"a\":true,\"b\":false,\"c\":null}",
+        "{\"a\":fals,\"b\":nu}",
+        "{\"a\":[1,2,3]}",
+        "{\"a\":1,\"a\":2}",
+        "{\"a\":1,\"a\":2x}",
+        "{\"a\":trux,\"b\":1}",
+        "{\"a\":1e+x,\"b\":2}",
+        "{\"a\":1,\"b\":trux,\"c\":2}",
+        "{\"a\":[1,trux,2]}",
+        "{\"a\":\"xy",
+        long_number,
+        long_duplicate,
+        "{\"a\":{\"old\":[1,2,3]},\"a\":trux,\"b\":4}",
+        "{\"a\":{\"old\":1},\"a\":true,\"a\":tx,\"b\":2}",
+        "{\"before\":0,\"a\":{\"old\":1},\"after\":2,\"a\":trux}",
+    ]
+    for text in docs {
+        check_tool_matches_snapshot_at_every_prefix(text)
+    }
+    let integer = ToolCallArgumentsStream.new()
+    assert json_eq(integer.append("{\"a\":1").to_owned(), obj(["a"], [num(1.0)]))
+    let literal = ToolCallArgumentsStream.new()
+    assert json_eq(literal.append("{\"a\":tru").to_owned(), obj(["a"], [JsonValue.Bool(true)]))
+    let duplicate = ToolCallArgumentsStream.new()
+    assert json_eq(duplicate.append("{\"a\":1,\"a\":2").to_owned(), obj(["a"], [num(2.0)]))
+    let ordered = ToolCallArgumentsStream.new()
+    let _ = ordered.append("{\"a\":1,\"b\":tru")
+    let withdrawn = ordered.append("x").to_owned()
+    match withdrawn {
+        .Object(members) => {
+            let keys = members.keys_view()
+            assert keys.len() == 1u64
+            assert keys[0] == "a"
+        },
+        _ => assert false,
+    }
+    let continued = ordered.append(",\"c\":2").to_owned()
+    match continued {
+        .Object(members) => {
+            let keys = members.keys_view()
+            assert keys.len() == 2u64
+            assert keys[0] == "a"
+            assert keys[1] == "c"
+        },
+        _ => assert false,
+    }
+    let replacing = ToolCallArgumentsStream.new()
+    let _ = replacing.append("{\"a\":tr")
+    let extended = replacing.replace("{\"a\":true,\"b\":2}")
+    if extended.delta is .Some(delta) {
+        assert delta == "ue,\"b\":2}"
+    } else {
+        assert false
+    }
+    assert json_eq(extended.arguments, obj(["a", "b"], [JsonValue.Bool(true), num(2.0)]))
+    let restarted = replacing.replace("{\"c\":12")
+    assert restarted.delta.is_none()
+    assert json_eq(restarted.arguments, obj(["c"], [num(12.0)]))
+}
+
+test "tool preview restores moved duplicate baselines and clears them on commit" {
+    let restored = ToolCallArgumentsStream.new()
+    let _ = restored.append("{\"before\":0,\"a\":{\"old\":[1,2]},\"after\":2,\"a\":tru")
+    match restored.append("x").to_owned() {
+        .Object(members) => {
+            let keys = members.keys_view()
+            assert keys.len() == 3u64
+            assert keys[0] == "before"
+            assert keys[1] == "a"
+            assert keys[2] == "after"
+            if members.get_view_str("a") is .Some(value) {
+                assert json_eq(value.to_owned(), obj(["old"], [arr([num(1.0), num(2.0)])]))
+            } else {
+                assert false
+            }
+        },
+        _ => assert false,
+    }
+
+    let committed = ToolCallArgumentsStream.new()
+    let _ = committed.append("{\"a\":{\"old\":1},\"a\":tru")
+    assert json_eq(committed.append("e").to_owned(), obj(["a"], [JsonValue.Bool(true)]))
+    let _ = committed.append(",\"a\":t")
+    // The baseline of the previous pending token was discarded on commit, so
+    // this withdrawal must restore true rather than the original object.
+    assert json_eq(committed.append("x").to_owned(), obj(["a"], [JsonValue.Bool(true)]))
+}
+
+// Reads the leaf through views only: the VM coverage tracer cannot clone a
+// stream plus a second deeply nested owned value in one instrumented frame.
+priv fn named_leaf_is(value: view JsonValue, depth: u64, expected: JsonValue) -> bool {
+    if depth > 0u64 {
+        if value is .Object(members) {
+            if members.len() != 1u64 {
+                return false
+            }
+            if members.get_view_str("a") is .Some(child) {
+                return named_leaf_is(child, depth - 1u64, expected)
+            }
+        }
+        return false
+    }
+    match value {
+        .Str(text) => {
+            return expected is .Str(wanted) && text == wanted
+        },
+        .Bool(flag) => {
+            return expected is .Bool(wanted) && flag == wanted
+        },
+        .Num(number) => {
+            if expected is .Num(wanted) {
+                return std.f64.to_bits(number) == std.f64.to_bits(wanted)
+            }
+        },
+        _ => {},
+    }
+    false
+}
+
+// The innermost open container has no member yet, `depth` objects down.
+priv fn named_empty_tail_is(value: view JsonValue, depth: u64) -> bool {
+    if depth == 0u64 {
+        if value is .Object(members) {
+            return members.len() == 0u64
+        }
+        return false
+    }
+    if value is .Object(members) {
+        if members.len() != 1u64 {
+            return false
+        }
+        if members.get_view_str("a") is .Some(child) {
+            return named_empty_tail_is(child, depth - 1u64)
+        }
+    }
+    false
+}
+
+// The leaf at `depth` is an object with the restored old string.
+priv fn named_old_object_is(value: view JsonValue, depth: u64) -> bool {
+    if depth > 0u64 {
+        if value is .Object(members) {
+            if members.len() != 1u64 {
+                return false
+            }
+            if members.get_view_str("a") is .Some(child) {
+                return named_old_object_is(child, depth - 1u64)
+            }
+        }
+        return false
+    }
+    if value is .Object(members) {
+        if members.len() == 1u64 {
+            if members.get_view_str("old") is .Some(item) {
+                return item is .Str(text) && text == "x"
+            }
+        }
+    }
+    false
+}
+
+test "tool call arguments stream keeps open containers deeper than 32 levels in sync" {
+    let depth = 40u64
+    let deep_string = nested_open_objects(depth, "\"deep\"")
+    let deep_literal = nested_open_objects(depth, "tru")
+    let deep_number = nested_open_objects(depth, "-12.5e+")
+    let deep_closed_base = nested_open_objects(depth, "true")
+    let deep_closed = deep_closed_base.clone()
+    deep_closed.push(repeat_unit("}", depth))
+    let docs: Vec<str> = [deep_string, deep_literal, deep_number, deep_closed]
+    let visible_at: Vec<u64> = [
+        nested_open_objects(depth, "\"deep\"").len(),
+        nested_open_objects(depth, "tru").len(),
+        nested_open_objects(depth, "-12.5e+").len(),
+        deep_closed_base.len(),
+    ]
+    let leaves: Vec<JsonValue> = [strv("deep"), JsonValue.Bool(true), num(-12.5), JsonValue.Bool(true)]
+    let opens = nested_open_objects(depth, "")
+    let partial_stream = ToolCallArgumentsStream.new()
+    assert named_empty_tail_is(partial_stream.append(opens), depth - 1u64)
+    assert named_leaf_is(partial_stream.append("\"de"), depth, strv("de"))
+    let d = 0u64
+    while d < docs.len() {
+        let text = docs[d].clone()
+        let visible = visible_at[d]
+        let stream = ToolCallArgumentsStream.new()
+        let index = 0u64
+        while index < text.len() {
+            let begin = index
+            let end = chunk_end(text, index, 1u64)
+            let actual = stream.append(text[begin..end])
+            index = end
+            if index >= visible {
+                assert named_leaf_is(actual, depth, leaves[d].clone())
+            }
+        }
+        d += 1u64
+    }
+}
+
+test "tool preview restores duplicate baselines deeper than 32 levels" {
+    let depth = 40u64
+    let opens = nested_open_objects(depth, "")
+    let withdrawn_stream = ToolCallArgumentsStream.new()
+    let _ = withdrawn_stream.append(opens)
+    let shown = withdrawn_stream.append("{\"old\":\"x\"},\"a\":tru")
+    assert named_leaf_is(shown, depth, JsonValue.Bool(true))
+    let restored = withdrawn_stream.append("x")
+    assert named_old_object_is(restored, depth)
+
+    let committed_stream = ToolCallArgumentsStream.new()
+    let _ = committed_stream.append(opens)
+    let _ = committed_stream.append("{\"old\":\"x\"},\"a\":tru")
+    let committed = committed_stream.append("e,")
+    assert named_leaf_is(committed, depth, JsonValue.Bool(true))
+    let _ = committed_stream.append("\"a\":t")
+    let after_second_withdrawal = committed_stream.append("x")
+    assert named_leaf_is(after_second_withdrawal, depth, JsonValue.Bool(true))
+}
+
+priv fn write_arguments(size: u64) -> str {
+    let text = "{\"path\":\"/src/file.ts\",\"content\":\""
+    text.push(repeat_unit("x", size))
+    text.push("\"}")
+    text
+}
+
+priv fn open_write_arguments(size: u64) -> str {
+    let text = "{\"content\":\""
+    text.push(repeat_unit("x", size))
+    text
+}
+
+priv fn open_completed_strings(count: u64) -> str {
+    let text = "{\"items\":["
+    let i = 0u64
+    while i < count {
+        if i > 0u64 {
+            text.push(",")
+        }
+        text.push("\"")
+        text.push(repeat_unit("x", 256u64))
+        text.push("\"")
+        i += 1u64
+    }
+    text
+}
+
+priv fn duplicate_pending_document(levels: u64, rounds: u64) -> str {
+    let text = "{\"a\":"
+    text.push(repeat_unit("[", levels))
+    text.push("1")
+    text.push(repeat_unit("]", levels))
+    let round = 0u64
+    while round < rounds {
+        text.push(",\"a\":trux")
+        round += 1u64
+    }
+    text.push("}")
+    text
+}
+
+@budget(max_heap_allocs: 1000, max_buffer_copies: 800)
+priv fn check_duplicate_pending_linear_cost() {
+    let text = duplicate_pending_document(8u64, 128u64)
+    let stream = ToolCallArgumentsStream.new()
+    let index = 0u64
+    while index < text.len() {
+        let _ = stream.append(text[index..index + 1u64])
+        index += 1u64
+    }
+    assert stream.append("") is .Object(_)
+}
+
+@budget(max_heap_allocs: 1200, max_buffer_copies: 1200)
+priv fn check_hidden_invalid_scalar_cost() {
+    let opens = nested_open_objects(40u64, "")
+    let junk = repeat_unit("x", 4000u64)
+    let stream = ToolCallArgumentsStream.new()
+    let _ = stream.append(opens)
+    let index = 0u64
+    while index < junk.len() {
+        let _ = stream.append(junk[index..index + 1u64])
+        index += 1u64
+    }
+    assert stream.append("") is .Object(_)
+}
+
+@budget(max_heap_allocs: 100, max_buffer_copies: 2600)
+priv fn check_visible_pending_scalar_cost(mut stream: ToolCallArgumentsStream, digits: str) {
+    let index = 0u64
+    while index < digits.len() {
+        let _ = stream.append(digits[index..index + 1u64])
+        index += 1u64
+    }
+    assert stream.append("") is .Object(_)
+}
+
+@budget(max_heap_allocs: 280, max_buffer_copies: 80)
+priv fn check_visible_pending_scalar_commit_cost(mut stream: ToolCallArgumentsStream, rest: str) {
+    let index = 0u64
+    while index < rest.len() {
+        let _ = stream.append(rest[index..index + 1u64])
+        index += 1u64
+    }
+    assert stream.append("") is .Object(_)
+}
+
+test "duplicate pending previews move baselines without copying" {
+    check_duplicate_pending_linear_cost()
+}
+
+test "hidden invalid scalars do not build preview paths" {
+    check_hidden_invalid_scalar_cost()
+}
+
+test "visible pending scalar updates reuse cached paths" {
+    let stream = ToolCallArgumentsStream.new()
+    let _ = stream.append(nested_open_objects(40u64, ""))
+    let digits = repeat_unit("1", 60u64)
+    check_visible_pending_scalar_cost(mut stream, digits)
+}
+
+test "tool preview commits deep visible scalars without rebuilding paths" {
+    let stream = ToolCallArgumentsStream.new()
+    let _ = stream.append("{\"a\":")
+    let _ = stream.append(repeat_unit("[", 40u64))
+    let _ = stream.append("1")
+    let rest = ","
+    rest.push(repeat_unit("1,", 31u64))
+    check_visible_pending_scalar_commit_cost(mut stream, rest)
+
+    let root = ToolCallArgumentsStream.new()
+    assert json_eq(root.append("1,").to_owned(), empty_object_value())
+}
+
+@budget(max_heap_allocs: 3500, max_buffer_copies: 900)
+priv fn check_tool_call_linear_cost() {
+    let text = write_arguments(20_000u64)
+    let stream = ToolCallArgumentsStream.new()
+    let index = 0u64
+    while index < text.len() {
+        let end = std.num.min(index + 32u64, text.len())
+        let _ = stream.append(text[index..end])
+        index = end
+    }
+    match stream.append("") {
+        .Object(members) => {
+            if members.get_view_str("content") is .Some(JsonValue.Str(content)) {
+                assert content.len() == 20_000u64
+            } else {
+                assert false
+            }
+        },
+        _ => assert false,
+    }
+    let finished = stream.finish()
+    assert finished.error.is_none()
+}
+
+@budget(max_heap_allocs: 5000, max_buffer_copies: 1400)
+priv fn check_open_snapshot_linear_cost() {
+    let text = open_write_arguments(20_000u64)
+    let parser = StreamingJsonParser.new()
+    let index = 0u64
+    while index < text.len() {
+        let end = std.num.min(index + 32u64, text.len())
+        let _ = parser.append(text[index..end])
+        let _ = parser.snapshot()
+        index = end
+    }
+    assert parser.snapshot().is_some()
+}
+
+@budget(max_heap_allocs: 4500, max_buffer_copies: 2500)
+priv fn check_open_container_linear_cost() {
+    let text = open_completed_strings(40u64)
+    let parser = StreamingJsonParser.new()
+    let index = 0u64
+    while index < text.len() {
+        let end = std.num.min(index + 32u64, text.len())
+        let _ = parser.append(text[index..end])
+        let _ = parser.snapshot()
+        index = end
+    }
+    assert parser.snapshot().is_some()
+}
+
+test "streaming json cost stays linear while previews lag on open text" {
+    check_tool_call_linear_cost()
+    check_open_snapshot_linear_cost()
+    check_open_container_linear_cost()
+}
+
+test "tool preview publishes while incremental snapshot awaits copy credit" {
+    let text = open_completed_strings(40u64)
+    let parser = StreamingJsonParser.new()
+    let stream = ToolCallArgumentsStream.new()
+    let index = 0u64
+    let saw_lag = false
+    while index < text.len() {
+        let end = std.num.min(index + 32u64, text.len())
+        let chunk = text[index..end]
+        let _ = parser.append(chunk)
+        let actual = stream.append(chunk)
+        index = end
+        let fresh = StreamingJsonParser.new()
+        let _ = fresh.append(text[0..index].clone())
+        if fresh.snapshot() is .Some(expected) {
+            assert json_eq(actual.to_owned(), expected.to_owned())
+            if parser.snapshot() is .Some(old) {
+                if !json_eq(old.to_owned(), expected.to_owned()) {
+                    saw_lag = true
+                }
+            }
+        }
+    }
+    assert saw_lag
+}
+
+priv fn is_deep_array_leaf(value: JsonValue, depth: u64) -> bool {
+    let current = value.clone()
+    let i = 0u64
+    while i + 1u64 < depth {
+        let next = match move current {
+            .Array(items) => {
+                if items.len() == 0u64 {
+                    return false
+                }
+                std.mem.replace(mut items[0], JsonValue.Null)
+            },
+            _ => return false,
+        }
+        current = next
+        i += 1u64
+    }
+    match current {
+        .Array(items) => {
+            if items.len() == 1u64 {
+                match items[0] {
+                    .Num(n) => std.f64.to_bits(n) == std.f64.to_bits(1.0),
+                    _ => false,
+                }
+            } else {
+                false
+            }
+        },
+        _ => false,
+    }
+}
+
+test "streaming json reads deeply nested values without recursing in the parser" {
+    let depth = 200u64
+    let text = repeat_unit("[", depth)
+    text.push("1")
+    text.push(repeat_unit("]", depth))
+    let parser = StreamingJsonParser.new()
+    let _ = parser.append(text)
+    if parser.snapshot() is .Some(value) {
+        assert is_deep_array_leaf(value.to_owned(), depth)
+    } else {
+        assert false
+    }
+}
+
+priv fn vector_cases() -> Vec<(str, Option<str>)> {
+    [
+        ("\"", .Some("\"\"")),
+        ("[\"", .Some("[\"\"]")),
+        ("{\"\": \"", .Some("{\"\":\"\"}")),
+        ("n", .Some("null")),
+        ("t", .Some("true")),
+        ("f", .Some("false")),
+        ("0", .Some("0")),
+        ("-1.25e+4", .Some("-12500")),
+        ("-1.25e+", .Some("-1.25")),
+        ("-1.25e", .Some("-1.25")),
+        ("\" \\x12", .Some("\" \\\\x12\"")),
+        ("I", .None),
+        ("-I", .None),
+        ("N", .None),
+        ("", .None),
+        ("nul", .Some("null")),
+        ("t", .Some("true")),
+        ("fals", .Some("false")),
+        ("12.2", .Some("12.2")),
+        ("-12", .Some("-12")),
+        ("-", .None),
+        ("2.5e", .Some("2.5")),
+        ("2.5e-", .Some("2.5")),
+        ("2.5e3", .Some("2500")),
+        ("-2.5e3", .Some("-2500")),
+        ("2.5E", .Some("2.5")),
+        ("2.5E-", .Some("2.5")),
+        ("2.5E3", .Some("2500")),
+        ("-2.5E3", .Some("-2500")),
+        ("12.34e", .Some("12.34")),
+        ("5e", .Some("5")),
+        ("\"abc", .Some("\"abc\"")),
+        ("\"value with \\\"quoted\\\" text and \\\\ escape", .Some("\"value with \\\"quoted\\\" text and \\\\ escape\"")),
+        ("\"value with \\", .Some("\"value with \"")),
+        ("\"\\u", .Some("\"\"")),
+        ("\"\\u12", .Some("\"\"")),
+        ("\"text \\u00", .Some("\"text \"")),
+        ("{\"a\":\"\\u12", .Some("{\"a\":\"\"}")),
+        ("\"value with unicode <\"", .Some("\"value with unicode <\"")),
+        ("[", .Some("[]")),
+        ("[[1], [2", .Some("[[1],[2]]")),
+        ("[[\"1\"], [\"2", .Some("[[\"1\"],[\"2\"]]")),
+        ("[[false], [nu", .Some("[[false],[null]]")),
+        ("[[[]], [[]", .Some("[[[]],[[]]]")),
+        ("[[{}], [{", .Some("[[{}],[{}]]")),
+        ("[1, ", .Some("[1]")),
+        ("[[], 123", .Some("[[],123]")),
+        ("{\"key\":", .Some("{}")),
+        ("{\"a\": {\"b\": 1}, \"c\": {\"d\": 2", .Some("{\"a\":{\"b\":1},\"c\":{\"d\":2}}")),
+        ("{\"a\": {\"b\": \"1\"}, \"c\": {\"d\": 2", .Some("{\"a\":{\"b\":\"1\"},\"c\":{\"d\":2}}")),
+        ("{\"a\": {\"b\": false}, \"c\": {\"d\": 2", .Some("{\"a\":{\"b\":false},\"c\":{\"d\":2}}")),
+        ("{\"a\": {\"b\": []}, \"c\": {\"d\": 2", .Some("{\"a\":{\"b\":[]},\"c\":{\"d\":2}}")),
+        ("{\"a\": {\"b\": {}}, \"c\": {\"d\": 2", .Some("{\"a\":{\"b\":{}},\"c\":{\"d\":2}}")),
+        ("{\"ke", .Some("{}")),
+        ("{\"k1\": 1, \"k2", .Some("{\"k1\":1}")),
+        ("{\"k1\": 1, \"k2\":", .Some("{\"k1\":1}")),
+        ("{\"key\": \"value\"  ", .Some("{\"key\":\"value\"}")),
+        ("{\"a\": {\"b\": {}", .Some("{\"a\":{\"b\":{}}}")),
+        ("[1, [2, 3, [", .Some("[1,[2,3,[]]]")),
+        ("[false, [true, [", .Some("[false,[true,[]]]")),
+        ("{\"key\": {\"subKey\":", .Some("{\"key\":{}}")),
+        ("{\"key\": 123, \"key2\": {\"subKey\":", .Some("{\"key\":123,\"key2\":{}}")),
+        ("{\"key\": null, \"key2\": {\"subKey\":", .Some("{\"key\":null,\"key2\":{}}")),
+        ("{\"key\": [1, 2, {", .Some("{\"key\":[1,2,{}]}")),
+        ("[1, 2, {\"key\": \"value\",", .Some("[1,2,{\"key\":\"value\"}]")),
+        ("{\"a\": {\"b\": [\"c\", {\"d\": \"e\",", .Some("{\"a\":{\"b\":[\"c\",{\"d\":\"e\"}]}}")),
+        ("{\"a\": {\"b\": {\"c\": {\"d\":", .Some("{\"a\":{\"b\":{\"c\":{}}}}")),
+        ("{\"a\": 1, \"b\": [", .Some("{\"a\":1,\"b\":[]}")),
+        ("{\"a\": 1, \"b\": {", .Some("{\"a\":1,\"b\":{}}")),
+        ("{\"a\": 1, \"b\": \"", .Some("{\"a\":1,\"b\":\"\"}")),
+        ("{\n  \"a\": [\n    {\n      \"a1\": \"v1\",\n      \"a2\": \"v2\",\n      \"a3\": \"v3\"\n    }\n  ],\n  \"b\": [\n    {\n      \"b1\": \"n", .Some("{\"a\":[{\"a1\":\"v1\",\"a2\":\"v2\",\"a3\":\"v3\"}],\"b\":[{\"b1\":\"n\"}]}")),
+        ("{\"type\":\"div\",\"children\":[{\"type\":\"Card\",\"props\":{}", .Some("{\"type\":\"div\",\"children\":[{\"type\":\"Card\",\"props\":{}}]}")),
+        ("12.", .None),
+        ("12.e", .None),
+    ]
+}
+
+test "streaming json reads the ported partial-json and fix-json vectors" {
+    let vectors = vector_cases()
+    for entry in vectors {
+        let input = entry.0
+        let expected: Option<JsonValue> = if entry.1 is .Some(text) {
+            parse_expected(text)
+        } else {
+            .None
+        }
+        let first_size = if input.len() == 0u64 { 1u64 } else { input.len() }
+        for size in [first_size, 1u64, 2u64] {
+            let actual = final_snapshot(input, size)
+            assert option_json_eq(actual, expected)
+        }
+    }
+}
+
+
+
+priv fn load_suite_docs(fixture: str) -> Vec<(str, str)> {
+    let parsed = try {
+        std.json.Value.parse(fixture)?
+    } catch {
+        std.json.Bad { .. } => return []
+    }
+    match parsed {
+        .Object { keys, values } => {
+            let i = 0u64
+            while i < keys.len() {
+                if keys[i] == "files" {
+                    let files = values[i]
+                    match files {
+                        .Object { keys: names, values: encoded } => {
+                            let docs: Vec<(str, str)> = []
+                            let j = 0u64
+                            while j < names.len() {
+                                let name = names[j].clone()
+                                match encoded[j] {
+                                    .Str { value } => {
+                                        let b64 = value.clone()
+                                        let bytes: Vec<u8> = try {
+                                            std.enc.base64_decode_vec(std.bytes.of_str(b64), std.enc.Base64.Standard)?
+                                        } catch {
+                                            std.Malformed { .. } => []
+                                        }
+                                        let text = std.text.from_utf8_lossy(bytes)
+                                        docs.push((name, text))
+                                    },
+                                    _ => {},
+                                }
+                                j += 1u64
+                            }
+                            return docs
+                        },
+                        _ => {},
+                    }
+                }
+                i += 1u64
+            }
+        },
+        _ => {},
+    }
+    []
+}
+
+test "streaming json reads the JSONTestSuite fixture like std json and never throws on the rest" {
+    let docs = load_suite_docs(JSON_TEST_SUITE_JSON)
+    assert docs.len() == 316u64
+    for doc in docs {
+        if doc.0 == "i_structure_500_nested_arrays.json" {
+            continue
+        }
+        let text = doc.1
+        let expected = parse_expected(text)
+        let first_size = if text.len() == 0u64 { 1u64 } else { text.len() }
+        for size in [first_size, 1u64, 3u64] {
+            let actual = final_snapshot(text, size)
+            if expected is .Some(want) {
+                if actual is .Some(got) {
+                    assert json_eq(got, want)
+                } else {
+                    assert false
+                }
+            } else {
+                expect_json_ok_opt(actual)
+            }
+        }
+    }
+}
+
+priv const JSON_TEST_SUITE_JSON: str = r#"{
+	"source": "https://github.com/nst/JSONTestSuite (test_parsing, files up to 2 KB)",
+	"license": "MIT License, Copyright (c) 2016 Nicolas Seriot",
+	"files": {
+		"i_number_double_huge_neg_exp.json": "WzEyMy40NTZlLTc4OV0=",
+		"i_number_huge_exp.json": "WzAuNGUwMDY2OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk5OTk2OTk5OTk5OTAwNl0=",
+		"i_number_neg_int_huge_exp.json": "Wy0xZSs5OTk5XQ==",
+		"i_number_pos_double_huge_exp.json": "WzEuNWUrOTk5OV0=",
+		"i_number_real_neg_overflow.json": "Wy0xMjMxMjNlMTAwMDAwXQ==",
+		"i_number_real_pos_overflow.json": "WzEyMzEyM2UxMDAwMDBd",
+		"i_number_real_underflow.json": "WzEyM2UtMTAwMDAwMDBd",
+		"i_number_too_big_neg_int.json": "Wy0xMjMxMjMxMjMxMjMxMjMxMjMxMjMxMjMxMjMxMjNd",
+		"i_number_too_big_pos_int.json": "WzEwMDAwMDAwMDAwMDAwMDAwMDAwMF0=",
+		"i_number_very_big_negative_int.json": "Wy0yMzc0NjIzNzQ2NzMyNzY4OTQyNzk4MzI3NDk4MzI0MjM0Nzk4MjMyNDYzMjc4NDZd",
+		"i_object_key_lone_2nd_surrogate.json": "eyJcdURGQUEiOjB9",
+		"i_string_1st_surrogate_but_2nd_missing.json": "WyJcdURBREEiXQ==",
+		"i_string_1st_valid_surrogate_2nd_invalid.json": "WyJcdUQ4ODhcdTEyMzQiXQ==",
+		"i_string_UTF-16LE_with_BOM.json": "//5bACIA6QAiAF0A",
+		"i_string_UTF-8_invalid_sequence.json": "WyLml6XRiPoiXQ==",
+		"i_string_UTF8_surrogate_U+D800.json": "WyLtoIAiXQ==",
+		"i_string_incomplete_surrogate_and_escape_valid.json": "WyJcdUQ4MDBcbiJd",
+		"i_string_incomplete_surrogate_pair.json": "WyJcdURkMWVhIl0=",
+		"i_string_incomplete_surrogates_escape_valid.json": "WyJcdUQ4MDBcdUQ4MDBcbiJd",
+		"i_string_invalid_lonely_surrogate.json": "WyJcdWQ4MDAiXQ==",
+		"i_string_invalid_surrogate.json": "WyJcdWQ4MDBhYmMiXQ==",
+		"i_string_invalid_utf-8.json": "WyL/Il0=",
+		"i_string_inverted_surrogates_U+1D11E.json": "WyJcdURkMWVcdUQ4MzQiXQ==",
+		"i_string_iso_latin_1.json": "WyLpIl0=",
+		"i_string_lone_second_surrogate.json": "WyJcdURGQUEiXQ==",
+		"i_string_lone_utf8_continuation_byte.json": "WyKBIl0=",
+		"i_string_not_in_unicode_range.json": "WyL0v7+/Il0=",
+		"i_string_overlong_sequence_2_bytes.json": "WyLAryJd",
+		"i_string_overlong_sequence_6_bytes.json": "WyL8g7+/v78iXQ==",
+		"i_string_overlong_sequence_6_bytes_null.json": "WyL8gICAgIAiXQ==",
+		"i_string_truncated-utf-8.json": "WyLg/yJd",
+		"i_string_utf16BE_no_BOM.json": "AFsAIgDpACIAXQ==",
+		"i_string_utf16LE_no_BOM.json": "WwAiAOkAIgBdAA==",
+		"i_structure_500_nested_arrays.json": "W1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tbW1tdXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXV1dXQ==",
+		"i_structure_UTF-8_BOM_empty_object.json": "77u/e30=",
+		"n_array_1_true_without_comma.json": "WzEgdHJ1ZV0=",
+		"n_array_a_invalid_utf8.json": "W2HlXQ==",
+		"n_array_colon_instead_of_comma.json": "WyIiOiAxXQ==",
+		"n_array_comma_after_close.json": "WyIiXSw=",
+		"n_array_comma_and_number.json": "WywxXQ==",
+		"n_array_double_comma.json": "WzEsLDJd",
+		"n_array_double_extra_comma.json": "WyJ4IiwsXQ==",
+		"n_array_extra_close.json": "WyJ4Il1d",
+		"n_array_extra_comma.json": "WyIiLF0=",
+		"n_array_incomplete.json": "WyJ4Ig==",
+		"n_array_incomplete_invalid_value.json": "W3g=",
+		"n_array_inner_array_no_comma.json": "WzNbNF1d",
+		"n_array_invalid_utf8.json": "W/9d",
+		"n_array_items_separated_by_semicolon.json": "WzE6Ml0=",
+		"n_array_just_comma.json": "Wyxd",
+		"n_array_just_minus.json": "Wy1d",
+		"n_array_missing_value.json": "WyAgICwgIiJd",
+		"n_array_newlines_unclosed.json": "WyJhIiwKNAosMSw=",
+		"n_array_number_and_comma.json": "WzEsXQ==",
+		"n_array_number_and_several_commas.json": "WzEsLF0=",
+		"n_array_spaces_vertical_tab_formfeed.json": "WyILYSJcZl0=",
+		"n_array_star_inside.json": "Wypd",
+		"n_array_unclosed.json": "WyIi",
+		"n_array_unclosed_trailing_comma.json": "WzEs",
+		"n_array_unclosed_with_new_lines.json": "WzEsCjEKLDE=",
+		"n_array_unclosed_with_object_inside.json": "W3t9",
+		"n_incomplete_false.json": "W2ZhbHNd",
+		"n_incomplete_null.json": "W251bF0=",
+		"n_incomplete_true.json": "W3RydV0=",
+		"n_multidigit_number_then_00.json": "MTIzAA==",
+		"n_number_++.json": "WysrMTIzNF0=",
+		"n_number_+1.json": "WysxXQ==",
+		"n_number_+Inf.json": "WytJbmZd",
+		"n_number_-01.json": "Wy0wMV0=",
+		"n_number_-1.0..json": "Wy0xLjAuXQ==",
+		"n_number_-2..json": "Wy0yLl0=",
+		"n_number_-NaN.json": "Wy1OYU5d",
+		"n_number_.-1.json": "Wy4tMV0=",
+		"n_number_.2e-3.json": "Wy4yZS0zXQ==",
+		"n_number_0.1.2.json": "WzAuMS4yXQ==",
+		"n_number_0.3e+.json": "WzAuM2UrXQ==",
+		"n_number_0.3e.json": "WzAuM2Vd",
+		"n_number_0.e1.json": "WzAuZTFd",
+		"n_number_0_capital_E+.json": "WzBFK10=",
+		"n_number_0_capital_E.json": "WzBFXQ==",
+		"n_number_0e+.json": "WzBlK10=",
+		"n_number_0e.json": "WzBlXQ==",
+		"n_number_1.0e+.json": "WzEuMGUrXQ==",
+		"n_number_1.0e-.json": "WzEuMGUtXQ==",
+		"n_number_1.0e.json": "WzEuMGVd",
+		"n_number_1_000.json": "WzEgMDAwLjBd",
+		"n_number_1eE2.json": "WzFlRTJd",
+		"n_number_2.e+3.json": "WzIuZSszXQ==",
+		"n_number_2.e-3.json": "WzIuZS0zXQ==",
+		"n_number_2.e3.json": "WzIuZTNd",
+		"n_number_9.e+.json": "WzkuZStd",
+		"n_number_Inf.json": "W0luZl0=",
+		"n_number_NaN.json": "W05hTl0=",
+		"n_number_U+FF11_fullwidth_digit_one.json": "W++8kV0=",
+		"n_number_expression.json": "WzErMl0=",
+		"n_number_hex_1_digit.json": "WzB4MV0=",
+		"n_number_hex_2_digits.json": "WzB4NDJd",
+		"n_number_infinity.json": "W0luZmluaXR5XQ==",
+		"n_number_invalid+-.json": "WzBlKy0xXQ==",
+		"n_number_invalid-negative-real.json": "Wy0xMjMuMTIzZm9vXQ==",
+		"n_number_invalid-utf-8-in-bigger-int.json": "WzEyM+Vd",
+		"n_number_invalid-utf-8-in-exponent.json": "WzFlMeVd",
+		"n_number_invalid-utf-8-in-int.json": "WzDlXQo=",
+		"n_number_minus_infinity.json": "Wy1JbmZpbml0eV0=",
+		"n_number_minus_sign_with_trailing_garbage.json": "Wy1mb29d",
+		"n_number_minus_space_1.json": "Wy0gMV0=",
+		"n_number_neg_int_starting_with_zero.json": "Wy0wMTJd",
+		"n_number_neg_real_without_int_part.json": "Wy0uMTIzXQ==",
+		"n_number_neg_with_garbage_at_end.json": "Wy0xeF0=",
+		"n_number_real_garbage_after_e.json": "WzFlYV0=",
+		"n_number_real_with_invalid_utf8_after_e.json": "WzFl5V0=",
+		"n_number_real_without_fractional_part.json": "WzEuXQ==",
+		"n_number_starting_with_dot.json": "Wy4xMjNd",
+		"n_number_with_alpha.json": "WzEuMmEtM10=",
+		"n_number_with_alpha_char.json": "WzEuODAxMTY3MDAzMzM3NjUxNEgtMzA4XQ==",
+		"n_number_with_leading_zero.json": "WzAxMl0=",
+		"n_object_bad_value.json": "WyJ4IiwgdHJ1dGhd",
+		"n_object_bracket_key.json": "e1s6ICJ4In0K",
+		"n_object_comma_instead_of_colon.json": "eyJ4IiwgbnVsbH0=",
+		"n_object_double_colon.json": "eyJ4Ijo6ImIifQ==",
+		"n_object_emoji.json": "e/Cfh6jwn4etfQ==",
+		"n_object_garbage_at_end.json": "eyJhIjoiYSIgMTIzfQ==",
+		"n_object_key_with_single_quotes.json": "e2tleTogJ3ZhbHVlJ30=",
+		"n_object_lone_continuation_byte_in_key_and_trailing_comma.json": "eyK5IjoiMCIsfQ==",
+		"n_object_missing_colon.json": "eyJhIiBifQ==",
+		"n_object_missing_key.json": "ezoiYiJ9",
+		"n_object_missing_semicolon.json": "eyJhIiAiYiJ9",
+		"n_object_missing_value.json": "eyJhIjo=",
+		"n_object_no-colon.json": "eyJhIg==",
+		"n_object_non_string_key.json": "ezE6MX0=",
+		"n_object_non_string_key_but_huge_number_instead.json": "ezk5OTlFOTk5OToxfQ==",
+		"n_object_repeated_null_null.json": "e251bGw6bnVsbCxudWxsOm51bGx9",
+		"n_object_several_trailing_commas.json": "eyJpZCI6MCwsLCwsfQ==",
+		"n_object_single_quote.json": "eydhJzowfQ==",
+		"n_object_trailing_comma.json": "eyJpZCI6MCx9",
+		"n_object_trailing_comment.json": "eyJhIjoiYiJ9LyoqLw==",
+		"n_object_trailing_comment_open.json": "eyJhIjoiYiJ9LyoqLy8=",
+		"n_object_trailing_comment_slash_open.json": "eyJhIjoiYiJ9Ly8=",
+		"n_object_trailing_comment_slash_open_incomplete.json": "eyJhIjoiYiJ9Lw==",
+		"n_object_two_commas_in_a_row.json": "eyJhIjoiYiIsLCJjIjoiZCJ9",
+		"n_object_unquoted_key.json": "e2E6ICJiIn0=",
+		"n_object_unterminated-value.json": "eyJhIjoiYQ==",
+		"n_object_with_single_string.json": "eyAiZm9vIiA6ICJiYXIiLCAiYSIgfQ==",
+		"n_object_with_trailing_garbage.json": "eyJhIjoiYiJ9Iw==",
+		"n_single_space.json": "IA==",
+		"n_string_1_surrogate_then_escape.json": "WyJcdUQ4MDBcIl0=",
+		"n_string_1_surrogate_then_escape_u.json": "WyJcdUQ4MDBcdSJd",
+		"n_string_1_surrogate_then_escape_u1.json": "WyJcdUQ4MDBcdTEiXQ==",
+		"n_string_1_surrogate_then_escape_u1x.json": "WyJcdUQ4MDBcdTF4Il0=",
+		"n_string_accentuated_char_no_quotes.json": "W8OpXQ==",
+		"n_string_backslash_00.json": "WyJcACJd",
+		"n_string_escape_x.json": "WyJceDAwIl0=",
+		"n_string_escaped_backslash_bad.json": "WyJcXFwiXQ==",
+		"n_string_escaped_ctrl_char_tab.json": "WyJcCSJd",
+		"n_string_escaped_emoji.json": "WyJc8J+MgCJd",
+		"n_string_incomplete_escape.json": "WyJcIl0=",
+		"n_string_incomplete_escaped_character.json": "WyJcdTAwQSJd",
+		"n_string_incomplete_surrogate.json": "WyJcdUQ4MzRcdURkIl0=",
+		"n_string_incomplete_surrogate_escape_invalid.json": "WyJcdUQ4MDBcdUQ4MDBceCJd",
+		"n_string_invalid-utf-8-in-escape.json": "WyJcdeUiXQ==",
+		"n_string_invalid_backslash_esc.json": "WyJcYSJd",
+		"n_string_invalid_unicode_escape.json": "WyJcdXFxcXEiXQ==",
+		"n_string_invalid_utf8_after_escape.json": "WyJc5SJd",
+		"n_string_leading_uescaped_thinspace.json": "W1x1MDAyMCJhc2QiXQ==",
+		"n_string_no_quotes_with_bad_escape.json": "W1xuXQ==",
+		"n_string_single_doublequote.json": "Ig==",
+		"n_string_single_quote.json": "WydzaW5nbGUgcXVvdGUnXQ==",
+		"n_string_single_string_no_double_quotes.json": "YWJj",
+		"n_string_start_escape_unclosed.json": "WyJc",
+		"n_string_unescaped_ctrl_char.json": "WyJhAGEiXQ==",
+		"n_string_unescaped_newline.json": "WyJuZXcKbGluZSJd",
+		"n_string_unescaped_tab.json": "WyIJIl0=",
+		"n_string_unicode_CapitalU.json": "IlxVQTY2RCI=",
+		"n_string_with_trailing_garbage.json": "IiJ4",
+		"n_structure_U+2060_word_joined.json": "W+KBoF0=",
+		"n_structure_UTF8_BOM_no_data.json": "77u/",
+		"n_structure_angle_bracket_..json": "PC4+",
+		"n_structure_angle_bracket_null.json": "WzxudWxsPl0=",
+		"n_structure_array_trailing_garbage.json": "WzFdeA==",
+		"n_structure_array_with_extra_array_close.json": "WzFdXQ==",
+		"n_structure_array_with_unclosed_string.json": "WyJhc2Rd",
+		"n_structure_ascii-unicode-identifier.json": "YcOl",
+		"n_structure_capitalized_True.json": "W1RydWVd",
+		"n_structure_close_unopened_array.json": "MV0=",
+		"n_structure_comma_instead_of_closing_brace.json": "eyJ4IjogdHJ1ZSw=",
+		"n_structure_double_array.json": "W11bXQ==",
+		"n_structure_end_array.json": "XQ==",
+		"n_structure_incomplete_UTF8_BOM.json": "77t7fQ==",
+		"n_structure_lone-invalid-utf-8.json": "5Q==",
+		"n_structure_lone-open-bracket.json": "Ww==",
+		"n_structure_no_data.json": "",
+		"n_structure_null-byte-outside-string.json": "WwBd",
+		"n_structure_number_with_trailing_garbage.json": "MkA=",
+		"n_structure_object_followed_by_closing_object.json": "e319",
+		"n_structure_object_unclosed_no_value.json": "eyIiOg==",
+		"n_structure_object_with_comment.json": "eyJhIjovKmNvbW1lbnQqLyJiIn0=",
+		"n_structure_object_with_trailing_garbage.json": "eyJhIjogdHJ1ZX0gIngi",
+		"n_structure_open_array_apostrophe.json": "Wyc=",
+		"n_structure_open_array_comma.json": "Wyw=",
+		"n_structure_open_array_open_object.json": "W3s=",
+		"n_structure_open_array_open_string.json": "WyJh",
+		"n_structure_open_array_string.json": "WyJhIg==",
+		"n_structure_open_object.json": "ew==",
+		"n_structure_open_object_close_array.json": "e10=",
+		"n_structure_open_object_comma.json": "eyw=",
+		"n_structure_open_object_open_array.json": "e1s=",
+		"n_structure_open_object_open_string.json": "eyJh",
+		"n_structure_open_object_string_with_apostrophes.json": "eydhJw==",
+		"n_structure_open_open.json": "WyJce1siXHtbIlx7WyJcew==",
+		"n_structure_single_eacute.json": "6Q==",
+		"n_structure_single_star.json": "Kg==",
+		"n_structure_trailing_#.json": "eyJhIjoiYiJ9I3t9",
+		"n_structure_uescaped_LF_before_string.json": "W1x1MDAwQSIiXQ==",
+		"n_structure_unclosed_array.json": "WzE=",
+		"n_structure_unclosed_array_partial_null.json": "WyBmYWxzZSwgbnVs",
+		"n_structure_unclosed_array_unfinished_false.json": "WyB0cnVlLCBmYWxz",
+		"n_structure_unclosed_array_unfinished_true.json": "WyBmYWxzZSwgdHJ1",
+		"n_structure_unclosed_object.json": "eyJhc2QiOiJhc2Qi",
+		"n_structure_unicode-identifier.json": "w6U=",
+		"n_structure_whitespace_U+2060_word_joiner.json": "W+KBoF0=",
+		"n_structure_whitespace_formfeed.json": "Wwxd",
+		"y_array_arraysWithSpaces.json": "W1tdICAgXQ==",
+		"y_array_empty-string.json": "WyIiXQ==",
+		"y_array_empty.json": "W10=",
+		"y_array_ending_with_newline.json": "WyJhIl0=",
+		"y_array_false.json": "W2ZhbHNlXQ==",
+		"y_array_heterogeneous.json": "W251bGwsIDEsICIxIiwge31d",
+		"y_array_null.json": "W251bGxd",
+		"y_array_with_1_and_newline.json": "WzEKXQ==",
+		"y_array_with_leading_space.json": "IFsxXQ==",
+		"y_array_with_several_null.json": "WzEsbnVsbCxudWxsLG51bGwsMl0=",
+		"y_array_with_trailing_space.json": "WzJdIA==",
+		"y_number.json": "WzEyM2U2NV0=",
+		"y_number_0e+1.json": "WzBlKzFd",
+		"y_number_0e1.json": "WzBlMV0=",
+		"y_number_after_space.json": "WyA0XQ==",
+		"y_number_double_close_to_zero.json": "Wy0wLjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMV0K",
+		"y_number_int_with_exp.json": "WzIwZTFd",
+		"y_number_minus_zero.json": "Wy0wXQ==",
+		"y_number_negative_int.json": "Wy0xMjNd",
+		"y_number_negative_one.json": "Wy0xXQ==",
+		"y_number_negative_zero.json": "Wy0wXQ==",
+		"y_number_real_capital_e.json": "WzFFMjJd",
+		"y_number_real_capital_e_neg_exp.json": "WzFFLTJd",
+		"y_number_real_capital_e_pos_exp.json": "WzFFKzJd",
+		"y_number_real_exponent.json": "WzEyM2U0NV0=",
+		"y_number_real_fraction_exponent.json": "WzEyMy40NTZlNzhd",
+		"y_number_real_neg_exp.json": "WzFlLTJd",
+		"y_number_real_pos_exponent.json": "WzFlKzJd",
+		"y_number_simple_int.json": "WzEyM10=",
+		"y_number_simple_real.json": "WzEyMy40NTY3ODld",
+		"y_object.json": "eyJhc2QiOiJzZGYiLCAiZGZnIjoiZmdoIn0=",
+		"y_object_basic.json": "eyJhc2QiOiJzZGYifQ==",
+		"y_object_duplicated_key.json": "eyJhIjoiYiIsImEiOiJjIn0=",
+		"y_object_duplicated_key_and_value.json": "eyJhIjoiYiIsImEiOiJiIn0=",
+		"y_object_empty.json": "e30=",
+		"y_object_empty_key.json": "eyIiOjB9",
+		"y_object_escaped_null_in_key.json": "eyJmb29cdTAwMDBiYXIiOiA0Mn0=",
+		"y_object_extreme_numbers.json": "eyAibWluIjogLTEuMGUrMjgsICJtYXgiOiAxLjBlKzI4IH0=",
+		"y_object_long_strings.json": "eyJ4IjpbeyJpZCI6ICJ4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4In1dLCAiaWQiOiAieHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eCJ9",
+		"y_object_simple.json": "eyJhIjpbXX0=",
+		"y_object_string_unicode.json": "eyJ0aXRsZSI6Ilx1MDQxZlx1MDQzZVx1MDQzYlx1MDQ0Mlx1MDQzZVx1MDQ0MFx1MDQzMCBcdTA0MTdcdTA0MzVcdTA0M2NcdTA0M2JcdTA0MzVcdTA0M2FcdTA0M2VcdTA0M2ZcdTA0MzAiIH0=",
+		"y_object_with_newlines.json": "ewoiYSI6ICJiIgp9",
+		"y_string_1_2_3_bytes_UTF-8_sequences.json": "WyJcdTAwNjBcdTAxMmFcdTEyQUIiXQ==",
+		"y_string_accepted_surrogate_pair.json": "WyJcdUQ4MDFcdWRjMzciXQ==",
+		"y_string_accepted_surrogate_pairs.json": "WyJcdWQ4M2RcdWRlMzlcdWQ4M2RcdWRjOGQiXQ==",
+		"y_string_allowed_escapes.json": "WyJcIlxcXC9cYlxmXG5cclx0Il0=",
+		"y_string_backslash_and_u_escaped_zero.json": "WyJcXHUwMDAwIl0=",
+		"y_string_backslash_doublequotes.json": "WyJcIiJd",
+		"y_string_comments.json": "WyJhLypiKi9jLypkLy9lIl0=",
+		"y_string_double_escape_a.json": "WyJcXGEiXQ==",
+		"y_string_double_escape_n.json": "WyJcXG4iXQ==",
+		"y_string_escaped_control_character.json": "WyJcdTAwMTIiXQ==",
+		"y_string_escaped_noncharacter.json": "WyJcdUZGRkYiXQ==",
+		"y_string_in_array.json": "WyJhc2QiXQ==",
+		"y_string_in_array_with_leading_space.json": "WyAiYXNkIl0=",
+		"y_string_last_surrogates_1_and_2.json": "WyJcdURCRkZcdURGRkYiXQ==",
+		"y_string_nbsp_uescaped.json": "WyJuZXdcdTAwQTBsaW5lIl0=",
+		"y_string_nonCharacterInUTF-8_U+10FFFF.json": "WyL0j7+/Il0=",
+		"y_string_nonCharacterInUTF-8_U+FFFF.json": "WyLvv78iXQ==",
+		"y_string_null_escape.json": "WyJcdTAwMDAiXQ==",
+		"y_string_one-byte-utf-8.json": "WyJcdTAwMmMiXQ==",
+		"y_string_pi.json": "WyLPgCJd",
+		"y_string_reservedCharacterInUTF-8_U+1BFFF.json": "WyLwm7+/Il0=",
+		"y_string_simple_ascii.json": "WyJhc2QgIl0=",
+		"y_string_space.json": "IiAi",
+		"y_string_surrogates_U+1D11E_MUSICAL_SYMBOL_G_CLEF.json": "WyJcdUQ4MzRcdURkMWUiXQ==",
+		"y_string_three-byte-utf-8.json": "WyJcdTA4MjEiXQ==",
+		"y_string_two-byte-utf-8.json": "WyJcdTAxMjMiXQ==",
+		"y_string_u+2028_line_sep.json": "WyLigKgiXQ==",
+		"y_string_u+2029_par_sep.json": "WyLigKkiXQ==",
+		"y_string_uEscape.json": "WyJcdTAwNjFcdTMwYWZcdTMwRUFcdTMwYjkiXQ==",
+		"y_string_uescaped_newline.json": "WyJuZXdcdTAwMEFsaW5lIl0=",
+		"y_string_unescaped_char_delete.json": "WyJ/Il0=",
+		"y_string_unicode.json": "WyJcdUE2NkQiXQ==",
+		"y_string_unicodeEscapedBackslash.json": "WyJcdTAwNUMiXQ==",
+		"y_string_unicode_2.json": "WyLijYLjiLTijYIiXQ==",
+		"y_string_unicode_U+10FFFE_nonchar.json": "WyJcdURCRkZcdURGRkUiXQ==",
+		"y_string_unicode_U+1FFFE_nonchar.json": "WyJcdUQ4M0ZcdURGRkUiXQ==",
+		"y_string_unicode_U+200B_ZERO_WIDTH_SPACE.json": "WyJcdTIwMEIiXQ==",
+		"y_string_unicode_U+2064_invisible_plus.json": "WyJcdTIwNjQiXQ==",
+		"y_string_unicode_U+FDD0_nonchar.json": "WyJcdUZERDAiXQ==",
+		"y_string_unicode_U+FFFE_nonchar.json": "WyJcdUZGRkUiXQ==",
+		"y_string_unicode_escaped_double_quote.json": "WyJcdTAwMjIiXQ==",
+		"y_string_utf8.json": "WyLigqzwnYSeIl0=",
+		"y_string_with_del_character.json": "WyJhf2EiXQ==",
+		"y_structure_lonely_false.json": "ZmFsc2U=",
+		"y_structure_lonely_int.json": "NDI=",
+		"y_structure_lonely_negative_real.json": "LTAuMQ==",
+		"y_structure_lonely_null.json": "bnVsbA==",
+		"y_structure_lonely_string.json": "ImFzZCI=",
+		"y_structure_lonely_true.json": "dHJ1ZQ==",
+		"y_structure_string_empty.json": "IiI=",
+		"y_structure_trailing_newline.json": "WyJhIl0K",
+		"y_structure_true_in_array.json": "W3RydWVd",
+		"y_structure_whitespace_array.json": "IFtdIA=="
+	}
+}"#
+
+
+test "streaming json reads the 500 nested arrays fixture document" {
+    let text = repeat_unit("[", 500u64)
+    text.push(repeat_unit("]", 500u64))
+    let first_size = text.len()
+    for size in [first_size, 1u64, 3u64] {
+        let actual = final_snapshot(text, size)
+        expect_json_ok_opt(actual)
+    }
+    let parser = StreamingJsonParser.new()
+    let _ = parser.append(text)
+    if parser.snapshot() is .Some(value) {
+        assert is_deep_empty_array(value.to_owned(), 500u64)
+    } else {
+        assert false
+    }
+}
+
+
+priv fn is_deep_empty_array(value: JsonValue, depth: u64) -> bool {
+    let current = value.clone()
+    let i = 0u64
+    while i + 1u64 < depth {
+        let next = match move current {
+            .Array(items) => {
+                if items.len() != 1u64 {
+                    return false
+                }
+                std.mem.replace(mut items[0], JsonValue.Null)
+            },
+            _ => return false,
+        }
+        current = next
+        i += 1u64
+    }
+    match move current {
+        .Array(items) => items.is_empty(),
+        _ => false,
+    }
+}

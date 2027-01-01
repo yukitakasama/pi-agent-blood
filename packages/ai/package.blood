@@ -1,5 +1,6 @@
 /// Experimental partial Blood port of Pi's backend: the completed tool-call JSON
-/// argument parser and the incremental SSE decoder are ported so far. Not a complete Pi agent.
+/// argument parser, the incremental streaming JSON parser, and the incremental
+/// SSE decoder are ported so far. Not a complete Pi agent.
 /// `pi_ai`: provider-independent Pi AI helpers ported to Blood.
 Package {
     name: "pi_ai"
