@@ -1,0 +1,1056 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 yukitakasama
+// Portions derived from Pi (https://github.com/earendil-works/pi), MIT,
+// Copyright (c) 2026 Earendil Inc.
+
+/// Incremental, tolerant JSON parsing ported from Pi AI's utils/streaming-json.ts.
+/// Covers `StreamingJsonParser`, `ToolCallArgumentsStream`, `JsonValue`, `JsonPathSegment`
+/// and `JsonChange`.
+namespace pi_ai
+
+/// A plain JSON value produced by the streaming parser.
+/// Upstream: `JsonValue = null | boolean | number | string | JsonValue[] | JsonObject`.
+/// JavaScript numbers are IEEE-754 doubles, so finite and non-finite values use `f64`.
+pub enum JsonValue {
+    Null
+    Bool(bool)
+    Num(f64)
+    Str(str)
+    Array(Vec<JsonValue>)
+    Object(std.Map<str, JsonValue>)
+}
+
+/// One step of a `JsonPath`: an object member key or an array index.
+/// Upstream: `string | number`.
+pub enum JsonPathSegment {
+    Key(str)
+    Index(u64)
+}
+
+/// One change a piece of text made to the value.
+/// Upstream: `JsonChange = { kind: "set"; path; value } | { kind: "append"; path; text }`.
+pub enum JsonChange {
+    Set { path: Vec<JsonPathSegment>, value: JsonValue }
+    Append { path: Vec<JsonPathSegment>, text: str }
+}
+
+/// The result of `ToolCallArgumentsStream.replace`: the appended piece when the
+/// provider's text continues the stream (`None` when it started over) and the
+/// partial arguments of the provider's text.
+pub struct StreamReplace {
+    pub delta: Option<str>
+    pub arguments: JsonValue
+}
+
+/// Changes are reported at most this deep, so a path costs O(1) to build.
+priv const MAX_REPORTED_DEPTH: u64 = 32u64
+/// Copy credit per append and per appended character. The floor keeps small
+/// documents fresh at every snapshot.
+priv const CREDIT_PER_APPEND: u64 = 256u64
+priv const CREDIT_PER_CHARACTER: u64 = 8u64
+/// An unterminated number longer than this is not shown until it ends, so
+/// `snapshot()` stays cheap.
+priv const MAX_PENDING_SCALAR_LENGTH: u64 = 64u64
+
+/// Where a value sits in its parent; absent for a value in an invalid position,
+/// which is read but dropped.
+priv enum Slot {
+    Root
+    Member(str)
+    Element(u64)
+}
+
+@derive(Copy, Eq)
+priv enum Phase {
+    Key
+    Colon
+    Value
+    Comma
+}
+
+/// An open object or array. `items`/`members` is the working container that
+/// snapshots copy; the parser keeps it here until the container closes.
+priv struct Frame {
+    priv is_array: bool
+    priv items: Vec<JsonValue>
+    priv members: std.Map<str, JsonValue>
+    priv slot: Option<Slot>
+    priv path: Option<Vec<JsonPathSegment>>
+    priv reports_inside: bool
+    priv size: u64
+    priv key: Option<str>
+    priv phase: Phase
+}
+
+/// A change still being built during one `append()` call.
+/// For a string `Set` change the value is kept in `text` so extending it costs
+/// time linear in the appended characters.
+priv struct OpenChange {
+    priv is_set: bool
+    priv is_string: bool
+    priv path: Vec<JsonPathSegment>
+    priv value: JsonValue
+    priv text: str
+}
+
+/// The unterminated number, literal or string value that `snapshot()` overlays
+/// on the innermost open container.
+priv struct Pending {
+    priv slot: Slot
+    priv value: JsonValue
+}
+
+/// Incremental, tolerant JSON parser. See the module docs in
+/// `packages/ai/MODULE.md` for the rules and costs.
+pub struct StreamingJsonParser {
+    priv root: Option<JsonValue>
+    priv done: bool
+    priv stack: Vec<Frame>
+
+    priv string_open: bool
+    priv string_target_key: bool
+    priv string_slot: Option<Slot>
+    priv string_text: str
+    priv string_escape: str
+    priv string_path: Option<Vec<JsonPathSegment>>
+    priv string_change_index: Option<u64>
+    priv string_high: Option<u32>
+
+    priv scalar: str
+    priv scalar_slot: Option<Slot>
+
+    /// Sum of `size + 1` over the open path: what a fresh snapshot copies.
+    priv path_cost: u64
+    priv credit: u64
+    priv dirty: bool
+    priv snapshot: Option<JsonValue>
+    priv snapshot_version: u64
+    priv changes: Vec<OpenChange>
+}
+
+/// Creates an empty streaming JSON parser.
+pub fn StreamingJsonParser.new() -> StreamingJsonParser {
+    StreamingJsonParser {
+        root: .None,
+        done: false,
+        stack: [],
+        string_open: false,
+        string_target_key: false,
+        string_slot: .None,
+        string_text: "",
+        string_escape: "",
+        string_path: .None,
+        string_change_index: .None,
+        string_high: .None,
+        scalar: "",
+        scalar_slot: .None,
+        path_cost: 0u64,
+        credit: 0u64,
+        dirty: false,
+        snapshot: .None,
+        snapshot_version: 0u64,
+        changes: [],
+    }
+}
+
+/// Read the next piece of text; returns the changes it made, in order. Costs
+/// time linear in `text.len()`.
+pub fn StreamingJsonParser.append(mut p: StreamingJsonParser, text: str) -> Vec<JsonChange> {
+    p.credit += CREDIT_PER_APPEND + CREDIT_PER_CHARACTER * text.len()
+    p.changes.clear()
+    if p.string_open {
+        p.string_change_index = .None
+    }
+    let index = 0u64
+    while index < text.len() && !p.done {
+        if p.string_open {
+            index = p.read_string_open(text, index)
+        } else if !p.scalar.is_empty() {
+            index = p.read_scalar(text, index)
+        } else {
+            index = p.structural(text, index)
+        }
+    }
+    let taken = std.mem.take(mut p.changes)
+    let out: Vec<JsonChange> = []
+    for change in move taken {
+        out.push(change.into_public())
+    }
+    out
+}
+
+/// The value of the text read so far, or `None` before a value starts. The
+/// returned view borrows the parser's cached snapshot and stays valid until the
+/// next `append()`; clone it to keep it independently. Returns the previous
+/// snapshot while the text read since did not change the value, or while a
+/// fresh copy of the open path is not yet paid for.
+pub fn StreamingJsonParser.snapshot(mut p: StreamingJsonParser) -> Option<view JsonValue> {
+    if p.dirty {
+        let pending = pending_entry(p)
+        let cost = p.path_cost + (if pending.is_some() { 1u64 } else { 0u64 })
+        if cost <= p.credit {
+            p.credit -= cost
+            p.dirty = false
+            p.snapshot = copy_open_path(p, move pending)
+            p.snapshot_version += 1u64
+        }
+    }
+    if p.snapshot is .Some(value) {
+        .Some(value)
+    } else {
+        .None
+    }
+}
+
+/// The number of times `snapshot()` produced a fresh value. Used by
+/// `ToolCallArgumentsStream` to notice when its partial arguments changed.
+priv fn StreamingJsonParser.snapshot_version(p: StreamingJsonParser) -> u64 {
+    p.snapshot_version
+}
+
+priv fn StreamingJsonParser.read_string_open(mut p: StreamingJsonParser, text: str, start: u64) -> u64 {
+    let run_start = start
+    let index = start
+    while index < text.len() {
+        let byte = text.byte(index)
+        if !p.string_escape.is_empty() {
+            if continue_escape(mut p, byte) {
+                run_start = index + 1u64
+                index += 1u64
+                continue
+            }
+            // Not part of the escape: read it as a normal string character below.
+            run_start = index
+        }
+        if byte == '"' {
+            if index > run_start {
+                append_string(mut p, text[run_start..index])
+            }
+            end_string(mut p)
+            return index + 1u64
+        }
+        if byte == '\\' {
+            if index > run_start {
+                append_string(mut p, text[run_start..index])
+            }
+            p.string_escape.push("\\")
+            run_start = index + 1u64
+        }
+        index += 1u64
+    }
+    if text.len() > run_start {
+        append_string(mut p, text[run_start..text.len()])
+    }
+    text.len()
+}
+
+/// Read number or literal characters from `start` up to the next delimiter;
+/// returns the delimiter's index.
+priv fn StreamingJsonParser.read_scalar(mut p: StreamingJsonParser, text: str, start: u64) -> u64 {
+    let end = start
+    while end < text.len() && !is_delimiter(text.byte(end)) {
+        end += 1u64
+    }
+    if end > start {
+        p.scalar.push(text[start..end])
+        if p.scalar_slot is .Some(_) {
+            p.dirty = true
+        }
+    }
+    if end < text.len() {
+        end_scalar(mut p)
+    }
+    end
+}
+
+/// Handle one character outside strings; returns the next byte index.
+priv fn StreamingJsonParser.structural(mut p: StreamingJsonParser, text: str, index: u64) -> u64 {
+    let byte = text.byte(index)
+    if byte == ' ' || byte == '\t' || byte == '\n' || byte == '\r' {
+        return index + 1u64
+    }
+    if byte == '"' {
+        start_string(mut p)
+        return index + 1u64
+    }
+    if byte == '{' || byte == '[' {
+        open_container(mut p, byte == '[')
+        return index + 1u64
+    }
+    if byte == '}' || byte == ']' {
+        close_container(mut p)
+        return index + 1u64
+    }
+    if byte == ':' {
+        if !p.stack.is_empty() {
+            let last = p.stack.len() - 1u64
+            if !p.stack[last].is_array && p.stack[last].phase == Phase.Colon {
+                p.stack[last].phase = Phase.Value
+            }
+        }
+        return index + 1u64
+    }
+    if byte == ',' {
+        if !p.stack.is_empty() {
+            let last = p.stack.len() - 1u64
+            p.stack[last].phase = if p.stack[last].is_array { Phase.Value } else { Phase.Key }
+        }
+        return index + 1u64
+    }
+    let step = std.text.scalar_len(byte)
+    p.scalar = ""
+    p.scalar.push(text[index..index + step])
+    p.scalar_slot = value_slot(p)
+    if p.scalar_slot is .Some(_) {
+        p.dirty = true
+    }
+    index + step
+}
+
+/// Where a value starting now goes, or `None` when this position takes no value.
+priv fn value_slot(p: StreamingJsonParser) -> Option<Slot> {
+    if p.stack.is_empty() {
+        if p.root.is_none() {
+            return .Some(Slot.Root)
+        }
+        return .None
+    }
+    let last = p.stack.len() - 1u64
+    if p.stack[last].is_array {
+        return .Some(Slot.Element(p.stack[last].items.len()))
+    }
+    // A missing colon is tolerated: `{"a" 1}` reads as `{"a": 1}`.
+    if (p.stack[last].phase == Phase.Value || p.stack[last].phase == Phase.Colon) && p.stack[last].key is .Some(key) {
+        return .Some(Slot.Member(key.clone()))
+    }
+    .None
+}
+
+/// The path of a value at `slot` in the innermost open container, when its
+/// changes are reported.
+priv fn reported_path(p: StreamingJsonParser, slot: Option<Slot>) -> Option<Vec<JsonPathSegment>> {
+    if slot is .None {
+        return .None
+    }
+    if slot is .Some(.Root) {
+        return .Some([])
+    }
+    if p.stack.is_empty() {
+        return .None
+    }
+    let last = p.stack.len() - 1u64
+    if !p.stack[last].reports_inside {
+        return .None
+    }
+    let path: Vec<JsonPathSegment> = match p.stack[last].path {
+        .Some(parent) => parent.clone(),
+        .None => return .None,
+    }
+    if slot is .Some(.Member(key)) {
+        path.push(JsonPathSegment.Key(key.clone()))
+    } else if slot is .Some(.Element(index)) {
+        path.push(JsonPathSegment.Index(index))
+    }
+    .Some(path)
+}
+
+/// Continue an escape with `byte`; returns false when `byte` is not part of it
+/// and must be read normally.
+priv fn continue_escape(mut p: StreamingJsonParser, byte: u8) -> bool {
+    if p.string_escape.len() == 1u64 {
+        if simple_escape_scalar(byte) is .Some(code) {
+            p.string_escape = ""
+            append_code_unit(mut p, code)
+            return true
+        }
+        if byte == 'u' {
+            p.string_escape.push("u")
+            return true
+        }
+        // Invalid escape: keep the backslash as text and read the character
+        // normally, as repairJson() does.
+        p.string_escape = ""
+        append_string(mut p, "\\")
+        return false
+    }
+    if is_hex_byte(byte) {
+        p.string_escape.push_byte(byte & 127u8)
+        if p.string_escape.len() < 6u64 {
+            return true
+        }
+        let code = parse_hex_escape(p.string_escape)
+        p.string_escape = ""
+        append_code_unit(mut p, code)
+        return true
+    }
+    // `\u` without four hex digits: keep it as text and read the character
+    // normally, as repairJson() does.
+    let literal = p.string_escape.clone()
+    p.string_escape = ""
+    append_string(mut p, literal)
+    false
+}
+
+/// A simple JSON escape's scalar value, or `None` for any other byte.
+priv fn simple_escape_scalar(byte: u8) -> Option<u32> {
+    match byte {
+        '"' => .Some(0x22u32),
+        '\\' => .Some(0x5cu32),
+        '/' => .Some(0x2fu32),
+        'b' => .Some(0x08u32),
+        'f' => .Some(0x0cu32),
+        'n' => .Some(0x0au32),
+        'r' => .Some(0x0du32),
+        't' => .Some(0x09u32),
+        _ => .None,
+    }
+}
+
+/// Decode the four hex digits of a `\uXXXX` escape held in `escape`.
+priv fn parse_hex_escape(escape: str) -> u32 {
+    let value = 0u32
+    let i = 2u64
+    while i < 6u64 {
+        value = value * 16u32 + hex_value(escape.byte(i)).to_u32()
+        i += 1u64
+    }
+    value
+}
+
+priv fn hex_value(byte: u8) -> u8 {
+    if byte >= '0' && byte <= '9' {
+        byte - '0'
+    } else if byte >= 'a' && byte <= 'f' {
+        byte - 'a' + 10u8
+    } else {
+        byte - 'A' + 10u8
+    }
+}
+
+priv fn is_hex_byte(byte: u8) -> bool {
+    (byte >= '0' && byte <= '9') || (byte >= 'a' && byte <= 'f') || (byte >= 'A' && byte <= 'F')
+}
+
+/// Append raw or literal text to the open string.
+priv fn append_string(mut p: StreamingJsonParser, text: str) {
+    flush_pending_high(mut p)
+    append_value_text(mut p, text)
+}
+
+/// Append a UTF-16 code unit decoded from a `\uXXXX` escape, combining escaped
+/// surrogate pairs into one Unicode scalar as Blood strings hold scalars only.
+priv fn append_code_unit(mut p: StreamingJsonParser, code: u32) {
+    if code >= 0xD800u32 && code <= 0xDBFFu32 {
+        flush_pending_high(mut p)
+        p.string_high = .Some(code)
+        return
+    }
+    if code >= 0xDC00u32 && code <= 0xDFFFu32 {
+        let high = std.mem.take(mut p.string_high)
+        if high is .Some(unit) {
+            let scalar = 0x10000u32 + (unit - 0xD800u32) * 0x400u32 + (code - 0xDC00u32)
+            let text = std.text.from_scalar(scalar)
+            append_value_text(mut p, text)
+        } else {
+            let text = std.text.from_scalar(0xFFFDu32)
+            append_value_text(mut p, text)
+        }
+        return
+    }
+    flush_pending_high(mut p)
+    let text = std.text.from_scalar(code)
+    append_value_text(mut p, text)
+}
+
+/// A held high surrogate that was not followed by a low half becomes U+FFFD.
+priv fn flush_pending_high(mut p: StreamingJsonParser) {
+    let high = std.mem.take(mut p.string_high)
+    if high is .Some(_) {
+        let text = std.text.from_scalar(0xFFFDu32)
+        append_value_text(mut p, text)
+    }
+}
+
+/// Append text to the open string's value and extend or report the matching
+/// change. Key strings are not placed and report nothing.
+priv fn append_value_text(mut p: StreamingJsonParser, text: str) {
+    p.string_text.push(text)
+    if p.string_target_key {
+        return
+    }
+    if p.string_slot is .None {
+        return
+    }
+    p.dirty = true
+    if p.string_path is .Some(path) {
+        if p.string_change_index is .Some(index) && index + 1u64 == p.changes.len() {
+            p.changes[index].text.push(text)
+        } else {
+            let next = push_append(mut p, path.clone(), text.clone())
+            p.string_change_index = .Some(next)
+        }
+    }
+}
+
+priv fn start_string(mut p: StreamingJsonParser) {
+    p.string_open = true
+    p.string_text = ""
+    p.string_escape = ""
+    p.string_high = .None
+    p.string_change_index = .None
+    let is_key = if p.stack.is_empty() {
+        false
+    } else {
+        let last = p.stack.len() - 1u64
+        // A missing comma is tolerated: `{"a": 1 "b": 2}` reads the second member.
+        !p.stack[last].is_array && (p.stack[last].phase == Phase.Key || p.stack[last].phase == Phase.Comma)
+    }
+    if is_key {
+        p.string_target_key = true
+        p.string_slot = .None
+        p.string_path = .None
+        return
+    }
+    p.string_target_key = false
+    let slot = value_slot(p)
+    let path = reported_path(p, slot)
+    p.string_slot = slot.clone()
+    p.string_path = path.clone()
+    if slot is .Some(_) {
+        place(mut p, slot, JsonValue.Str(""))
+    }
+    if path is .Some(target) {
+        let index = push_set_string(mut p, target)
+        p.string_change_index = .Some(index)
+    }
+}
+
+priv fn end_string(mut p: StreamingJsonParser) {
+    flush_pending_high(mut p)
+    p.string_open = false
+    if p.string_target_key {
+        if !p.stack.is_empty() {
+            let last = p.stack.len() - 1u64
+            let key = p.string_text.clone()
+            p.stack[last].key = .Some(key)
+            p.stack[last].phase = Phase.Colon
+        }
+    } else {
+        if p.string_slot is .Some(slot) && !p.string_text.is_empty() {
+            let value = JsonValue.Str(p.string_text.clone())
+            place(mut p, .Some(slot.clone()), value)
+        }
+        value_ended(mut p)
+    }
+    p.string_slot = .None
+    p.string_path = .None
+    p.string_change_index = .None
+}
+
+priv fn end_scalar(mut p: StreamingJsonParser) {
+    let token = p.scalar.clone()
+    p.scalar = ""
+    let slot = std.mem.take(mut p.scalar_slot)
+    let parsed = scalar_value(token)
+    if parsed is .Some(value) {
+        let path = reported_path(p, slot)
+        if path is .Some(target) {
+            place(mut p, slot, value.clone())
+            let _ = push_set(mut p, target, value)
+        } else {
+            place(mut p, slot, value)
+        }
+    }
+    value_ended(mut p)
+}
+
+/// A value in the innermost frame, or the root value when there is no frame,
+/// has ended.
+priv fn value_ended(mut p: StreamingJsonParser) {
+    if p.stack.is_empty() {
+        // Text after the root value is ignored, but only once a root value exists.
+        if p.root.is_some() {
+            p.done = true
+        }
+        return
+    }
+    let last = p.stack.len() - 1u64
+    p.stack[last].phase = Phase.Comma
+}
+
+/// Set the value at `slot` in the open path; nothing for a value in an invalid
+/// position.
+priv fn place(mut p: StreamingJsonParser, slot: Option<Slot>, move value: JsonValue) {
+    let target = match slot {
+        .Some(inner) => inner,
+        .None => return,
+    }
+    p.dirty = true
+    match target {
+        .Root => p.root = .Some(value),
+        .Element(index) => {
+            if p.stack.is_empty() {
+                return
+            }
+            let last = p.stack.len() - 1u64
+            if index == p.stack[last].items.len() {
+                p.stack[last].size += 1u64
+                p.path_cost += 1u64
+                p.stack[last].items.push(value)
+            } else if index < p.stack[last].items.len() {
+                p.stack[last].items[index] = value
+            }
+        },
+        .Member(key) => {
+            if p.stack.is_empty() {
+                return
+            }
+            let last = p.stack.len() - 1u64
+            if !p.stack[last].members.contains_str(key) {
+                p.stack[last].size += 1u64
+                p.path_cost += 1u64
+            }
+            p.stack[last].members.insert_str_view(key, value)
+        },
+    }
+}
+
+priv fn open_container(mut p: StreamingJsonParser, is_array: bool) {
+    let slot = value_slot(p)
+    let path = reported_path(p, slot)
+    if slot is .Some(_) {
+        place(mut p, slot, empty_container(is_array))
+    }
+    let reports_inside = if path is .Some(target) { target.len() < MAX_REPORTED_DEPTH } else { false }
+    p.stack.push(Frame {
+        is_array,
+        items: [],
+        members: std.Map.new<str, JsonValue>(),
+        slot,
+        path: path.clone(),
+        reports_inside,
+        size: 0u64,
+        key: .None,
+        phase: if is_array { Phase.Value } else { Phase.Key },
+    })
+    p.path_cost += 1u64
+    p.dirty = true
+    if path is .Some(target) {
+        let _ = push_set(mut p, target, empty_container(is_array))
+    }
+}
+
+priv fn close_container(mut p: StreamingJsonParser) {
+    if p.stack.is_empty() {
+        // A stray closer outside any container is ignored.
+        return
+    }
+    let frame = try { p.stack.pop()? } catch { std.NotFound { .. } => return }
+    p.path_cost -= frame.size + 1u64
+    p.dirty = true
+    let frame_path = frame.path.clone()
+    let frame_slot = frame.slot.clone()
+    let reports_inside = frame.reports_inside
+    let value = if frame.is_array {
+        JsonValue.Array(frame.items)
+    } else {
+        JsonValue.Object(frame.members)
+    }
+    // Too deep to report inside: the whole value, final now that it is closed.
+    if !reports_inside && frame_path is .Some(target) {
+        let _ = push_set(mut p, target, value.clone())
+    }
+    place(mut p, frame_slot, value)
+    value_ended(mut p)
+}
+
+priv fn empty_container(is_array: bool) -> JsonValue {
+    if is_array {
+        JsonValue.Array([])
+    } else {
+        JsonValue.Object(std.Map.new<str, JsonValue>())
+    }
+}
+
+priv fn push_set(mut p: StreamingJsonParser, move path: Vec<JsonPathSegment>, move value: JsonValue) -> u64 {
+    let change = OpenChange {
+        is_set: true,
+        is_string: false,
+        path,
+        value,
+        text: "",
+    }
+    p.changes.push(change)
+    p.changes.len() - 1u64
+}
+
+priv fn push_set_string(mut p: StreamingJsonParser, move path: Vec<JsonPathSegment>) -> u64 {
+    let change = OpenChange {
+        is_set: true,
+        is_string: true,
+        path,
+        value: JsonValue.Null,
+        text: "",
+    }
+    p.changes.push(change)
+    p.changes.len() - 1u64
+}
+
+priv fn push_append(mut p: StreamingJsonParser, move path: Vec<JsonPathSegment>, move text: str) -> u64 {
+    let change = OpenChange {
+        is_set: false,
+        is_string: true,
+        path,
+        value: JsonValue.Null,
+        text,
+    }
+    p.changes.push(change)
+    p.changes.len() - 1u64
+}
+
+priv fn OpenChange.into_public(move change: OpenChange) -> JsonChange {
+    if change.is_set {
+        if change.is_string {
+            JsonChange.Set { path: change.path, value: JsonValue.Str(change.text) }
+        } else {
+            JsonChange.Set { path: change.path, value: change.value }
+        }
+    } else {
+        JsonChange.Append { path: change.path, text: change.text }
+    }
+}
+
+priv fn is_delimiter(byte: u8) -> bool {
+    byte == ' '
+        || byte == '\t'
+        || byte == '\n'
+        || byte == '\r'
+        || byte == ','
+        || byte == ':'
+        || byte == '{'
+        || byte == '}'
+        || byte == '['
+        || byte == ']'
+        || byte == '"'
+}
+
+/// The value of a complete number or literal token; `None` for anything else,
+/// which is dropped.
+priv fn scalar_value(token: str) -> Option<JsonValue> {
+    if token == "true" {
+        return .Some(JsonValue.Bool(true))
+    }
+    if token == "false" {
+        return .Some(JsonValue.Bool(false))
+    }
+    if token == "null" {
+        return .Some(JsonValue.Null)
+    }
+    if is_json_number(token) {
+        return .Some(JsonValue.Num(parse_json_number(token)))
+    }
+    .None
+}
+
+/// The value an unterminated number or literal token shows.
+priv fn pending_scalar_value(token: str) -> Option<JsonValue> {
+    if "true".starts_with(token) {
+        return .Some(JsonValue.Bool(true))
+    }
+    if "false".starts_with(token) {
+        return .Some(JsonValue.Bool(false))
+    }
+    if "null".starts_with(token) {
+        return .Some(JsonValue.Null)
+    }
+    if is_json_number(token) {
+        return .Some(JsonValue.Num(parse_json_number(token)))
+    }
+    if number_without_exponent_digits(token) is .Some(number) {
+        return .Some(JsonValue.Num(number))
+    }
+    .None
+}
+
+priv fn is_ascii_digit(byte: u8) -> bool {
+    byte >= '0' && byte <= '9'
+}
+
+/// Whether `token` is a complete JSON number (`-?(0|[1-9]d*)(.d+)?([eE][+-]?d+)?`).
+priv fn is_json_number(token: str) -> bool {
+    let n = token.len()
+    if n == 0u64 {
+        return false
+    }
+    let i = 0u64
+    if token.byte(0u64) == '-' {
+        i = 1u64
+    }
+    if i >= n {
+        return false
+    }
+    let first = token.byte(i)
+    if first == '0' {
+        i += 1u64
+    } else if first >= '1' && first <= '9' {
+        i += 1u64
+        while i < n && is_ascii_digit(token.byte(i)) {
+            i += 1u64
+        }
+    } else {
+        return false
+    }
+    if i < n && token.byte(i) == '.' {
+        i += 1u64
+        if i >= n || !is_ascii_digit(token.byte(i)) {
+            return false
+        }
+        while i < n && is_ascii_digit(token.byte(i)) {
+            i += 1u64
+        }
+    }
+    if i < n && (token.byte(i) == 'e' || token.byte(i) == 'E') {
+        i += 1u64
+        if i < n && (token.byte(i) == '+' || token.byte(i) == '-') {
+            i += 1u64
+        }
+        if i >= n || !is_ascii_digit(token.byte(i)) {
+            return false
+        }
+        while i < n && is_ascii_digit(token.byte(i)) {
+            i += 1u64
+        }
+    }
+    i == n
+}
+
+priv fn parse_json_number(token: str) -> f64 {
+    std.num.parse_f64(token) ?? 0.0
+}
+
+/// The mantissa of a number whose exponent has no digits yet, e.g. `-1.25e+`
+/// gives `-1.25`. Returns `None` for any other incomplete form.
+priv fn number_without_exponent_digits(token: str) -> Option<f64> {
+    let n = token.len()
+    if n == 0u64 {
+        return .None
+    }
+    let i = 0u64
+    if token.byte(0u64) == '-' {
+        i = 1u64
+    }
+    if i >= n {
+        return .None
+    }
+    let first = token.byte(i)
+    if first == '0' {
+        i += 1u64
+    } else if first >= '1' && first <= '9' {
+        i += 1u64
+        while i < n && is_ascii_digit(token.byte(i)) {
+            i += 1u64
+        }
+    } else {
+        return .None
+    }
+    if i < n && token.byte(i) == '.' {
+        i += 1u64
+        if i >= n || !is_ascii_digit(token.byte(i)) {
+            return .None
+        }
+        while i < n && is_ascii_digit(token.byte(i)) {
+            i += 1u64
+        }
+    }
+    let mantissa_end = i
+    if i >= n {
+        return .None
+    }
+    let exponent = token.byte(i)
+    if exponent != 'e' && exponent != 'E' {
+        return .None
+    }
+    i += 1u64
+    if i < n && (token.byte(i) == '+' || token.byte(i) == '-') {
+        i += 1u64
+    }
+    if i != n {
+        return .None
+    }
+    .Some(parse_json_number(token[0u64..mantissa_end]))
+}
+
+/// The value of the unterminated number, literal or string value at the end of
+/// the text, if it shows.
+priv fn pending_entry(p: StreamingJsonParser) -> Option<Pending> {
+    if p.string_open {
+        if p.string_target_key {
+            return .None
+        }
+        if p.string_slot is .Some(slot) {
+            return .Some(Pending { slot: slot.clone(), value: JsonValue.Str(p.string_text.clone()) })
+        }
+        return .None
+    }
+    if p.scalar_slot is .Some(slot) && !p.scalar.is_empty() && p.scalar.len() <= MAX_PENDING_SCALAR_LENGTH {
+        if pending_scalar_value(p.scalar) is .Some(value) {
+            return .Some(Pending { slot: slot.clone(), value })
+        }
+    }
+    .None
+}
+
+/// A fresh snapshot: copies of the open containers, innermost first, each
+/// holding the copy of its open child.
+priv fn copy_open_path(p: StreamingJsonParser, move pending: Option<Pending>) -> Option<JsonValue> {
+    if p.stack.is_empty() {
+        if pending is .Some(entry) && entry.slot is .Root {
+            return .Some(entry.value)
+        }
+        return p.root.clone()
+    }
+    let child: Option<JsonValue> = .None
+    let child_slot: Option<Slot> = .None
+    let mut_pending = pending
+    let depth_count = p.stack.len()
+    let depth = depth_count
+    while depth > 0u64 {
+        depth -= 1u64
+        let frame = p.stack[depth]
+        let innermost = depth + 1u64 == depth_count
+        let here_pending: Option<Pending> = if innermost { std.mem.take(mut mut_pending) } else { Option<Pending>.None }
+        let here_child: Option<JsonValue> = std.mem.take(mut child)
+        let copy_value = if frame.is_array {
+            let items = frame.items.clone()
+            if here_pending is .Some(entry) {
+                apply_slot_array(mut items, entry.slot, entry.value.clone())
+            }
+            if child_slot is .Some(slot) && here_child is .Some(value) {
+                apply_slot_array(mut items, slot, value)
+            }
+            JsonValue.Array(items)
+        } else {
+            let members = frame.members.clone()
+            if here_pending is .Some(entry) {
+                apply_slot_object(mut members, entry.slot, entry.value.clone())
+            }
+            if child_slot is .Some(slot) && here_child is .Some(value) {
+                apply_slot_object(mut members, slot, value)
+            }
+            JsonValue.Object(members)
+        }
+        child = .Some(copy_value)
+        child_slot = frame.slot.clone()
+    }
+    if child_slot is .Some(.Root) {
+        child
+    } else {
+        p.root.clone()
+    }
+}
+
+priv fn apply_slot_array(mut items: Vec<JsonValue>, slot: Slot, move value: JsonValue) {
+    match slot {
+        .Element(index) => {
+            if index < items.len() {
+                items[index] = value
+            } else if index == items.len() {
+                items.push(value)
+            }
+        },
+        _ => {},
+    }
+}
+
+priv fn apply_slot_object(mut members: std.Map<str, JsonValue>, slot: Slot, move value: JsonValue) {
+    match slot {
+        .Member(key) => members.insert_str_view(key, move value),
+        _ => {},
+    }
+}
+
+/// The arguments of one streaming tool call: the raw text, for the one full
+/// parse when the call ends, and a `StreamingJsonParser` for the partial
+/// arguments in between.
+pub struct ToolCallArgumentsStream {
+    priv text: str
+    priv parser: StreamingJsonParser
+    priv snapshot_version: u64
+    priv arguments: JsonValue
+}
+
+/// Creates an empty tool-call arguments stream.
+pub fn ToolCallArgumentsStream.new() -> ToolCallArgumentsStream {
+    ToolCallArgumentsStream {
+        text: "",
+        parser: StreamingJsonParser.new(),
+        snapshot_version: 0u64,
+        arguments: empty_container(false),
+    }
+}
+
+/// Append a piece of argument text; returns the partial arguments as a view,
+/// which stays valid until the next call that changes the stream.
+pub fn ToolCallArgumentsStream.append(mut stream: ToolCallArgumentsStream, delta: str) -> view JsonValue {
+    stream.text.push(delta)
+    let changes = stream.parser.append(delta)
+    discard_changes(move changes)
+    partial(mut stream)
+}
+
+/// Take the provider's complete argument text. When it continues the text so
+/// far, returns the missing piece as `delta`; otherwise starts over with
+/// `text`. Either way returns the partial arguments of `text`.
+pub fn ToolCallArgumentsStream.replace(mut stream: ToolCallArgumentsStream, text: str) -> StreamReplace {
+    if text.starts_with(stream.text) {
+        let delta = text[stream.text.len()..text.len()]
+        if delta.is_empty() {
+            let view_partial = partial(mut stream)
+            StreamReplace { delta: .Some(""), arguments: view_partial.to_owned() }
+        } else {
+            let view_partial = stream.append(delta)
+            StreamReplace { delta: .Some(delta.clone()), arguments: view_partial.to_owned() }
+        }
+    } else {
+        stream.text = ""
+        stream.parser = StreamingJsonParser.new()
+        stream.snapshot_version = 0u64
+        stream.arguments = empty_container(false)
+        let view_partial = stream.append(text)
+        StreamReplace { delta: .None, arguments: view_partial.to_owned() }
+    }
+}
+
+/// The final arguments: one full parse of the complete text, which reports
+/// malformed arguments.
+pub fn ToolCallArgumentsStream.finish(stream: ToolCallArgumentsStream) -> ToolCallArguments {
+    parse_tool_call_arguments(.Some(stream.text.clone()))
+}
+
+/// The raw argument text received so far.
+pub fn ToolCallArgumentsStream.text(stream: ToolCallArgumentsStream) -> view str {
+    stream.text
+}
+
+priv fn discard_changes(move changes: Vec<JsonChange>) {
+    for _ in move changes {
+    }
+}
+
+priv fn partial(mut stream: ToolCallArgumentsStream) -> view JsonValue {
+    let _ = stream.parser.snapshot()
+    let version = stream.parser.snapshot_version()
+    if version != stream.snapshot_version {
+        stream.snapshot_version = version
+        let replacement: Option<JsonValue> = if stream.parser.snapshot() is .Some(value) && value is .Object(_) {
+            .Some(value.to_owned())
+        } else {
+            .None
+        }
+        stream.arguments = match replacement {
+            .Some(value) => value,
+            .None => empty_container(false),
+        }
+    }
+    stream.arguments
+}

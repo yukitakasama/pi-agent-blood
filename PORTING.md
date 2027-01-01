@@ -9,7 +9,7 @@ reference; all ported code lives under `packages/`.
 
 | Upstream package | Upstream path | Blood package | Blood path | Status |
 |---|---|---|---|---|
-| `@earendil-works/pi-ai` | `upstream/pi/packages/ai` | `pi_ai` | `packages/ai` | **Partial** — `src/utils/json-parse.ts` (completed-call parser only) and `src/utils/sse.ts` ported; streaming parser and the rest of pi-ai pending |
+| `@earendil-works/pi-ai` | `upstream/pi/packages/ai` | `pi_ai` | `packages/ai` | **Partial** — `src/utils/json-parse.ts` (completed-call parser only), `src/utils/streaming-json.ts` (`StreamingJsonParser`, `ToolCallArgumentsStream`), and `src/utils/sse.ts` ported; `parseStreamingJson`/partial-json and the rest of pi-ai pending |
 | `@earendil-works/pi-agent-core` | `upstream/pi/packages/agent` | `pi_agent` (reserved) | `packages/agent` | Not started |
 | `@earendil-works/pi-tui` | `upstream/pi/packages/tui` | `pi_tui` (reserved) | `packages/tui` | Not started |
 | `@earendil-works/pi-coding-agent` | `upstream/pi/packages/coding-agent` | `pi_coding_agent` (reserved) | `packages/coding-agent` | Not started |
@@ -38,7 +38,7 @@ order:
 4. `tui`
 5. `codemode`
 6. `mcp`
-7. `ai` (finish what is left: streaming JSON parser, types, models, providers, ...)
+7. `ai` (finish what is left: `parseStreamingJson`/partial-json, types, models, providers, ...)
 8. `durable`
 9. `env`
 10. `agent`

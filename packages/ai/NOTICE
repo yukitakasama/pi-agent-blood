@@ -8,17 +8,27 @@ licensed under the MIT License.
 Files adapted:
   packages/ai/src/utils/json-parse.ts -> packages/ai/src/utils/json_parse.blood
     repairJson, parseJsonWithRepair, parseToolCallArguments
+  packages/ai/src/utils/streaming-json.ts -> packages/ai/src/utils/streaming_json.blood
+    StreamingJsonParser, ToolCallArgumentsStream, JsonValue, JsonPath, JsonChange
   packages/ai/src/utils/sse.ts -> packages/ai/src/utils/sse.blood
     SseDecoder, ServerSentEvent
 
 Upstream baseline: @earendil-works/pi-ai 1.12.0,
 commit 6549fef836a13f6e9e8a073761c809616e5dd19a for json-parse.ts,
-snapshot commit 58ac65df2476a35430267a9d0c77fb9f9cb9a5a4 for sse.ts.
+snapshot commit 58ac65df2476a35430267a9d0c77fb9f9cb9a5a4 for streaming-json.ts
+and sse.ts.
 
 Changes: the functions were rewritten for Blood and return std.json.Value instead
 of a generic TypeScript value. The parser error text comes from Blood's std.json
 instead of V8 JSON.parse. parseStreamingJson and its partial-json dependency are
-not part of this module. The SSE decoder is a Blood struct with std.bytes /
-std.text UTF-8 decoding instead of a JavaScript class using TextDecoder, and
-uses Option<str> for the nullable event name. See MODULE.md for the exact
-behavioral divergences.
+not part of this module. The streaming JSON parser is rewritten as Blood structs
+with a local JsonValue enum, view snapshots, and Unicode-scalar surrogate
+handling, and delegates its final tool-call parse to the completed-call parser.
+The SSE decoder is a Blood struct with std.bytes / std.text UTF-8 decoding
+instead of a JavaScript class using TextDecoder, and uses Option<str> for the
+nullable event name. See MODULE.md for the exact behavioral divergences.
+
+Test vectors in packages/ai/src/utils/streaming_json_tests.blood include the
+partial-json and fixJson tables from upstream's streaming-json.test.ts
+(partial-json MIT, fixJson Apache-2.0) and the JSONTestSuite fixture from
+upstream pi-ai's test/data/json-test-suite.json.

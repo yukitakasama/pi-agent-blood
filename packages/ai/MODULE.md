@@ -1,18 +1,23 @@
 # Modules: `pi_ai`
 
-This package currently ports two upstream files from
+This package currently ports three upstream files from
 [earendil-works/pi](https://github.com/earendil-works/pi),
 `@earendil-works/pi-ai` 1.12.0:
 
 - `packages/ai/src/utils/json-parse.ts` (completed tool-call JSON parser;
-  streaming parsing pending) -> `src/utils/json_parse.blood`.
+  `parseStreamingJson` and its partial-json dependency pending)
+  -> `src/utils/json_parse.blood`.
+- `packages/ai/src/utils/streaming-json.ts` (incremental
+  `StreamingJsonParser` and `ToolCallArgumentsStream`)
+  -> `src/utils/streaming_json.blood`.
 - `packages/ai/src/utils/sse.ts` (incremental server-sent-event decoder)
   -> `src/utils/sse.blood`.
 
 The JSON parser was written against commit
 `6549fef836a13f6e9e8a073761c809616e5dd19a` and is byte-identical at the
-snapshot commit `58ac65df2476a35430267a9d0c77fb9f9cb9a5a4`; the SSE decoder
-was taken from that snapshot commit.
+snapshot commit `58ac65df2476a35430267a9d0c77fb9f9cb9a5a4`; the streaming JSON
+parser (with its tests and JSONTestSuite fixture) and the SSE decoder were
+taken from that snapshot commit.
 
 ## Module: completed tool-call JSON parser
 
@@ -20,8 +25,9 @@ was taken from that snapshot commit.
   `@earendil-works/pi-ai` 1.12.0.
 - Blood: `src/utils/json_parse.blood`, namespace `pi_ai`.
 
-`parseStreamingJson`, `StreamingJsonParser`, and the partial-json dependency are
-deliberately **not** ported yet. This module handles only finished arguments.
+`parseStreamingJson` and its partial-json dependency are deliberately **not**
+ported yet. This module handles only finished arguments; the incremental
+`StreamingJsonParser` lives in `src/utils/streaming_json.blood` below.
 
 ## Upstream mapping
 
@@ -147,6 +153,134 @@ Added coverage:
 - duplicate keys and exact number text in `std.json.Value`;
 - the embedded benchmark fixtures' sizes, repair, and parse behavior.
 
+## Module: incremental streaming JSON parser
+
+- Upstream: `packages/ai/src/utils/streaming-json.ts`,
+  `packages/ai/test/streaming-json.test.ts`, and
+  `packages/ai/test/data/json-test-suite.json` from
+  `@earendil-works/pi-ai` 1.12.0, snapshot commit
+  `58ac65df2476a35430267a9d0c77fb9f9cb9a5a4`.
+- Blood: `src/utils/streaming_json.blood`,
+  `src/utils/streaming_json_tests.blood`, namespace `pi_ai`.
+- Dependencies: uses `pi_ai.parse_tool_call_arguments` from
+  `src/utils/json_parse.blood` (already ported); no capabilities or workspace
+  dependencies (`caps: []`, `deps: []`). `JsonValue` is defined in this module
+  rather than in the unported `types.ts`; `parseStreamingJson` and its external
+  partial-json dependency are out of scope.
+
+### Upstream mapping
+
+| Upstream | Blood | Notes |
+|---|---|---|
+| `JsonValue` (`types.ts`) | `pub enum JsonValue { Null, Bool(bool), Num(f64), Str(str), Array(Vec<JsonValue>), Object(std.Map<str, JsonValue>) }` | local value type; `undefined`/absent snapshot is `Option.None`, JSON `null` is `.Null` |
+| `JsonPath = readonly (string \| number)[]` | `Vec<JsonPathSegment>` with `pub enum JsonPathSegment { Key(str), Index(u64) }` | Blood has no type alias or untagged union; array indices are `u64` |
+| `JsonChange = { kind: "set"; path; value } \| { kind: "append"; path; text }` | `pub enum JsonChange { Set { path: Vec<JsonPathSegment>, value: JsonValue }, Append { path: Vec<JsonPathSegment>, text: str } }` | same ordering and timing of reports |
+| `class StreamingJsonParser` | `pub struct StreamingJsonParser` | private state; constructed with `StreamingJsonParser.new()` |
+| `StreamingJsonParser.append(text)` | `pi_ai.StreamingJsonParser.append(mut p: StreamingJsonParser, text: str) -> Vec<JsonChange>` | reads each piece once; returns the changes it made in order |
+| `StreamingJsonParser.snapshot()` | `pi_ai.StreamingJsonParser.snapshot(mut p: StreamingJsonParser) -> Option<view JsonValue>` | `None` before a value starts; returned view borrows the cached snapshot until the next `append()`; use `.to_owned()` to keep an independent value |
+| `class ToolCallArgumentsStream` | `pub struct ToolCallArgumentsStream` | private text, parser, and cached partial arguments |
+| `ToolCallArgumentsStream.append(delta)` | `pi_ai.ToolCallArgumentsStream.append(mut stream: ToolCallArgumentsStream, delta: str) -> view JsonValue` | partial arguments are the snapshot when it is an object, otherwise `{}`; view stays valid until the next mutating call |
+| `ToolCallArgumentsStream.replace(text)` | `pi_ai.ToolCallArgumentsStream.replace(mut stream: ToolCallArgumentsStream, text: str) -> StreamReplace` | `StreamReplace { delta: Option<str>, arguments: JsonValue }`: `Some("")` when the text is unchanged, `Some(missing)` when it extends the stream, `None` when it restarts |
+| `ToolCallArgumentsStream.finish()` | `pi_ai.ToolCallArgumentsStream.finish(stream: ToolCallArgumentsStream) -> ToolCallArguments` | delegates to `parse_tool_call_arguments(.Some(text))`; returns `arguments: std.json.Value` and `error: Option<str>` |
+| `ToolCallArgumentsStream.text` getter | `pi_ai.ToolCallArgumentsStream.text(stream: ToolCallArgumentsStream) -> view str` | raw text received so far |
+| `parseToolCallArguments` (import) | `pi_ai.parse_tool_call_arguments(text: Option<str>) -> ToolCallArguments` | existing module in `src/utils/json_parse.blood` |
+| `ToolCall["arguments"]` | `JsonValue` for partial arguments; `std.json.Value` in `finish()`'s `ToolCallArguments` | the existing completed-call parser keeps its `std.json.Value` API |
+
+### Behavior parity
+
+- `append` reads each piece once with the same chunk-independent state machine
+  as upstream: unterminated strings show characters read so far, incomplete
+  escapes are held back until complete, unterminated containers show the
+  members/elements read so far, a member whose key or value has not started is
+  omitted, literal prefixes (`true`, `false`, `null`) and valid unterminated
+  numbers show, and an exponent without digits is ignored.
+- Malformed text is read leniently as upstream: raw control characters inside
+  strings stay visible, invalid escapes such as `\d` and malformed `\u` escapes
+  stay literal, missing commas and colons are tolerated, values in invalid
+  positions and unknown words are dropped, and text after the root value is
+  ignored. Neither `append` nor `snapshot` throws.
+- Snapshots are copies of the open containers (innermost first) over the
+  completed value, as upstream; a snapshot copied with `.to_owned()` never
+  changes after later appends.
+- Changes match upstream: a new key, member, array item or finished value
+  reports `Set` (strings first reported with their first text and empty
+  containers when opened); extending an open string reports `Append`; a value
+  that ends and a string that starts in the same piece report in that order;
+  incomplete number/literal scalars are omitted from changes; a container
+  nested deeper than 32 levels is reported once as its whole value when it
+  closes; values in invalid positions and text after the root report nothing.
+- Copy credit and preview lag follow upstream: `append` adds
+  `CREDIT_PER_APPEND = 256` plus `CREDIT_PER_CHARACTER = 8` per byte;
+  `snapshot` spends the open-path copy cost and returns the previous snapshot
+  while the cost exceeds the credit. Pending scalars longer than 64 bytes are
+  not shown by `snapshot`, matching upstream.
+- `ToolCallArgumentsStream`: `append` returns `{}` until the partial root is an
+  object; unchanged text returns the same partial arguments; `replace` reports
+  the missing suffix for a continuing text and restarts with `delta: None`
+  otherwise; `finish` performs one full `parse_tool_call_arguments` call so
+  malformed arguments are reported with the existing completed-call behavior.
+- JSON values keep insertion order and update duplicate keys in their first
+  position; `__proto__` is an ordinary key with no prototype effects. Number
+  tokens use the same JSON number grammar and `std.num.parse_f64`; huge
+  exponents overflow to ±Infinity and tiny exponents underflow to zero as with
+  JavaScript `Number`.
+
+### Deliberate divergences from the TypeScript implementation
+
+| Area | Upstream TypeScript | This Blood port | Reason |
+|---|---|---|---|
+| Value representation | dynamic JS values (`JsonValue` from `types.ts`); objects are JS objects with prototypes and property enumeration rules | `JsonValue` enum with `Vec` arrays and `std.Map<str, JsonValue>` objects; no prototypes or `undefined` | Blood has no JavaScript value model and `types.ts` is not ported; `std.Map` is the natural object type |
+| Object keys | own properties, with integer-like key enumeration order and `__proto__` defined as an own data property | `std.Map` keys with no prototype; `__proto__` is an ordinary key; an existing key updates its value in place | no JS objects/prototypes; duplicate-key first-position behavior is tested |
+| Snapshot ownership | `snapshot()` returns an independent plain value; snapshots never change afterwards | `snapshot()` returns `Option<view JsonValue>` borrowing the parser cache until the next `append()`; `.to_owned()` copies it into an independent value | Blood ownership/view model avoids forcing a clone on every call; copied snapshots remain immutable |
+| Partial tool-call views | `ToolCallArgumentsStream.append`/`replace` return a JS object reference (a new object when the partial changed) | `append` returns `view JsonValue` into the stream's stored partial arguments; `replace` returns a `StreamReplace` whose `arguments` is owned; views are valid until the next mutating call | Blood has no shared mutable object references and returning a view avoids copying on every delta |
+| Unicode strings | JS UTF-16 strings can hold lone surrogates; a `\uXXXX` high surrogate shows immediately as a lone UTF-16 unit and `JSON.parse` can retain it | Blood `str` holds Unicode scalars only: a high surrogate is held while the string is open and combined with a following low half; a lone high surrogate becomes U+FFFD at string end or before the next scalar, and a lone low surrogate becomes U+FFFD immediately | Blood strings cannot represent lone surrogates; this is the closest scalar representation of `String.fromCharCode`/`JSON.parse` |
+| Partial vs final argument type | both use the same `JsonValue`/`ToolCall["arguments"]` type | partial `append`/`replace` return streaming `JsonValue`; `finish()` returns `ToolCallArguments` from `json_parse.blood` whose `arguments` is `std.json.Value` | the completed-call parser was ported earlier with `std.json.Value`; preserving its public API keeps the two modules compatible; callers convert between the two value models if they need to compare them |
+| API shape | classes with methods and getters; `replace` returns an inline object type | structs with namespace methods taking `mut`; `StreamReplace` names the inline return type; `text()` is a method | Blood has no classes or structural inline object types; methods on structs are the package convention |
+| Deep nesting test | iterative parser, cost test at depth 200,000 with a wall-clock limit | iterative parser unchanged; test uses a lower depth and no wall-clock threshold (see Tests) | VM/AOT test environment limits; this is a test-harness adaptation, not a parser behavior change |
+
+No Blood capabilities or package dependencies are required. `JsonValue.Num` is
+an `f64`, so a valid JSON number with a huge exponent can be non-finite, as it
+can be with JavaScript `Number`; callers that require finite JSON data should
+check `std.f64.is_finite`.
+
+### Tests
+
+`src/utils/streaming_json_tests.blood` contains 27 tests. Upstream
+`streaming-json.test.ts` has 30 `it` cases plus one `it.each` table (74
+partial-json/fixJson vectors) and the 316-document `json-test-suite.json`
+fixture. 26 upstream cases are ported or adapted, and five are not ported:
+
+1. `matches today's parseStreamingJson at every prefix of compact documents` —
+   skipped because `parseStreamingJson` and its external partial-json dependency
+   are out of scope; the same incomplete-prefix model is covered by the ported
+   independent reference comparison and vectors.
+2. `allocates linearly in the streamed text, never per accumulated text` —
+   skipped; uses Node's `allocatedBytes`/GC helper, which has no equivalent in
+   the Blood test engine.
+3. `keeps very large open arrays linear by letting their preview lag` —
+   skipped for the same allocation helper; the copy-credit and preview-lag
+   implementation is ported unchanged.
+4. `reads deep nesting without recursion and in linear time` — adapted to
+   depth 200 with a functional traversal assertion and no wall-clock timing
+   (upstream uses depth 200,000 and a 5-second threshold); the parser remains
+   iterative.
+5. `is collected with its snapshots once the stream is dropped` — skipped;
+   Node `WeakRef`/`collectGarbage` helper.
+
+The 74 vectors from the partial-json and fixJson tables in the upstream test
+are ported with the same inputs and expected values. The 316 base64 documents
+of `test/data/json-test-suite.json` are embedded unchanged and decoded in the
+test. The 500-nested-arrays document (`i_structure_500_nested_arrays.json`) is
+checked in its own test rather than in the fixture loop because combining that
+deep snapshot with the decoded fixture vector in one test frame reaches the VM
+test engine's value clone nesting limit; it is still checked at full-size, 1,
+and 3-byte chunks and traversed to depth 500.
+
+The upstream test vectors are attributed in their source comments to partial-json
+(MIT, https://github.com/promplate/partial-json-parser-js) and fixJson
+(Apache-2.0, https://github.com/vercel/ai); the fixture is the JSONTestSuite
+data checked in with upstream `pi-ai`.
+
 ## Module: server-sent-event decoder
 
 - Upstream: `packages/ai/src/utils/sse.ts` and
@@ -231,8 +365,8 @@ Added coverage for the port and its edge cases:
 9. `replaces invalid UTF-8 with U+FFFD like TextDecoder`
 10. `strips only a leading BOM and resets it for a reused decoder`
 
-Not covered here: the other pi-ai modules (streaming JSON, types, providers),
-which are not ported yet.
+Not covered here: the other pi-ai modules (`parseStreamingJson` and its
+partial-json dependency, types, providers), which are not ported yet.
 
 Commands (run from the repository root or `packages/ai`; targets Blood 0.0.25):
 
@@ -244,5 +378,13 @@ blood test --release
 blood lint
 ```
 
-The upstream streaming tests are not ported because those functions are not in
-this package.
+The remaining upstream streaming tests that need `parseStreamingJson`, Node
+GC/allocation helpers, or wall-clock thresholds are listed in the streaming
+module tests section above.
+
+Local verification with Blood 0.0.25: `blood check` ok, `blood lint` 0
+findings, and `blood test`, `blood test --release` each passed 70/70 workspace
+tests (56 in `pi_ai`, 14 in `pi_telemetry`). `blood test --engine vm` passed
+70/70 with `--timeout='pi_telemetry.renders deep trees without recursive calls=60'`;
+the pre-existing telemetry deep-tree case exceeds the default 30-second timeout
+on this local Windows VM (it passes with 60 seconds and is unrelated to `pi_ai`).
