@@ -1690,22 +1690,8 @@ test "tool call arguments stream replaces text and returns the missing piece" {
     assert json_eq(second.arguments, obj(["b"], [num(2.0)]))
 }
 
-// The tool stream normalizes a non-object root to no arguments yet. Everything
-// else is the complete snapshot of the prefix, including pending scalars.
-priv fn tool_expected_at(text: str) -> JsonValue {
-    let source = text.clone()
-    let parser = StreamingJsonParser.new()
-    let _ = parser.append(source)
-    if parser.snapshot() is .Some(value) {
-        if value is .Object(_) {
-            return value.to_owned()
-        }
-    }
-    empty_object_value()
-}
-
-// Keep the streamed values as views while collecting them, and own them only
-// as temporaries for the comparison: the VM's coverage instrumentation cannot
+// Compare each prefix against a fresh parser. The streamed view is owned only
+// as a temporary for the comparison: the VM's coverage instrumentation cannot
 // clone deeply nested owned locals across steps.
 priv fn check_tool_matches_snapshot_at_every_prefix(text: str) {
     let source = text.clone()
@@ -1739,6 +1725,9 @@ test "tool call arguments stream keeps pending scalars in sync at every prefix" 
     let long_number = "{\"a\":"
     long_number.push(repeat_unit("9", 70u64))
     long_number.push(",\"b\":2}")
+    let long_duplicate = "{\"a\":{\"old\":1},\"a\":"
+    long_duplicate.push(repeat_unit("9", 70u64))
+    long_duplicate.push("}")
     let docs: Vec<str> = [
         "{\"a\":1}",
         "{\"a\":-12.5e+4}",
@@ -1754,6 +1743,10 @@ test "tool call arguments stream keeps pending scalars in sync at every prefix" 
         "{\"a\":[1,trux,2]}",
         "{\"a\":\"xy",
         long_number,
+        long_duplicate,
+        "{\"a\":{\"old\":[1,2,3]},\"a\":trux,\"b\":4}",
+        "{\"a\":{\"old\":1},\"a\":true,\"a\":tx,\"b\":2}",
+        "{\"before\":0,\"a\":{\"old\":1},\"after\":2,\"a\":trux}",
     ]
     for text in docs {
         check_tool_matches_snapshot_at_every_prefix(text)
@@ -1797,6 +1790,34 @@ test "tool call arguments stream keeps pending scalars in sync at every prefix" 
     let restarted = replacing.replace("{\"c\":12")
     assert restarted.delta.is_none()
     assert json_eq(restarted.arguments, obj(["c"], [num(12.0)]))
+}
+
+test "tool preview restores moved duplicate baselines and clears them on commit" {
+    let restored = ToolCallArgumentsStream.new()
+    let _ = restored.append("{\"before\":0,\"a\":{\"old\":[1,2]},\"after\":2,\"a\":tru")
+    match restored.append("x").to_owned() {
+        .Object(members) => {
+            let keys = members.keys_view()
+            assert keys.len() == 3u64
+            assert keys[0] == "before"
+            assert keys[1] == "a"
+            assert keys[2] == "after"
+            if members.get_view_str("a") is .Some(value) {
+                assert json_eq(value.to_owned(), obj(["old"], [arr([num(1.0), num(2.0)])]))
+            } else {
+                assert false
+            }
+        },
+        _ => assert false,
+    }
+
+    let committed = ToolCallArgumentsStream.new()
+    let _ = committed.append("{\"a\":{\"old\":1},\"a\":tru")
+    assert json_eq(committed.append("e").to_owned(), obj(["a"], [JsonValue.Bool(true)]))
+    let _ = committed.append(",\"a\":t")
+    // The baseline of the previous pending token was discarded on commit, so
+    // this withdrawal must restore true rather than the original object.
+    assert json_eq(committed.append("x").to_owned(), obj(["a"], [JsonValue.Bool(true)]))
 }
 
 // Reads the leaf through views only: the VM coverage tracer cannot clone a
@@ -1849,6 +1870,29 @@ priv fn named_empty_tail_is(value: view JsonValue, depth: u64) -> bool {
     false
 }
 
+// The leaf at `depth` is an object with the restored old string.
+priv fn named_old_object_is(value: view JsonValue, depth: u64) -> bool {
+    if depth > 0u64 {
+        if value is .Object(members) {
+            if members.len() != 1u64 {
+                return false
+            }
+            if members.get_view_str("a") is .Some(child) {
+                return named_old_object_is(child, depth - 1u64)
+            }
+        }
+        return false
+    }
+    if value is .Object(members) {
+        if members.len() == 1u64 {
+            if members.get_view_str("old") is .Some(item) {
+                return item is .Str(text) && text == "x"
+            }
+        }
+    }
+    false
+}
+
 test "tool call arguments stream keeps open containers deeper than 32 levels in sync" {
     let depth = 40u64
     let deep_string = nested_open_objects(depth, "\"deep\"")
@@ -1888,6 +1932,26 @@ test "tool call arguments stream keeps open containers deeper than 32 levels in 
     }
 }
 
+test "tool preview restores duplicate baselines deeper than 32 levels" {
+    let depth = 40u64
+    let opens = nested_open_objects(depth, "")
+    let withdrawn_stream = ToolCallArgumentsStream.new()
+    let _ = withdrawn_stream.append(opens)
+    let shown = withdrawn_stream.append("{\"old\":\"x\"},\"a\":tru")
+    assert named_leaf_is(shown, depth, JsonValue.Bool(true))
+    let restored = withdrawn_stream.append("x")
+    assert named_old_object_is(restored, depth)
+
+    let committed_stream = ToolCallArgumentsStream.new()
+    let _ = committed_stream.append(opens)
+    let _ = committed_stream.append("{\"old\":\"x\"},\"a\":tru")
+    let committed = committed_stream.append("e,")
+    assert named_leaf_is(committed, depth, JsonValue.Bool(true))
+    let _ = committed_stream.append("\"a\":t")
+    let after_second_withdrawal = committed_stream.append("x")
+    assert named_leaf_is(after_second_withdrawal, depth, JsonValue.Bool(true))
+}
+
 priv fn write_arguments(size: u64) -> str {
     let text = "{\"path\":\"/src/file.ts\",\"content\":\""
     text.push(repeat_unit("x", size))
@@ -1914,6 +1978,94 @@ priv fn open_completed_strings(count: u64) -> str {
         i += 1u64
     }
     text
+}
+
+priv fn duplicate_pending_document(levels: u64, rounds: u64) -> str {
+    let text = "{\"a\":"
+    text.push(repeat_unit("[", levels))
+    text.push("1")
+    text.push(repeat_unit("]", levels))
+    let round = 0u64
+    while round < rounds {
+        text.push(",\"a\":trux")
+        round += 1u64
+    }
+    text.push("}")
+    text
+}
+
+@budget(max_heap_allocs: 1000, max_buffer_copies: 800)
+priv fn check_duplicate_pending_linear_cost() {
+    let text = duplicate_pending_document(8u64, 128u64)
+    let stream = ToolCallArgumentsStream.new()
+    let index = 0u64
+    while index < text.len() {
+        let _ = stream.append(text[index..index + 1u64])
+        index += 1u64
+    }
+    assert stream.append("") is .Object(_)
+}
+
+@budget(max_heap_allocs: 1200, max_buffer_copies: 1200)
+priv fn check_hidden_invalid_scalar_cost() {
+    let opens = nested_open_objects(40u64, "")
+    let junk = repeat_unit("x", 4000u64)
+    let stream = ToolCallArgumentsStream.new()
+    let _ = stream.append(opens)
+    let index = 0u64
+    while index < junk.len() {
+        let _ = stream.append(junk[index..index + 1u64])
+        index += 1u64
+    }
+    assert stream.append("") is .Object(_)
+}
+
+@budget(max_heap_allocs: 100, max_buffer_copies: 2600)
+priv fn check_visible_pending_scalar_cost(mut stream: ToolCallArgumentsStream, digits: str) {
+    let index = 0u64
+    while index < digits.len() {
+        let _ = stream.append(digits[index..index + 1u64])
+        index += 1u64
+    }
+    assert stream.append("") is .Object(_)
+}
+
+@budget(max_heap_allocs: 280, max_buffer_copies: 80)
+priv fn check_visible_pending_scalar_commit_cost(mut stream: ToolCallArgumentsStream, rest: str) {
+    let index = 0u64
+    while index < rest.len() {
+        let _ = stream.append(rest[index..index + 1u64])
+        index += 1u64
+    }
+    assert stream.append("") is .Object(_)
+}
+
+test "duplicate pending previews move baselines without copying" {
+    check_duplicate_pending_linear_cost()
+}
+
+test "hidden invalid scalars do not build preview paths" {
+    check_hidden_invalid_scalar_cost()
+}
+
+test "visible pending scalar updates reuse cached paths" {
+    let stream = ToolCallArgumentsStream.new()
+    let _ = stream.append(nested_open_objects(40u64, ""))
+    let digits = repeat_unit("1", 60u64)
+    check_visible_pending_scalar_cost(mut stream, digits)
+}
+
+test "tool preview commits deep visible scalars without rebuilding paths" {
+    let stream = ToolCallArgumentsStream.new()
+    let _ = stream.append("{\"a\":")
+    let _ = stream.append(repeat_unit("[", 40u64))
+    let _ = stream.append("1")
+    let rest = ","
+    rest.push(repeat_unit("1,", 31u64))
+    check_visible_pending_scalar_commit_cost(mut stream, rest)
+
+    let root = ToolCallArgumentsStream.new()
+    assert json_eq(root.append("1,").to_owned(), empty_object_value())
 }
 
 @budget(max_heap_allocs: 3500, max_buffer_copies: 900)
@@ -1972,6 +2124,32 @@ test "streaming json cost stays linear while previews lag on open text" {
     check_tool_call_linear_cost()
     check_open_snapshot_linear_cost()
     check_open_container_linear_cost()
+}
+
+test "tool preview publishes while incremental snapshot awaits copy credit" {
+    let text = open_completed_strings(40u64)
+    let parser = StreamingJsonParser.new()
+    let stream = ToolCallArgumentsStream.new()
+    let index = 0u64
+    let saw_lag = false
+    while index < text.len() {
+        let end = std.num.min(index + 32u64, text.len())
+        let chunk = text[index..end]
+        let _ = parser.append(chunk)
+        let actual = stream.append(chunk)
+        index = end
+        let fresh = StreamingJsonParser.new()
+        let _ = fresh.append(text[0..index].clone())
+        if fresh.snapshot() is .Some(expected) {
+            assert json_eq(actual.to_owned(), expected.to_owned())
+            if parser.snapshot() is .Some(old) {
+                if !json_eq(old.to_owned(), expected.to_owned()) {
+                    saw_lag = true
+                }
+            }
+        }
+    }
+    assert saw_lag
 }
 
 priv fn is_deep_array_leaf(value: JsonValue, depth: u64) -> bool {

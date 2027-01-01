@@ -103,7 +103,10 @@ priv struct OpenChange {
 priv enum PreviewChange {
     Set { path: Vec<JsonPathSegment>, value: JsonValue }
     Append { path: Vec<JsonPathSegment>, text: str }
-    Remove { path: Vec<JsonPathSegment> }
+    PendingSet { path: Vec<JsonPathSegment>, value: JsonValue }
+    PendingUpdate { value: JsonValue }
+    PendingCommit { value: JsonValue }
+    PendingWithdraw
 }
 
 /// The unterminated number, literal or string value that `snapshot()` overlays
@@ -363,7 +366,7 @@ priv fn StreamingJsonParser.structural(mut p: StreamingJsonParser, text: str, in
     if p.scalar_slot is .Some(_) {
         p.dirty = true
     }
-    if p.preview_mode && p.scalar_slot is .Some(_) {
+    if p.preview_mode && p.scalar_slot is .Some(_) && index + step == text.len() {
         let slot = p.scalar_slot.clone()
         emit_scalar_preview(mut p, slot)
     }
@@ -625,7 +628,18 @@ priv fn end_scalar(mut p: StreamingJsonParser) {
     let parsed = scalar_value(token)
     if parsed is .Some(value) {
         if p.preview_mode {
-            place(mut p, slot, value, 1u64)
+            let committed = value.clone()
+            if p.scalar_preview_pending {
+                p.scalar_preview_pending = false
+                place(mut p, slot, value, 1u64)
+                p.preview_changes.push(PreviewChange.PendingCommit { value: committed })
+            } else {
+                let preview_path = reported_path(p, slot)
+                place(mut p, slot, value, 1u64)
+                if preview_path is .Some(target) {
+                    p.preview_changes.push(PreviewChange.Set { path: target, value: committed })
+                }
+            }
         } else {
             let path = reported_path(p, slot)
             if path is .Some(target) {
@@ -635,14 +649,13 @@ priv fn end_scalar(mut p: StreamingJsonParser) {
                 place(mut p, slot, value, 1u64)
             }
         }
+    } else if p.preview_mode && p.scalar_preview_pending {
+        // The token was visible while it was still a valid prefix, but it
+        // never became a complete value. Put the cached baseline back.
+        p.scalar_preview_pending = false
+        p.preview_changes.push(PreviewChange.PendingWithdraw)
     }
     value_ended(mut p)
-    if p.preview_mode {
-        // The committed value (or the restored baseline) must replace whatever
-        // pending preview was shown for this scalar.
-        p.scalar_preview_pending = true
-        emit_scalar_preview(mut p, slot)
-    }
 }
 
 /// A value in the innermost frame, or the root value when there is no frame,
@@ -1039,46 +1052,13 @@ priv fn pending_entry(p: StreamingJsonParser) -> Option<Pending> {
     .None
 }
 
-/// The value already committed at `slot`, without adding a pending scalar.
-/// This is the baseline a tool-argument preview restores when an unterminated
-/// token becomes invalid or too long to show.
-priv fn slot_value(p: StreamingJsonParser, slot: Option<Slot>) -> Option<JsonValue> {
-    match slot {
-        .None => .None,
-        .Some(target) => match target {
-            .Root => p.root.clone(),
-            .Element(index) => {
-                if p.stack.is_empty() {
-                    return .None
-                }
-                let last = p.stack.len() - 1u64
-                if index < p.stack[last].items.len() {
-                    .Some(p.stack[last].items[index].clone())
-                } else {
-                    .None
-                }
-            },
-            .Member(key) => {
-                if p.stack.is_empty() {
-                    return .None
-                }
-                let last = p.stack.len() - 1u64
-                p.stack[last].members.lookup_str(key)
-            },
-        },
-    }
-}
-
-/// Publish the value a tool-argument preview currently shows at a scalar's
-/// slot: the same pending value and length limit as `snapshot()`, otherwise
-/// the committed baseline, or removal when the slot only existed as a preview.
+/// Publish the pending value a tool-argument preview shows at a scalar's slot,
+/// using the same value and length limit as `snapshot()`. The first visible
+/// value starts the pending state, later values update it, and an invalid or
+/// too-long value withdraws it.
 priv fn emit_scalar_preview(mut p: StreamingJsonParser, slot: Option<Slot>) {
     if !p.preview_mode {
         return
-    }
-    let path = match reported_path(p, slot) {
-        .Some(target) => target,
-        .None => return,
     }
     let pending: Option<JsonValue> = if !p.scalar.is_empty() && p.scalar.len() <= MAX_PENDING_SCALAR_LENGTH {
         pending_scalar_value(p.scalar)
@@ -1086,17 +1066,19 @@ priv fn emit_scalar_preview(mut p: StreamingJsonParser, slot: Option<Slot>) {
         .None
     }
     if pending is .Some(value) {
-        p.scalar_preview_pending = true
-        p.preview_changes.push(PreviewChange.Set { path, value })
-    } else if p.scalar_preview_pending {
-        // Return to the committed baseline. Without a shown pending value the
-        // cache already shows that baseline, so no event is needed.
-        p.scalar_preview_pending = false
-        if slot_value(p, slot) is .Some(value) {
-            p.preview_changes.push(PreviewChange.Set { path, value })
+        if p.scalar_preview_pending {
+            p.preview_changes.push(PreviewChange.PendingUpdate { value })
         } else {
-            p.preview_changes.push(PreviewChange.Remove { path })
+            let path = match reported_path(p, slot) {
+                .Some(target) => target,
+                .None => return,
+            }
+            p.scalar_preview_pending = true
+            p.preview_changes.push(PreviewChange.PendingSet { path, value })
         }
+    } else if p.scalar_preview_pending {
+        p.scalar_preview_pending = false
+        p.preview_changes.push(PreviewChange.PendingWithdraw)
     }
 }
 
@@ -1180,6 +1162,19 @@ priv fn apply_slot_object(mut members: std.Map<str, JsonValue>, slot: Slot, move
     }
 }
 
+/// The committed value a pending scalar replaced in the cached arguments.
+/// `None` means the pending scalar introduced a new key or array element.
+priv struct PendingPreview {
+    /// Path segments in leaf-to-root order, so each walk can pop its next key.
+    priv path: Vec<JsonPathSegment>
+    priv baseline: Option<JsonValue>
+}
+
+priv struct PendingInstall {
+    priv value: JsonValue
+    priv baseline: Option<JsonValue>
+}
+
 /// The arguments of one streaming tool call: the raw text, for the one full
 /// parse when the call ends, and a `StreamingJsonParser` for the partial
 /// arguments in between.
@@ -1187,6 +1182,7 @@ pub struct ToolCallArgumentsStream {
     priv text: str
     priv parser: StreamingJsonParser
     priv arguments: JsonValue
+    priv pending_preview: Option<PendingPreview>
 }
 
 /// Creates an empty tool-call arguments stream.
@@ -1195,6 +1191,7 @@ pub fn ToolCallArgumentsStream.new() -> ToolCallArgumentsStream {
         text: "",
         parser: StreamingJsonParser.new_preview(),
         arguments: empty_container(false),
+        pending_preview: .None,
     }
 }
 
@@ -1223,6 +1220,7 @@ pub fn ToolCallArgumentsStream.replace(mut stream: ToolCallArgumentsStream, text
         stream.text = ""
         stream.parser = StreamingJsonParser.new_preview()
         stream.arguments = empty_container(false)
+        stream.pending_preview = .None
         let view_partial = stream.append(text)
         StreamReplace { delta: .None, arguments: view_partial.to_owned() }
     }
@@ -1263,16 +1261,214 @@ priv fn apply_tool_changes(mut stream: ToolCallArgumentsStream, move changes: Ve
                     stream.arguments = apply_cached_append(move root, path, 0u64, text)
                 }
             },
-            .Remove { path } => {
+            .PendingSet { path, value } => {
                 if !path.is_empty() && stream.arguments is .Object(_) {
                     let root = std.mem.replace(mut stream.arguments, JsonValue.Null)
-                    stream.arguments = apply_cached_remove(move root, path, 0u64)
+                    let reversed = reverse_segments(mut path)
+                    let installed = begin_pending_at(move root, mut reversed, value)
+                    stream.arguments = installed.value
+                    stream.pending_preview = .Some(PendingPreview {
+                        path: reversed,
+                        baseline: installed.baseline,
+                    })
+                }
+            },
+            .PendingUpdate { value } => {
+                let preview = std.mem.take(mut stream.pending_preview)
+                match preview {
+                    .Some(pending) => {
+                        let root = std.mem.replace(mut stream.arguments, JsonValue.Null)
+                        stream.arguments = replace_cached_at(move root, mut pending.path, value)
+                        stream.pending_preview = .Some(PendingPreview {
+                            path: pending.path,
+                            baseline: pending.baseline,
+                        })
+                    },
+                    .None => {},
+                }
+            },
+            .PendingCommit { value } => {
+                let preview = std.mem.take(mut stream.pending_preview)
+                match preview {
+                    .Some(pending) => {
+                        let root = std.mem.replace(mut stream.arguments, JsonValue.Null)
+                        stream.arguments = replace_cached_at(move root, mut pending.path, value)
+                    },
+                    .None => {},
+                }
+            },
+            .PendingWithdraw => {
+                let preview = std.mem.take(mut stream.pending_preview)
+                match preview {
+                    .Some(pending) => {
+                        let path = pending.path
+                        let baseline = pending.baseline
+                        let root = std.mem.replace(mut stream.arguments, JsonValue.Null)
+                        if baseline is .Some(value) {
+                            stream.arguments = replace_cached_at(move root, mut path, value)
+                        } else {
+                            stream.arguments = apply_cached_remove(move root, reverse_segments(mut path), 0u64)
+                        }
+                    },
+                    .None => {},
                 }
             },
         }
     }
 }
 
+/// Reverse a root-to-leaf path so the first segment is popped first.
+priv fn reverse_segments(mut path: Vec<JsonPathSegment>) -> Vec<JsonPathSegment> {
+    let reversed: Vec<JsonPathSegment> = []
+    while path.len() > 0u64 {
+        let segment = try { path.pop()? } catch { std.NotFound { .. } => return reversed }
+        reversed.push(segment)
+    }
+    reversed
+}
+
+/// Replace an existing leaf by walking the leaf-to-root path stack. Missing
+/// positions are left untouched; key views are reused instead of cloned. The
+/// path is popped while descending and restored before every return.
+priv fn replace_cached_at(
+    move value: JsonValue,
+    mut path: Vec<JsonPathSegment>,
+    move replacement: JsonValue,
+) -> JsonValue {
+    if path.is_empty() {
+        return value
+    }
+    let segment = try { path.pop()? } catch { std.NotFound { .. } => return value }
+    match move value {
+        .Array(items) => {
+            match segment {
+                .Index(index) => {
+                    if index < items.len() {
+                        if path.is_empty() {
+                            items[index] = replacement
+                        } else {
+                            let child = std.mem.replace(mut items[index], JsonValue.Null)
+                            let updated = replace_cached_at(move child, mut path, move replacement)
+                            items[index] = updated
+                        }
+                    }
+                    path.push(JsonPathSegment.Index(index))
+                    JsonValue.Array(items)
+                },
+                .Key(key) => {
+                    path.push(JsonPathSegment.Key(key))
+                    JsonValue.Array(items)
+                },
+            }
+        },
+        .Object(members) => {
+            match segment {
+                .Key(key) => {
+                    let found = members.index_of_str_opt(key)
+                    if found is .Some(index) {
+                        if path.is_empty() {
+                            let values = members.values_view_mut()
+                            values[index] = replacement
+                        } else {
+                            let values = members.values_view_mut()
+                            let child = std.mem.replace(mut values[index], JsonValue.Null)
+                            let updated = replace_cached_at(move child, mut path, move replacement)
+                            values[index] = updated
+                        }
+                    }
+                    path.push(JsonPathSegment.Key(key))
+                    JsonValue.Object(members)
+                },
+                .Index(index) => {
+                    path.push(JsonPathSegment.Index(index))
+                    JsonValue.Object(members)
+                },
+            }
+        },
+        other => {
+            match segment {
+                .Key(key) => path.push(JsonPathSegment.Key(key)),
+                .Index(index) => path.push(JsonPathSegment.Index(index)),
+            }
+            other
+        },
+    }
+}
+
+/// Put a pending scalar at its leaf, moving the value it replaced into the
+/// returned baseline. Moving a subtree out and back costs no deep copy. The
+/// path is popped while descending and restored before every return.
+priv fn begin_pending_at(
+    move value: JsonValue,
+    mut path: Vec<JsonPathSegment>,
+    move replacement: JsonValue,
+) -> PendingInstall {
+    if path.is_empty() {
+        return PendingInstall { value, baseline: .None }
+    }
+    let segment = try { path.pop()? } catch { std.NotFound { .. } => return PendingInstall { value, baseline: .None } }
+    let baseline: Option<JsonValue> = .None
+    match move value {
+        .Array(items) => {
+            match segment {
+                .Index(index) => {
+                    if path.is_empty() {
+                        if index < items.len() {
+                            baseline = .Some(std.mem.replace(mut items[index], replacement))
+                        } else if index == items.len() {
+                            items.push(replacement)
+                        }
+                    } else if index < items.len() {
+                        let child = std.mem.replace(mut items[index], JsonValue.Null)
+                        let installed = begin_pending_at(move child, mut path, move replacement)
+                        items[index] = installed.value
+                        baseline = installed.baseline
+                    }
+                    path.push(JsonPathSegment.Index(index))
+                    PendingInstall { value: JsonValue.Array(items), baseline }
+                },
+                .Key(key) => {
+                    path.push(JsonPathSegment.Key(key))
+                    PendingInstall { value: JsonValue.Array(items), baseline }
+                },
+            }
+        },
+        .Object(members) => {
+            match segment {
+                .Key(key) => {
+                    let found = members.index_of_str_opt(key)
+                    if path.is_empty() {
+                        if found is .Some(index) {
+                            let values = members.values_view_mut()
+                            baseline = .Some(std.mem.replace(mut values[index], replacement))
+                        } else {
+                            members.insert_str_view(key, replacement)
+                        }
+                    } else if found is .Some(index) {
+                        let values = members.values_view_mut()
+                        let child = std.mem.replace(mut values[index], JsonValue.Null)
+                        let installed = begin_pending_at(move child, mut path, move replacement)
+                        values[index] = installed.value
+                        baseline = installed.baseline
+                    }
+                    path.push(JsonPathSegment.Key(key))
+                    PendingInstall { value: JsonValue.Object(members), baseline }
+                },
+                .Index(index) => {
+                    path.push(JsonPathSegment.Index(index))
+                    PendingInstall { value: JsonValue.Object(members), baseline }
+                },
+            }
+        },
+        other => {
+            match segment {
+                .Key(key) => path.push(JsonPathSegment.Key(key)),
+                .Index(index) => path.push(JsonPathSegment.Index(index)),
+            }
+            PendingInstall { value: other, baseline: .None }
+        },
+    }
+}
 priv fn apply_cached_set(
     move value: JsonValue,
     path: Vec<JsonPathSegment>,

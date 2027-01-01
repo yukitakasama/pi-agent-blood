@@ -221,25 +221,41 @@ Added coverage:
   its actual copied bytes. A completed root is published immediately because
   it is copied only once. Pending scalars longer than 64 bytes are not shown by
   `snapshot`, matching upstream.
-- `ToolCallArgumentsStream`: `append` never calls `snapshot()` or clones the whole
-  partial value, so streamed text remains linear. The parser it owns emits a
-  private preview change stream (not the public `JsonChange` list) directly to
-  the cached arguments: container and value `Set`, open-string `Append`, and slot
-  `Remove`. That stream includes values `snapshot()` shows but the public change
-  protocol omits, so tool previews match `snapshot()`'s shape at every prefix:
-  unterminated numbers and literal prefixes show immediately (including the
-  mantissa of an exponent without digits), update as more digits arrive, and a
-  token that turns invalid or exceeds 64 bytes is withdrawn to the committed
-  value; a member that only existed as a pending scalar is removed, preserving
-  the position of the other keys. Insertion order, duplicate-key updates in the
-  key's first position and `__proto__` handling follow the rules above.
+- `ToolCallArgumentsStream`: `append` never calls `snapshot()`, never clones
+  the whole partial value, and never deep-copies a committed member value when
+  withdrawing or replacing a duplicate-key pending scalar. The parser emits a
+  private preview change stream directly to the cached arguments: container and
+  completed-string values use `Set`, open strings use `Append`, and pending
+  scalars use an explicit lifecycle. `PendingSet` starts a preview and carries a
+  path once; `PendingUpdate` carries only the new value; `PendingCommit` publishes
+  the complete scalar; `PendingWithdraw` abandons it. This stream includes values
+  `snapshot()` shows but the public change protocol omits, so tool previews match
+  `snapshot()`'s shape at every prefix: unterminated numbers and literal prefixes
+  show immediately (including the mantissa of an exponent without digits), update
+  as more digits arrive, and a token that turns invalid or exceeds 64 bytes is
+  withdrawn to the committed value. A scalar that never becomes visible builds no
+  path and emits no event.
+  The stream owns the pending path and one baseline slot. On `PendingSet`, the
+  existing cache value at the slot moves into the baseline while the pending value
+  takes its place; a newly inserted key has no baseline. Updates walk the stored
+  leaf-to-root path without rebuilding it or cloning path keys. `PendingCommit`
+  replaces the pending leaf in place and discards the baseline, so later tokens
+  cannot restore an older value. `PendingWithdraw` moves the baseline back, or
+  removes only the key that existed as a pending scalar; either way insertion
+  order and the first position of a duplicate key are preserved. Insertion order,
+  duplicate-key updates in the key's first position and `__proto__` handling
+  follow the rules above.
   The private channel has no `MAX_REPORTED_DEPTH` cap: open containers below
   that depth are already in the cache, so deep leaves show as soon as they are
   read and remain visible through later closes. The public `JsonChange` list is
   unchanged: it still omits pending scalars, reports a container nested deeper
   than 32 levels once when it closes, and is never used by the tool stream.
   Unlike `snapshot()`, the tool stream publishes immediately rather than lagging
-  on copy credit, because its in-place updates do not copy open frames. It
+  on copy credit, because its in-place updates do not copy open frames. Its cost
+  is not globally linear: an update for a visible pending scalar still walks
+  `O(depth)` from the root to replace the leaf, bounded to at most 64 bytes per
+  scalar. That walk does not construct a path or allocate path keys, and a
+  withdraw/commit no longer copies the replaced subtree. It
   returns `{}` until the partial root is an object; unchanged text returns the
   same partial arguments; `replace` reports the missing suffix for a continuing
   text and restarts with `delta: None` otherwise; `finish` performs one full
@@ -260,7 +276,7 @@ Added coverage:
 | Object keys | own properties, with integer-like key enumeration order and `__proto__` defined as an own data property | `std.Map` keys with no prototype; `__proto__` is an ordinary key; an existing key updates its value in place | no JS objects/prototypes; duplicate-key first-position behavior is tested |
 | Snapshot ownership | `snapshot()` returns an independent plain value; snapshots never change afterwards | `snapshot()` returns `Option<view JsonValue>` borrowing the parser cache until the next `append()`; `.to_owned()` copies it into an independent value | Blood ownership/view model avoids forcing a clone on every call; copied snapshots remain immutable |
 | Snapshot copy cost | open-path arrays/objects are shallow copies that share completed children and strings, so cost counts open container entries plus a pending-scalar constant | Blood `.clone()` deep-copies open frames and strings; copy cost includes completed child subtrees and pending string bytes, and is charged against the same credit budget | no copy-on-write or shared ownership; billing real copy work preserves linear total cost while allowing preview lag |
-| Partial tool-call storage | `append`/`replace` return a JS object reference (a new object when the partial changed) | `append` applies a private full-depth preview change stream (pending-scalar `Set`s and `Remove` withdrawals included) to an owned cached `JsonValue` and returns a view; `replace` returns a `StreamReplace` whose `arguments` is owned; `finish` clones raw text once for the existing by-value parser API | Blood has no shared mutable object references; incremental in-place updates avoid cloning partial arguments on every delta, and a separate private channel keeps public `JsonChange`'s omissions and depth cap without truncating tool previews |
+| Partial tool-call storage | `append`/`replace` return a JS object reference (a new object when the partial changed) | `append` applies a private full-depth preview lifecycle stream (pending-scalar `PendingSet`/`PendingUpdate`/`PendingCommit`/`PendingWithdraw` included) to an owned cached `JsonValue` and returns a view; a pending replacement moves the old cache value to one baseline slot instead of deep-copying it; `replace` returns a `StreamReplace` whose `arguments` is owned; `finish` clones raw text once for the existing by-value parser API | Blood has no shared mutable object references; incremental in-place updates avoid cloning partial arguments on every delta, and a separate private channel keeps public `JsonChange`'s omissions and depth cap without truncating tool previews |
 | Unicode strings | JS UTF-16 strings can hold lone surrogates; a `\uXXXX` high surrogate shows immediately as a lone UTF-16 unit and `JSON.parse` can retain it | Blood `str` holds Unicode scalars only: a high surrogate is held while the string is open and combined with a following low half; a lone high surrogate becomes U+FFFD at string end or before the next scalar, and a lone low surrogate becomes U+FFFD immediately | Blood strings cannot represent lone surrogates; this is the closest scalar representation of `String.fromCharCode`/`JSON.parse` |
 | Partial vs final argument type | both use the same `JsonValue`/`ToolCall["arguments"]` type | partial `append`/`replace` return streaming `JsonValue`; `finish()` returns `ToolCallArguments` from `json_parse.blood` whose `arguments` is `std.json.Value` | the completed-call parser was ported earlier with `std.json.Value`; preserving its public API keeps the two modules compatible; callers convert between the two value models if they need to compare them |
 | API shape | classes with methods and getters; `replace` returns an inline object type | structs with namespace methods taking `mut`; `StreamReplace` names the inline return type; `text()` is a method | Blood has no classes or structural inline object types; methods on structs are the package convention |
@@ -273,7 +289,7 @@ check `std.f64.is_finite`.
 
 ### Tests
 
-`src/utils/streaming_json_tests.blood` contains 30 tests. Upstream
+`src/utils/streaming_json_tests.blood` contains 37 tests. Upstream
 `streaming-json.test.ts` has 30 `it` cases plus one `it.each` table (74
 partial-json/fixJson vectors) and the 316-document `json-test-suite.json`
 fixture. 26 upstream cases are ported or adapted, and five are not ported:
@@ -307,7 +323,8 @@ checks that each copied snapshot is plain JSON and stays unchanged: every copy
 is retained with the value captured beside it at that prefix, all later pieces
 are appended to the same parser, and only then are the retained copies checked.
 
-The port adds two tool-stream regressions beyond the upstream cases.
+The port adds tool-stream functional and operation-budget regressions beyond
+the upstream cases.
 `tool call arguments stream keeps pending scalars in sync at every prefix`
 appends one character at a time and compares each returned object with a fresh
 `snapshot()` of the same prefix (non-object roots normalized to `{}`); it covers
@@ -322,6 +339,29 @@ test and the pending-scalar test run on the VM, the native and the release
 engines; the deep test reads the cached value through views so the VM's
 coverage tracer never clones two deeply nested owners, and the public
 `JsonChange` depth-cap test remains separate.
+
+Three further tool-stream tests cover the private pending preview directly.
+`tool preview restores moved duplicate baselines and clears them on commit`
+checks that an invalidated duplicate restores the object moved by the parser
+without changing key order, and that a committed value discards its baseline
+so a later withdrawal restores the committed value rather than an older
+object. `tool preview restores duplicate baselines deeper than 32 levels`
+repeats withdrawal and commit checks 40 levels down, beyond the public
+`JsonChange` depth cap. `tool preview publishes while incremental snapshot
+awaits copy credit` confirms that the tool preview stays current even when a
+fresh `snapshot()` has not yet published the same open container.
+
+Four operation-budget cases keep the tool preview linear in the streamed text
+and in path depth. `duplicate pending previews move baselines without copying`
+repeatedly replaces a deep object through duplicate keys;
+`hidden invalid scalars do not build preview paths` appends an invalid token at
+depth 40; `visible pending scalar updates reuse cached paths` streams 60
+visible digits without a delimiter; and
+`tool preview commits deep visible scalars without rebuilding paths` runs 32
+visible-then-committed scalars at depth 40, plus a root scalar commit that must
+leave the root `{}`. Under the former implementation each commit rebuilt the
+path and exceeded the last budget's limits; with the fix a commit reuses the
+slot installed when the value first became visible.
 
 Randomized document counts are reduced for VM test time, matching the
 deterministic fixtures' coverage role: the differential, snapshot-copy,
@@ -452,8 +492,11 @@ GC/allocation helpers, or wall-clock thresholds are listed in the streaming
 module tests section above.
 
 Local verification with Blood 0.0.25: `blood check` ok, `blood lint` 0
-findings, and `blood test`, `blood test --release` each passed 71/71 workspace
-tests (57 in `pi_ai`, 14 in `pi_telemetry`). `blood test --engine vm` passed
-71/71 with `--timeout='pi_telemetry.renders deep trees without recursive calls=60'`;
-the pre-existing telemetry deep-tree case exceeds the default 30-second timeout
-on this local Windows VM (it passes with 60 seconds and is unrelated to `pi_ai`).
+findings, and `blood test`, `blood test --release`, and `blood test --engine vm`
+each passed 80/80 workspace tests, including 37 streaming JSON tests. The four
+operation-budget cases pass on the VM and native engines. On the previous
+implementation, only the commit regression case
+(`tool preview commits deep visible scalars without rebuilding paths`) was
+measured: on the native engine it exceeded its `max_heap_allocs` budget of 280
+with 295 allocations. The other three operation-budget cases were not measured
+against the previous implementation.
