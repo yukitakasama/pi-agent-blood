@@ -1,0 +1,8884 @@
+{
+  "spans": [
+    {
+      "id": "dup-43",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-43-v0",
+      "startedMs": 2015,
+      "endedMs": 2016,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 43
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-27",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-27-v1",
+      "startedMs": 2035,
+      "endedMs": 2037,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 27
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-37",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-37-v0",
+      "startedMs": 2035,
+      "endedMs": 2036,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 37
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-93",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-93-v0",
+      "startedMs": 2015,
+      "endedMs": 2016,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 93
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-25",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-25-v1",
+      "startedMs": 2025,
+      "endedMs": 2027,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 25
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-64",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-64-v2",
+      "startedMs": 2020,
+      "endedMs": 2023,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 64
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-74",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-74-v2",
+      "startedMs": 2020,
+      "endedMs": 2023,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 74
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-18",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-18-v0",
+      "startedMs": 2040,
+      "endedMs": 2041,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 18
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-65",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-65-v2",
+      "startedMs": 2025,
+      "endedMs": 2028,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 65
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-68",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-68-v0",
+      "startedMs": 2040,
+      "endedMs": 2041,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 68
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-3",
+      "traceId": "trace-dup-3",
+      "parentId": null,
+      "name": "base-3-v0",
+      "startedMs": 2015,
+      "endedMs": 2016,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 3
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-40",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-40-v2",
+      "startedMs": 2000,
+      "endedMs": 2003,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 40
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v2",
+          "timeMs": 2.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-32",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-32-v1",
+      "startedMs": 2010,
+      "endedMs": 2012,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 32
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-6",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-6-v1",
+      "startedMs": 2030,
+      "endedMs": 2032,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 6
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-65",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-65-v1",
+      "startedMs": 2025,
+      "endedMs": 2027,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 65
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-99",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-99-v0",
+      "startedMs": 2045,
+      "endedMs": 2046,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 99
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-24",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-24-v1",
+      "startedMs": 2020,
+      "endedMs": 2022,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 24
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-68",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-68-v1",
+      "startedMs": 2040,
+      "endedMs": 2042,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 68
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-99",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-99-v1",
+      "startedMs": 2045,
+      "endedMs": 2047,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 99
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-78",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-78-v0",
+      "startedMs": 2040,
+      "endedMs": 2041,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 78
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-59",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-59-v0",
+      "startedMs": 2045,
+      "endedMs": 2046,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 59
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-11",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-11-v1",
+      "startedMs": 2005,
+      "endedMs": 2007,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 11
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-87",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-87-v2",
+      "startedMs": 2035,
+      "endedMs": 2038,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 87
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-69",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-69-v1",
+      "startedMs": 2045,
+      "endedMs": 2047,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 69
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-48",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-48-v0",
+      "startedMs": 2040,
+      "endedMs": 2041,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 48
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-89",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-89-v2",
+      "startedMs": 2045,
+      "endedMs": 2048,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 89
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-97",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-97-v0",
+      "startedMs": 2035,
+      "endedMs": 2036,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 97
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-98",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-98-v1",
+      "startedMs": 2040,
+      "endedMs": 2042,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 98
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-85",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-85-v2",
+      "startedMs": 2025,
+      "endedMs": 2028,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 85
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-94",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-94-v0",
+      "startedMs": 2020,
+      "endedMs": 2021,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 94
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-5",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-5-v1",
+      "startedMs": 2025,
+      "endedMs": 2027,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 5
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-2",
+      "traceId": "trace-dup-2",
+      "parentId": null,
+      "name": "base-2-v0",
+      "startedMs": 2010,
+      "endedMs": 2011,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-52",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-52-v1",
+      "startedMs": 2010,
+      "endedMs": 2012,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 52
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-79",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-79-v0",
+      "startedMs": 2045,
+      "endedMs": 2046,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 79
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-91",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-91-v1",
+      "startedMs": 2005,
+      "endedMs": 2007,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 91
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-74",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-74-v1",
+      "startedMs": 2020,
+      "endedMs": 2022,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 74
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-75",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-75-v2",
+      "startedMs": 2025,
+      "endedMs": 2028,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 75
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-36",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-36-v2",
+      "startedMs": 2030,
+      "endedMs": 2033,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 36
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-53",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-53-v0",
+      "startedMs": 2015,
+      "endedMs": 2016,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 53
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-97",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-97-v1",
+      "startedMs": 2035,
+      "endedMs": 2037,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 97
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-69",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-69-v2",
+      "startedMs": 2045,
+      "endedMs": 2048,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 69
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-16",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-16-v1",
+      "startedMs": 2030,
+      "endedMs": 2032,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 16
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-90",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-90-v2",
+      "startedMs": 2000,
+      "endedMs": 2003,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 90
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v2",
+          "timeMs": 2.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-70",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-70-v0",
+      "startedMs": 2000,
+      "endedMs": 2001,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 70
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v0",
+          "timeMs": 0.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-62",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-62-v1",
+      "startedMs": 2010,
+      "endedMs": 2012,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 62
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-76",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-76-v1",
+      "startedMs": 2030,
+      "endedMs": 2032,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 76
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-92",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-92-v1",
+      "startedMs": 2010,
+      "endedMs": 2012,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 92
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-13",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-13-v0",
+      "startedMs": 2015,
+      "endedMs": 2016,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 13
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-49",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-49-v0",
+      "startedMs": 2045,
+      "endedMs": 2046,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 49
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-95",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-95-v1",
+      "startedMs": 2025,
+      "endedMs": 2027,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 95
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-1",
+      "traceId": "trace-dup-1",
+      "parentId": null,
+      "name": "base-1-v0",
+      "startedMs": 2005,
+      "endedMs": 2006,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-15",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-15-v0",
+      "startedMs": 2025,
+      "endedMs": 2026,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 15
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-65",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-65-v0",
+      "startedMs": 2025,
+      "endedMs": 2026,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 65
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-73",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-73-v1",
+      "startedMs": 2015,
+      "endedMs": 2017,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 73
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-4",
+      "traceId": "trace-dup-4",
+      "parentId": null,
+      "name": "base-4-v2",
+      "startedMs": 2020,
+      "endedMs": 2023,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 4
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-58",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-58-v0",
+      "startedMs": 2040,
+      "endedMs": 2041,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 58
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-66",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-66-v0",
+      "startedMs": 2030,
+      "endedMs": 2031,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 66
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-72",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-72-v1",
+      "startedMs": 2010,
+      "endedMs": 2012,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 72
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-81",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-81-v0",
+      "startedMs": 2005,
+      "endedMs": 2006,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 81
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-86",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-86-v2",
+      "startedMs": 2030,
+      "endedMs": 2033,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 86
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-60",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-60-v0",
+      "startedMs": 2000,
+      "endedMs": 2001,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 60
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v0",
+          "timeMs": 0.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-49",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-49-v2",
+      "startedMs": 2045,
+      "endedMs": 2048,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 49
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-82",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-82-v2",
+      "startedMs": 2010,
+      "endedMs": 2013,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 82
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-79",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-79-v1",
+      "startedMs": 2045,
+      "endedMs": 2047,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 79
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-72",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-72-v0",
+      "startedMs": 2010,
+      "endedMs": 2011,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 72
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-30",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-30-v2",
+      "startedMs": 2000,
+      "endedMs": 2003,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 30
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v2",
+          "timeMs": 2.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-82",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-82-v0",
+      "startedMs": 2010,
+      "endedMs": 2011,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 82
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-41",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-41-v2",
+      "startedMs": 2005,
+      "endedMs": 2008,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 41
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-17",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-17-v0",
+      "startedMs": 2035,
+      "endedMs": 2036,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 17
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-69",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-69-v0",
+      "startedMs": 2045,
+      "endedMs": 2046,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 69
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-44",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-44-v0",
+      "startedMs": 2020,
+      "endedMs": 2021,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 44
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-60",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-60-v2",
+      "startedMs": 2000,
+      "endedMs": 2003,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 60
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v2",
+          "timeMs": 2.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-3",
+      "traceId": "trace-dup-3",
+      "parentId": null,
+      "name": "base-3-v2",
+      "startedMs": 2015,
+      "endedMs": 2018,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 3
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-8",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-8-v1",
+      "startedMs": 2040,
+      "endedMs": 2042,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 8
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-81",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-81-v1",
+      "startedMs": 2005,
+      "endedMs": 2007,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 81
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-64",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-64-v1",
+      "startedMs": 2020,
+      "endedMs": 2022,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 64
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-67",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-67-v0",
+      "startedMs": 2035,
+      "endedMs": 2036,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 67
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-53",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-53-v2",
+      "startedMs": 2015,
+      "endedMs": 2018,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 53
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-57",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-57-v0",
+      "startedMs": 2035,
+      "endedMs": 2036,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 57
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-21",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-21-v1",
+      "startedMs": 2005,
+      "endedMs": 2007,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 21
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-2",
+      "traceId": "trace-dup-2",
+      "parentId": null,
+      "name": "base-2-v2",
+      "startedMs": 2010,
+      "endedMs": 2013,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-79",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-79-v2",
+      "startedMs": 2045,
+      "endedMs": 2048,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 79
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-75",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-75-v1",
+      "startedMs": 2025,
+      "endedMs": 2027,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 75
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-73",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-73-v0",
+      "startedMs": 2015,
+      "endedMs": 2016,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 73
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-10",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-10-v1",
+      "startedMs": 2000,
+      "endedMs": 2002,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 10
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v1",
+          "timeMs": 1.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-54",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-54-v0",
+      "startedMs": 2020,
+      "endedMs": 2021,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 54
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-92",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-92-v2",
+      "startedMs": 2010,
+      "endedMs": 2013,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 92
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-33",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-33-v2",
+      "startedMs": 2015,
+      "endedMs": 2018,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 33
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-35",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-35-v2",
+      "startedMs": 2025,
+      "endedMs": 2028,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 35
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-2",
+      "traceId": "trace-dup-2",
+      "parentId": null,
+      "name": "base-2-v1",
+      "startedMs": 2010,
+      "endedMs": 2012,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-61",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-61-v0",
+      "startedMs": 2005,
+      "endedMs": 2006,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 61
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-5",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-5-v2",
+      "startedMs": 2025,
+      "endedMs": 2028,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 5
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-15",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-15-v2",
+      "startedMs": 2025,
+      "endedMs": 2028,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 15
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-35",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-35-v1",
+      "startedMs": 2025,
+      "endedMs": 2027,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 35
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-16",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-16-v2",
+      "startedMs": 2030,
+      "endedMs": 2033,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 16
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-98",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-98-v2",
+      "startedMs": 2040,
+      "endedMs": 2043,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 98
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-86",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-86-v0",
+      "startedMs": 2030,
+      "endedMs": 2031,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 86
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-19",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-19-v0",
+      "startedMs": 2045,
+      "endedMs": 2046,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 19
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-77",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-77-v2",
+      "startedMs": 2035,
+      "endedMs": 2038,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 77
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-56",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-56-v0",
+      "startedMs": 2030,
+      "endedMs": 2031,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 56
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-51",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-51-v1",
+      "startedMs": 2005,
+      "endedMs": 2007,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 51
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-43",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-43-v2",
+      "startedMs": 2015,
+      "endedMs": 2018,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 43
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-46",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-46-v2",
+      "startedMs": 2030,
+      "endedMs": 2033,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 46
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-61",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-61-v1",
+      "startedMs": 2005,
+      "endedMs": 2007,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 61
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-17",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-17-v2",
+      "startedMs": 2035,
+      "endedMs": 2038,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 17
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-34",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-34-v0",
+      "startedMs": 2020,
+      "endedMs": 2021,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 34
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-56",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-56-v2",
+      "startedMs": 2030,
+      "endedMs": 2033,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 56
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-19",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-19-v2",
+      "startedMs": 2045,
+      "endedMs": 2048,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 19
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-77",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-77-v1",
+      "startedMs": 2035,
+      "endedMs": 2037,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 77
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-78",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-78-v2",
+      "startedMs": 2040,
+      "endedMs": 2043,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 78
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-72",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-72-v2",
+      "startedMs": 2010,
+      "endedMs": 2013,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 72
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-96",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-96-v2",
+      "startedMs": 2030,
+      "endedMs": 2033,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 96
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-75",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-75-v0",
+      "startedMs": 2025,
+      "endedMs": 2026,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 75
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-62",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-62-v2",
+      "startedMs": 2010,
+      "endedMs": 2013,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 62
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-82",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-82-v1",
+      "startedMs": 2010,
+      "endedMs": 2012,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 82
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-28",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-28-v1",
+      "startedMs": 2040,
+      "endedMs": 2042,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 28
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-40",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-40-v1",
+      "startedMs": 2000,
+      "endedMs": 2002,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 40
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v1",
+          "timeMs": 1.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-50",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-50-v0",
+      "startedMs": 2000,
+      "endedMs": 2001,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 50
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v0",
+          "timeMs": 0.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-44",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-44-v2",
+      "startedMs": 2020,
+      "endedMs": 2023,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 44
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-88",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-88-v2",
+      "startedMs": 2040,
+      "endedMs": 2043,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 88
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-83",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-83-v0",
+      "startedMs": 2015,
+      "endedMs": 2016,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 83
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-29",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-29-v1",
+      "startedMs": 2045,
+      "endedMs": 2047,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 29
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-52",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-52-v2",
+      "startedMs": 2010,
+      "endedMs": 2013,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 52
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-27",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-27-v0",
+      "startedMs": 2035,
+      "endedMs": 2036,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 27
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-68",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-68-v2",
+      "startedMs": 2040,
+      "endedMs": 2043,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 68
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-46",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-46-v0",
+      "startedMs": 2030,
+      "endedMs": 2031,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 46
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-47",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-47-v2",
+      "startedMs": 2035,
+      "endedMs": 2038,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 47
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-46",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-46-v1",
+      "startedMs": 2030,
+      "endedMs": 2032,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 46
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-39",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-39-v1",
+      "startedMs": 2045,
+      "endedMs": 2047,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 39
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-7",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-7-v1",
+      "startedMs": 2035,
+      "endedMs": 2037,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 7
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-57",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-57-v1",
+      "startedMs": 2035,
+      "endedMs": 2037,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 57
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-15",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-15-v1",
+      "startedMs": 2025,
+      "endedMs": 2027,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 15
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-36",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-36-v0",
+      "startedMs": 2030,
+      "endedMs": 2031,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 36
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-59",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-59-v2",
+      "startedMs": 2045,
+      "endedMs": 2048,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 59
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-41",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-41-v0",
+      "startedMs": 2005,
+      "endedMs": 2006,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 41
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-38",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-38-v1",
+      "startedMs": 2040,
+      "endedMs": 2042,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 38
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-59",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-59-v1",
+      "startedMs": 2045,
+      "endedMs": 2047,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 59
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-48",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-48-v1",
+      "startedMs": 2040,
+      "endedMs": 2042,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 48
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-96",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-96-v1",
+      "startedMs": 2030,
+      "endedMs": 2032,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 96
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-84",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-84-v0",
+      "startedMs": 2020,
+      "endedMs": 2021,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 84
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-24",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-24-v2",
+      "startedMs": 2020,
+      "endedMs": 2023,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 24
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-0",
+      "traceId": "trace-dup-0",
+      "parentId": null,
+      "name": "base-0-v2",
+      "startedMs": 2000,
+      "endedMs": 2003,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v2",
+          "timeMs": 2.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-23",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-23-v1",
+      "startedMs": 2015,
+      "endedMs": 2017,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 23
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-17",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-17-v1",
+      "startedMs": 2035,
+      "endedMs": 2037,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 17
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-89",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-89-v0",
+      "startedMs": 2045,
+      "endedMs": 2046,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 89
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-55",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-55-v0",
+      "startedMs": 2025,
+      "endedMs": 2026,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 55
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-50",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-50-v2",
+      "startedMs": 2000,
+      "endedMs": 2003,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 50
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v2",
+          "timeMs": 2.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-88",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-88-v1",
+      "startedMs": 2040,
+      "endedMs": 2042,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 88
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-4",
+      "traceId": "trace-dup-4",
+      "parentId": null,
+      "name": "base-4-v1",
+      "startedMs": 2020,
+      "endedMs": 2022,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 4
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-39",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-39-v0",
+      "startedMs": 2045,
+      "endedMs": 2046,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 39
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-97",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-97-v2",
+      "startedMs": 2035,
+      "endedMs": 2038,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 97
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-51",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-51-v2",
+      "startedMs": 2005,
+      "endedMs": 2008,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 51
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-78",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-78-v1",
+      "startedMs": 2040,
+      "endedMs": 2042,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 78
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-95",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-95-v0",
+      "startedMs": 2025,
+      "endedMs": 2026,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 95
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-90",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-90-v0",
+      "startedMs": 2000,
+      "endedMs": 2001,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 90
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v0",
+          "timeMs": 0.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-39",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-39-v2",
+      "startedMs": 2045,
+      "endedMs": 2048,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 39
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-26",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-26-v2",
+      "startedMs": 2030,
+      "endedMs": 2033,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 26
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-0",
+      "traceId": "trace-dup-0",
+      "parentId": null,
+      "name": "base-0-v0",
+      "startedMs": 2000,
+      "endedMs": 2001,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v0",
+          "timeMs": 0.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-20",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-20-v0",
+      "startedMs": 2000,
+      "endedMs": 2001,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 20
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v0",
+          "timeMs": 0.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-38",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-38-v0",
+      "startedMs": 2040,
+      "endedMs": 2041,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 38
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-25",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-25-v2",
+      "startedMs": 2025,
+      "endedMs": 2028,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 25
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-71",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-71-v1",
+      "startedMs": 2005,
+      "endedMs": 2007,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 71
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-51",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-51-v0",
+      "startedMs": 2005,
+      "endedMs": 2006,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 51
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-62",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-62-v0",
+      "startedMs": 2010,
+      "endedMs": 2011,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 62
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-57",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-57-v2",
+      "startedMs": 2035,
+      "endedMs": 2038,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 57
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-28",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-28-v2",
+      "startedMs": 2040,
+      "endedMs": 2043,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 28
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-45",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-45-v0",
+      "startedMs": 2025,
+      "endedMs": 2026,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 45
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-30",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-30-v1",
+      "startedMs": 2000,
+      "endedMs": 2002,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 30
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v1",
+          "timeMs": 1.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-71",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-71-v0",
+      "startedMs": 2005,
+      "endedMs": 2006,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 71
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-71",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-71-v2",
+      "startedMs": 2005,
+      "endedMs": 2008,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 71
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-55",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-55-v1",
+      "startedMs": 2025,
+      "endedMs": 2027,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 55
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-89",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-89-v1",
+      "startedMs": 2045,
+      "endedMs": 2047,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 89
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-35",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-35-v0",
+      "startedMs": 2025,
+      "endedMs": 2026,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 35
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-9",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-9-v0",
+      "startedMs": 2045,
+      "endedMs": 2046,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 9
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-94",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-94-v1",
+      "startedMs": 2020,
+      "endedMs": 2022,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 94
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-11",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-11-v0",
+      "startedMs": 2005,
+      "endedMs": 2006,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 11
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-87",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-87-v0",
+      "startedMs": 2035,
+      "endedMs": 2036,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 87
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-13",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-13-v2",
+      "startedMs": 2015,
+      "endedMs": 2018,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 13
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-23",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-23-v2",
+      "startedMs": 2015,
+      "endedMs": 2018,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 23
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-33",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-33-v1",
+      "startedMs": 2015,
+      "endedMs": 2017,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 33
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-8",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-8-v2",
+      "startedMs": 2040,
+      "endedMs": 2043,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 8
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-85",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-85-v1",
+      "startedMs": 2025,
+      "endedMs": 2027,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 85
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-45",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-45-v1",
+      "startedMs": 2025,
+      "endedMs": 2027,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 45
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-27",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-27-v2",
+      "startedMs": 2035,
+      "endedMs": 2038,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 27
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-6",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-6-v0",
+      "startedMs": 2030,
+      "endedMs": 2031,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 6
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-42",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-42-v2",
+      "startedMs": 2010,
+      "endedMs": 2013,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 42
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-18",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-18-v1",
+      "startedMs": 2040,
+      "endedMs": 2042,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 18
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-93",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-93-v2",
+      "startedMs": 2015,
+      "endedMs": 2018,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 93
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-16",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-16-v0",
+      "startedMs": 2030,
+      "endedMs": 2031,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 16
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-74",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-74-v0",
+      "startedMs": 2020,
+      "endedMs": 2021,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 74
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-50",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-50-v1",
+      "startedMs": 2000,
+      "endedMs": 2002,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 50
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v1",
+          "timeMs": 1.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-85",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-85-v0",
+      "startedMs": 2025,
+      "endedMs": 2026,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 85
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-30",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-30-v0",
+      "startedMs": 2000,
+      "endedMs": 2001,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 30
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v0",
+          "timeMs": 0.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-32",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-32-v0",
+      "startedMs": 2010,
+      "endedMs": 2011,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 32
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-86",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-86-v1",
+      "startedMs": 2030,
+      "endedMs": 2032,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 86
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-80",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-80-v0",
+      "startedMs": 2000,
+      "endedMs": 2001,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 80
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v0",
+          "timeMs": 0.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-54",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-54-v1",
+      "startedMs": 2020,
+      "endedMs": 2022,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 54
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-31",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-31-v0",
+      "startedMs": 2005,
+      "endedMs": 2006,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 31
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-56",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-56-v1",
+      "startedMs": 2030,
+      "endedMs": 2032,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 56
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-12",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-12-v2",
+      "startedMs": 2010,
+      "endedMs": 2013,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 12
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-31",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-31-v1",
+      "startedMs": 2005,
+      "endedMs": 2007,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 31
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-37",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-37-v1",
+      "startedMs": 2035,
+      "endedMs": 2037,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 37
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-58",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-58-v2",
+      "startedMs": 2040,
+      "endedMs": 2043,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 58
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-1",
+      "traceId": "trace-dup-1",
+      "parentId": null,
+      "name": "base-1-v1",
+      "startedMs": 2005,
+      "endedMs": 2007,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-11",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-11-v2",
+      "startedMs": 2005,
+      "endedMs": 2008,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 11
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-48",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-48-v2",
+      "startedMs": 2040,
+      "endedMs": 2043,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 48
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-84",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-84-v1",
+      "startedMs": 2020,
+      "endedMs": 2022,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 84
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-95",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-95-v2",
+      "startedMs": 2025,
+      "endedMs": 2028,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 95
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-47",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-47-v0",
+      "startedMs": 2035,
+      "endedMs": 2036,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 47
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-29",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-29-v0",
+      "startedMs": 2045,
+      "endedMs": 2046,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 29
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-61",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-61-v2",
+      "startedMs": 2005,
+      "endedMs": 2008,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 61
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-63",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-63-v1",
+      "startedMs": 2015,
+      "endedMs": 2017,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 63
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-64",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-64-v0",
+      "startedMs": 2020,
+      "endedMs": 2021,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 64
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-10",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-10-v2",
+      "startedMs": 2000,
+      "endedMs": 2003,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 10
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v2",
+          "timeMs": 2.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-84",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-84-v2",
+      "startedMs": 2020,
+      "endedMs": 2023,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 84
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-14",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-14-v0",
+      "startedMs": 2020,
+      "endedMs": 2021,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 14
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-38",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-38-v2",
+      "startedMs": 2040,
+      "endedMs": 2043,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 38
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-66",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-66-v1",
+      "startedMs": 2030,
+      "endedMs": 2032,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 66
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-88",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-88-v0",
+      "startedMs": 2040,
+      "endedMs": 2041,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 88
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-7",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-7-v2",
+      "startedMs": 2035,
+      "endedMs": 2038,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 7
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-41",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-41-v1",
+      "startedMs": 2005,
+      "endedMs": 2007,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 41
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-13",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-13-v1",
+      "startedMs": 2015,
+      "endedMs": 2017,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 13
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-43",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-43-v1",
+      "startedMs": 2015,
+      "endedMs": 2017,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 43
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-25",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-25-v0",
+      "startedMs": 2025,
+      "endedMs": 2026,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 25
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-54",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-54-v2",
+      "startedMs": 2020,
+      "endedMs": 2023,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 54
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-83",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-83-v2",
+      "startedMs": 2015,
+      "endedMs": 2018,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 83
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-36",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-36-v1",
+      "startedMs": 2030,
+      "endedMs": 2032,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 36
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-60",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-60-v1",
+      "startedMs": 2000,
+      "endedMs": 2002,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 60
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v1",
+          "timeMs": 1.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-10",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-10-v0",
+      "startedMs": 2000,
+      "endedMs": 2001,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 10
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v0",
+          "timeMs": 0.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-83",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-83-v1",
+      "startedMs": 2015,
+      "endedMs": 2017,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 83
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-42",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-42-v0",
+      "startedMs": 2010,
+      "endedMs": 2011,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 42
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-9",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-9-v1",
+      "startedMs": 2045,
+      "endedMs": 2047,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 9
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-20",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-20-v1",
+      "startedMs": 2000,
+      "endedMs": 2002,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 20
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v1",
+          "timeMs": 1.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-0",
+      "traceId": "trace-dup-0",
+      "parentId": null,
+      "name": "base-0-v1",
+      "startedMs": 2000,
+      "endedMs": 2002,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v1",
+          "timeMs": 1.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-9",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-9-v2",
+      "startedMs": 2045,
+      "endedMs": 2048,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 9
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-5",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-5-v0",
+      "startedMs": 2025,
+      "endedMs": 2026,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 5
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-23",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-23-v0",
+      "startedMs": 2015,
+      "endedMs": 2016,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 23
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-67",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-67-v1",
+      "startedMs": 2035,
+      "endedMs": 2037,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 67
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-18",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-18-v2",
+      "startedMs": 2040,
+      "endedMs": 2043,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 18
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-63",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-63-v0",
+      "startedMs": 2015,
+      "endedMs": 2016,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 63
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-34",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-34-v1",
+      "startedMs": 2020,
+      "endedMs": 2022,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 34
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-40",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-40-v0",
+      "startedMs": 2000,
+      "endedMs": 2001,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 40
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v0",
+          "timeMs": 0.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-91",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-91-v2",
+      "startedMs": 2005,
+      "endedMs": 2008,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 91
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-93",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-93-v1",
+      "startedMs": 2015,
+      "endedMs": 2017,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 93
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-44",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-44-v1",
+      "startedMs": 2020,
+      "endedMs": 2022,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 44
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-94",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-94-v2",
+      "startedMs": 2020,
+      "endedMs": 2023,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 94
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-77",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-77-v0",
+      "startedMs": 2035,
+      "endedMs": 2036,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 77
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-22",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-22-v2",
+      "startedMs": 2010,
+      "endedMs": 2013,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 22
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-45",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-45-v2",
+      "startedMs": 2025,
+      "endedMs": 2028,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 45
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-90",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-90-v1",
+      "startedMs": 2000,
+      "endedMs": 2002,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 90
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v1",
+          "timeMs": 1.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-26",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-26-v0",
+      "startedMs": 2030,
+      "endedMs": 2031,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 26
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-67",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-67-v2",
+      "startedMs": 2035,
+      "endedMs": 2038,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 67
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-91",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-91-v0",
+      "startedMs": 2005,
+      "endedMs": 2006,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 91
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-14",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-14-v1",
+      "startedMs": 2020,
+      "endedMs": 2022,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 14
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-22",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-22-v0",
+      "startedMs": 2010,
+      "endedMs": 2011,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 22
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-55",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-55-v2",
+      "startedMs": 2025,
+      "endedMs": 2028,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 55
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-49",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-49-v1",
+      "startedMs": 2045,
+      "endedMs": 2047,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 49
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-29",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-29-v2",
+      "startedMs": 2045,
+      "endedMs": 2048,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 29
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-70",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-70-v1",
+      "startedMs": 2000,
+      "endedMs": 2002,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 70
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v1",
+          "timeMs": 1.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-58",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-58-v1",
+      "startedMs": 2040,
+      "endedMs": 2042,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 58
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-53",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-53-v1",
+      "startedMs": 2015,
+      "endedMs": 2017,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 53
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-76",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-76-v0",
+      "startedMs": 2030,
+      "endedMs": 2031,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 76
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-92",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-92-v0",
+      "startedMs": 2010,
+      "endedMs": 2011,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 92
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-4",
+      "traceId": "trace-dup-4",
+      "parentId": null,
+      "name": "base-4-v0",
+      "startedMs": 2020,
+      "endedMs": 2021,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 4
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-37",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-37-v2",
+      "startedMs": 2035,
+      "endedMs": 2038,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 37
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-96",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-96-v0",
+      "startedMs": 2030,
+      "endedMs": 2031,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 96
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-12",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-12-v0",
+      "startedMs": 2010,
+      "endedMs": 2011,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 12
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-28",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-28-v0",
+      "startedMs": 2040,
+      "endedMs": 2041,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 28
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-66",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-66-v2",
+      "startedMs": 2030,
+      "endedMs": 2033,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 66
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-24",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-24-v0",
+      "startedMs": 2020,
+      "endedMs": 2021,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 24
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-21",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-21-v2",
+      "startedMs": 2005,
+      "endedMs": 2008,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 21
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-14",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-14-v2",
+      "startedMs": 2020,
+      "endedMs": 2023,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 14
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-19",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-19-v1",
+      "startedMs": 2045,
+      "endedMs": 2047,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 19
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-8",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-8-v0",
+      "startedMs": 2040,
+      "endedMs": 2041,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 8
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-99",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-99-v2",
+      "startedMs": 2045,
+      "endedMs": 2048,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 99
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-20",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-20-v2",
+      "startedMs": 2000,
+      "endedMs": 2003,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 20
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v2",
+          "timeMs": 2.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-42",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-42-v1",
+      "startedMs": 2010,
+      "endedMs": 2012,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 42
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-63",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-63-v2",
+      "startedMs": 2015,
+      "endedMs": 2018,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 63
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-47",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-47-v1",
+      "startedMs": 2035,
+      "endedMs": 2037,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 47
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-98",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-98-v0",
+      "startedMs": 2040,
+      "endedMs": 2041,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 98
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-21",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-21-v0",
+      "startedMs": 2005,
+      "endedMs": 2006,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 21
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-32",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-32-v2",
+      "startedMs": 2010,
+      "endedMs": 2013,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 32
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-70",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-70-v2",
+      "startedMs": 2000,
+      "endedMs": 2003,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 70
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v2",
+          "timeMs": 2.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-6",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-6-v2",
+      "startedMs": 2030,
+      "endedMs": 2033,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 6
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-22",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-22-v1",
+      "startedMs": 2010,
+      "endedMs": 2012,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 22
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-80",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-80-v2",
+      "startedMs": 2000,
+      "endedMs": 2003,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 80
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v2",
+          "timeMs": 2.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-87",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-87-v1",
+      "startedMs": 2035,
+      "endedMs": 2037,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 87
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-26",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-26-v1",
+      "startedMs": 2030,
+      "endedMs": 2032,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 26
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-73",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-73-v2",
+      "startedMs": 2015,
+      "endedMs": 2018,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 73
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-80",
+      "traceId": "trace-dup-0",
+      "parentId": "dup-0",
+      "name": "base-80-v1",
+      "startedMs": 2000,
+      "endedMs": 2002,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 80
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [
+        {
+          "name": "dup-v1",
+          "timeMs": 1.5,
+          "attributes": []
+        }
+      ],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-34",
+      "traceId": "trace-dup-4",
+      "parentId": "dup-4",
+      "name": "base-34-v2",
+      "startedMs": 2020,
+      "endedMs": 2023,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 34
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-31",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-31-v2",
+      "startedMs": 2005,
+      "endedMs": 2008,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 31
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-1",
+      "traceId": "trace-dup-1",
+      "parentId": null,
+      "name": "base-1-v2",
+      "startedMs": 2005,
+      "endedMs": 2008,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-81",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-81-v2",
+      "startedMs": 2005,
+      "endedMs": 2008,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 81
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-33",
+      "traceId": "trace-dup-3",
+      "parentId": "dup-3",
+      "name": "base-33-v0",
+      "startedMs": 2015,
+      "endedMs": 2016,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 33
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-7",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-7-v0",
+      "startedMs": 2035,
+      "endedMs": 2036,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 7
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-76",
+      "traceId": "trace-dup-1",
+      "parentId": "dup-1",
+      "name": "base-76-v2",
+      "startedMs": 2030,
+      "endedMs": 2033,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 76
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 2
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-3",
+      "traceId": "trace-dup-3",
+      "parentId": null,
+      "name": "base-3-v1",
+      "startedMs": 2015,
+      "endedMs": 2017,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 3
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-12",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-12-v1",
+      "startedMs": 2010,
+      "endedMs": 2012,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 12
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 1
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    },
+    {
+      "id": "dup-52",
+      "traceId": "trace-dup-2",
+      "parentId": "dup-2",
+      "name": "base-52-v0",
+      "startedMs": 2010,
+      "endedMs": 2011,
+      "attributes": [
+        [
+          "index",
+          {
+            "kind": "num",
+            "value": 52
+          }
+        ],
+        [
+          "version",
+          {
+            "kind": "num",
+            "value": 0
+          }
+        ]
+      ],
+      "events": [],
+      "links": [],
+      "status": {
+        "status": "ok"
+      }
+    }
+  ]
+}
