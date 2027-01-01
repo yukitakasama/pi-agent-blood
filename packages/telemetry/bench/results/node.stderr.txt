@@ -1,0 +1,5 @@
+render_small: 34499.2 ns/op p50, 64321.4 ns/op p95, 125.7 MB/s
+render_typical: 250861.2 ns/op p50, 339878.9 ns/op p95, 259.1 MB/s
+render_large: 1087957.0 ns/op p50, 1191122.0 ns/op p95, 268.2 MB/s
+render_duplicates: 162804.8 ns/op p50, 174357.5 ns/op p95, 975.4 MB/s
+render_deep: 178828.7 ns/op p50, 196895.2 ns/op p95, 329.3 MB/s
