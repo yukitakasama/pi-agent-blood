@@ -1,0 +1,107 @@
+{
+  "runtime": "node",
+  "node": "v26.14.0",
+  "v8": "14.6.202.34-node.58",
+  "platform": "win32",
+  "arch": "x64",
+  "cpu": "Intel(R) Core(TM) i7-14650HX",
+  "cpu_count": 24,
+  "upstream": {
+    "name": "@earendil-works/pi-ai",
+    "version": "1.12.0"
+  },
+  "timestamp_utc": "2027-01-01T03:20:33.131Z",
+  "method": {
+    "target_ms": 50,
+    "samples": 31,
+    "warmup_batches": 5,
+    "clock": "performance.now"
+  },
+  "sink": 58382,
+  "results": [
+    {
+      "workload": "sse_single_small",
+      "fixture": "small_single",
+      "chunk_size": null,
+      "bytes": 34,
+      "iterations_per_sample": 2378,
+      "samples": 31,
+      "ns_per_op_p50": 1925.3994953742617,
+      "ns_per_op_p95": 4900.210260723289,
+      "ops_per_sec": 519372.7340235013,
+      "mb_per_sec": 17.65867295679904
+    },
+    {
+      "workload": "sse_typical_one_chunk",
+      "fixture": "typical_stream",
+      "chunk_size": null,
+      "bytes": 1334,
+      "iterations_per_sample": 1224,
+      "samples": 31,
+      "ns_per_op_p50": 23240.277777777872,
+      "ns_per_op_p95": 35478.10457516341,
+      "ops_per_sec": 43028.74559254151,
+      "mb_per_sec": 57.40034662045038
+    },
+    {
+      "workload": "sse_typical_chunked_7",
+      "fixture": "typical_stream",
+      "chunk_size": 7,
+      "bytes": 1334,
+      "iterations_per_sample": 140,
+      "samples": 31,
+      "ns_per_op_p50": 117499.28571428459,
+      "ns_per_op_p95": 134190.71428571505,
+      "ops_per_sec": 8510.690034589958,
+      "mb_per_sec": 11.353260506143004
+    },
+    {
+      "workload": "sse_large_stream_one_chunk",
+      "fixture": "large_stream",
+      "chunk_size": null,
+      "bytes": 64007,
+      "iterations_per_sample": 100,
+      "samples": 31,
+      "ns_per_op_p50": 559342.999999999,
+      "ns_per_op_p95": 652818.9999999995,
+      "ops_per_sec": 1787.8117720253974,
+      "mb_per_sec": 114.43246809202962
+    },
+    {
+      "workload": "sse_large_event_chunked_1024",
+      "fixture": "large_event",
+      "chunk_size": 1024,
+      "bytes": 64066,
+      "iterations_per_sample": 100,
+      "samples": 31,
+      "ns_per_op_p50": 458382.0000000014,
+      "ns_per_op_p95": 485002.000000004,
+      "ops_per_sec": 2181.586536993156,
+      "mb_per_sec": 139.76552307900354
+    },
+    {
+      "workload": "sse_unicode_chunked_5",
+      "fixture": "unicode_bom",
+      "chunk_size": 5,
+      "bytes": 1433,
+      "iterations_per_sample": 150,
+      "samples": 31,
+      "ns_per_op_p50": 220516.66666666884,
+      "ns_per_op_p95": 260627.33333332895,
+      "ops_per_sec": 4534.804625500673,
+      "mb_per_sec": 6.498375028342465
+    },
+    {
+      "workload": "sse_crlf_boundary_1byte",
+      "fixture": "crlf_boundary",
+      "chunk_size": 1,
+      "bytes": 69,
+      "iterations_per_sample": 789,
+      "samples": 31,
+      "ns_per_op_p50": 23864.638783270122,
+      "ns_per_op_p95": 29452.724968315197,
+      "ops_per_sec": 41903.00172073135,
+      "mb_per_sec": 2.891307118730463
+    }
+  ]
+}

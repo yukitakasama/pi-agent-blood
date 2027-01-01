@@ -1,0 +1,118 @@
+// SPDX-License-Identifier: MIT
+// Copyright (c) 2026 yukitakasama
+// Benchmarks for the incremental server-sent-event decoder. Inputs come from
+// the generated bench/sse/fixtures.blood so they match the Node baseline byte
+// for byte.
+
+namespace pi_ai
+
+priv fn event_checksum(events: [ServerSentEvent]) -> u64 {
+    let acc = 0u64
+    let i = 0u64
+    while i < events.len() {
+        let event = events[i]
+        acc = acc.wrapping_add(event.data.len())
+        acc = acc.wrapping_add(event.raw.len())
+        if event.event is .Some(name) {
+            acc = acc.wrapping_add(name.len())
+        }
+        i += 1u64
+    }
+    acc
+}
+
+priv fn run_sse_bench(
+    mut b: std.perf.Bencher,
+    bytes: Vec<u8>,
+    ranges: Vec<(u64, u64)>,
+    input_bytes: u64,
+) -> u64 {
+    b.set_bytes_per_iter(input_bytes)
+    let acc = 0u64
+    while b.step() {
+        let decoder = SseDecoder.new()
+        let ri = 0u64
+        while ri < ranges.len() {
+            let range = ranges[ri]
+            let events = decoder.push(bytes[range.0..range.1])
+            acc = acc.wrapping_add(event_checksum(events))
+            ri += 1u64
+        }
+        let tail = decoder.end()
+        acc = acc.wrapping_add(event_checksum(tail))
+    }
+    acc
+}
+
+pub fn bench_sse_single_small(mut b: std.perf.Bencher) -> u64 {
+    let bytes = std.bytes.of_str(fixture_sse_small_single())
+    let n = bytes.len()
+    let ranges: Vec<(u64, u64)> = [(0u64, n)]
+    run_sse_bench(mut b, bytes, ranges, n)
+}
+
+pub fn bench_sse_typical_one_chunk(mut b: std.perf.Bencher) -> u64 {
+    let bytes = std.bytes.of_str(fixture_sse_typical_stream())
+    let n = bytes.len()
+    let ranges: Vec<(u64, u64)> = [(0u64, n)]
+    run_sse_bench(mut b, bytes, ranges, n)
+}
+
+pub fn bench_sse_typical_chunked_7(mut b: std.perf.Bencher) -> u64 {
+    let bytes = std.bytes.of_str(fixture_sse_typical_stream())
+    let n = bytes.len()
+    let ranges: Vec<(u64, u64)> = []
+    let at = 0u64
+    while at < n {
+        let end = std.num.min(at + 7u64, n)
+        ranges.push((at, end))
+        at = end
+    }
+    run_sse_bench(mut b, bytes, ranges, n)
+}
+
+pub fn bench_sse_large_stream_one_chunk(mut b: std.perf.Bencher) -> u64 {
+    let bytes = std.bytes.of_str(fixture_sse_large_stream())
+    let n = bytes.len()
+    let ranges: Vec<(u64, u64)> = [(0u64, n)]
+    run_sse_bench(mut b, bytes, ranges, n)
+}
+
+pub fn bench_sse_large_event_chunked_1024(mut b: std.perf.Bencher) -> u64 {
+    let bytes = std.bytes.of_str(fixture_sse_large_event())
+    let n = bytes.len()
+    let ranges: Vec<(u64, u64)> = []
+    let at = 0u64
+    while at < n {
+        let end = std.num.min(at + 1024u64, n)
+        ranges.push((at, end))
+        at = end
+    }
+    run_sse_bench(mut b, bytes, ranges, n)
+}
+
+pub fn bench_sse_unicode_chunked_5(mut b: std.perf.Bencher) -> u64 {
+    let bytes = std.bytes.of_str(fixture_sse_unicode_bom())
+    let n = bytes.len()
+    let ranges: Vec<(u64, u64)> = []
+    let at = 0u64
+    while at < n {
+        let end = std.num.min(at + 5u64, n)
+        ranges.push((at, end))
+        at = end
+    }
+    run_sse_bench(mut b, bytes, ranges, n)
+}
+
+pub fn bench_sse_crlf_boundary_1byte(mut b: std.perf.Bencher) -> u64 {
+    let bytes = std.bytes.of_str(fixture_sse_crlf_boundary())
+    let n = bytes.len()
+    let ranges: Vec<(u64, u64)> = []
+    let at = 0u64
+    while at < n {
+        let end = at + 1u64
+        ranges.push((at, end))
+        at = end
+    }
+    run_sse_bench(mut b, bytes, ranges, n)
+}

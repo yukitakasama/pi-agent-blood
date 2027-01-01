@@ -1,0 +1,7 @@
+sse_single_small: 1925.4 ns/op p50, 4900.2 ns/op p95, 17.7 MB/s
+sse_typical_one_chunk: 23240.3 ns/op p50, 35478.1 ns/op p95, 57.4 MB/s
+sse_typical_chunked_7: 117499.3 ns/op p50, 134190.7 ns/op p95, 11.4 MB/s
+sse_large_stream_one_chunk: 559343.0 ns/op p50, 652819.0 ns/op p95, 114.4 MB/s
+sse_large_event_chunked_1024: 458382.0 ns/op p50, 485002.0 ns/op p95, 139.8 MB/s
+sse_unicode_chunked_5: 220516.7 ns/op p50, 260627.3 ns/op p95, 6.5 MB/s
+sse_crlf_boundary_1byte: 23864.6 ns/op p50, 29452.7 ns/op p95, 2.9 MB/s
