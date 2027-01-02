@@ -16,15 +16,58 @@ its own directory and never writes to Pi's `~/.pi/agent`.
 
 Local requirements:
 
-- Blood 0.0.25 (CI pins 0.0.25; a 0.0.23 local build also passes the current
-  checks - the installer prints the version it used).
+- Blood 0.0.25 (pinned for this repository and CI; the installer prints the
+  version it used). Use 0.0.25 for all checks, gates and port evidence; if
+  `blood --version` reports another version, switch to 0.0.25 or stop/report.
 - Clang 16+ for AOT and release tests (optional locally; CI always runs them).
-- Node 24+ only for the upstream benchmark baseline.
+- Node 24+ for the `@vincentkoc/blood-anything` CLI (deterministic port
+  translation/gating) and the upstream benchmark baseline.
+- `@vincentkoc/blood-anything` (scoped npm package) with `blood-anything` on
+  `PATH`; see `docs/blood-anything.md`. It supports Blood 0.0.25; native gates
+  also need Clang 16+ and the Blood `std-store`. Keep `.ports/` workspaces
+  private and ignored; never commit them.
 - PowerShell 5.1+ (Windows PowerShell or `pwsh`) to run the scripts.
+
+## JJ workspace setup
+
+This repository's checkout has a colocated Jujutsu repository (`.jj/` beside
+`.git/`). A fresh clone can enable the same setup with:
+
+```sh
+jj git init --colocate
+jj bookmark track main@origin
+```
+
+On Windows with `core.autocrlf=true`, nested upstream `.gitattributes` rules
+(checkout of `*.ps1`/`*.bat` as CRLF) can make JJ see CRLF-only changes. Set the
+repo-local conversion so JJ normalizes CRLF on snapshot without changing Git's
+working tree:
+
+```sh
+jj config set --repo working-copy.eol-conversion input
+```
+
+Check `jj status` and `git status` are both clean before starting a task.
+
+## blood-anything setup
+
+Check the tool stage before porting (installed globally, or project-locally as
+`./node_modules/.bin/blood-anything`):
+
+```sh
+blood-anything --version
+blood --version
+node --version
+blood-anything doctor --build --language typescript --json
+```
+
+The translation/gate stage is local and trusted-code-only; it is not part of
+`blood check`/CI. Record its version, commands, seed/count and gate evidence in
+the module `MODULE.md`. See `docs/blood-anything.md` for the full contract.
 
 ## Install / update pi-blood
 
-From the task worktree root (or the main worktree for a machine-level install):
+From the task workspace root (or the main workspace for a machine-level install):
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\install-pi-blood.ps1

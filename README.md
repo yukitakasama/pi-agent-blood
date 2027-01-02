@@ -15,7 +15,9 @@ progresses).
 > `packages/ai/src/utils/sse.blood`) and the trace renderer from
 > `@earendil-works/pi-telemetry` (`packages/telemetry/src/render.blood`).
 > This repository is not yet a working Pi agent. See [PORTING.md](PORTING.md)
-> for the package-by-package status.
+> for the package-by-package status. Existing merged ports predate the
+> `blood-anything` tool-first workflow; new ports follow
+> [docs/workflow.md](docs/workflow.md) and [docs/blood-anything.md](docs/blood-anything.md).
 
 ## Layout
 
@@ -33,10 +35,11 @@ progresses).
 | `scripts/` | Local test environment: `install-pi-blood.ps1` (checks, build, launcher, config sync) and `sync-pi-config.ps1` |
 | `docs/local-testing.md` | Build/install environment, the separate `pi-blood` data directory and Pi config/plugin sync |
 | `CONTRIBUTING.md` | Setup, ground rules, local checks, commit and PR rules |
-| `docs/workflow.md` | Module lifecycle, review gates, PR and benchmark gates |
+| `docs/workflow.md` | Module lifecycle, tool/LLM/human gates, JJ/Git handoff, PR and benchmark gates |
+| `docs/blood-anything.md` | `blood-anything` tool contract, deterministic translation rules, limits and evidence format |
 | `docs/benchmarking.md` | Benchmark harness layout, method rules, record format |
-| `prompts/port-module.md` | Prompt: port one module, ending at a local commit |
-| `prompts/review.md` | Prompt: independent review of a pending port commit |
+| `prompts/port-module.md` | Prompt: run `blood-anything` first, then integrate/check the port (no Git commit yet) |
+| `prompts/review.md` | Prompt: independent LLM review of a pending port change; PASS approves the port |
 | `prompts/benchmark.md` | Prompt: post-merge benchmark and record |
 
 ## Current ports: `pi_ai` and `pi_telemetry`
@@ -81,6 +84,11 @@ divergences are in [packages/telemetry/MODULE.md](packages/telemetry/MODULE.md).
 
 ## Checks and tests
 
+Requirements: Blood 0.0.25 (pinned for this repository), Node 24+ for
+`@vincentkoc/blood-anything` and the upstream benchmark baseline, and Clang
+16+ for native/AOT checks and native gates. The deterministic translation stage
+runs locally (not in CI); see [`docs/blood-anything.md`](docs/blood-anything.md).
+
 Run from the repository root (the workspace covers every member):
 
 ```sh
@@ -106,21 +114,39 @@ passed; on this Windows VM the pre-existing telemetry deep-tree case needed a
 First claim the module so two people do not port the same file: check open
 `claim` issues (`gh issue list --state open --label claim`) and `claims/`, open
 a `claim` issue from `.github/ISSUE_TEMPLATE/claim.yml`, and add
-`claims/<pkg>-<module>.md` to the work branch. Then create a linked worktree for
-the task (`git worktree add ../pi-agent-blood-<slug> -b port/<pkg>/<module> main`)
-- code is never written in the main worktree, which stays on `main` and clean.
-Port one module at a time there and stop at a local commit. An independent
-review session reads the task worktree, passes the commit or sends it back;
-only after PASS is the branch pushed and opened as a pull request, and `main`
-changes only through a merged PR. After the merge the main worktree is
-fast-forwarded (`git pull --ff-only`) and the task worktree is removed. After
-merge, a benchmark compares the module with the upstream TypeScript
-implementation on Node and records the result. Prompts live in
-[prompts/](prompts/); the gates and commit rules are in
-[CONTRIBUTING.md](CONTRIBUTING.md) and [docs/workflow.md](docs/workflow.md);
-benchmark conventions are in [docs/benchmarking.md](docs/benchmarking.md).
-For the local build/install/test environment (`pi-blood` launcher, separate
-data directory `~/.pi-blood/agent`, sync of Pi's plugins/config) see
+`claims/<pkg>-<module>.md` to the task workspace. Work happens in a dedicated
+task workspace on its own bookmark, never in the main workspace, which stays on
+`main` and clean. JJ is the primary version control system when `.jj/` is
+present; the Git-only linked-worktree flow is a temporary fallback until the
+repository is colocated (see [docs/workflow.md](docs/workflow.md)).
+
+Port one module at a time with this sequence:
+
+1. **Deterministic translation (no LLM):** run the built-in `blood-anything`
+   tool (`plan`, then `convert` or `bridge`/`record`, then `gate`/`confidence`)
+   into a fresh private `.ports/` workspace per [docs/blood-anything.md](docs/blood-anything.md).
+   Respect its pure-function contract and never edit frozen inputs/answers.
+2. **LLM AI agent integration and check:** use [prompts/port-module.md](prompts/port-module.md)
+   to review and integrate the generated port into the package, port tests,
+   update docs/claim, and re-gate if logic changes.
+3. **Independent LLM review:** a fresh session uses [prompts/review.md](prompts/review.md);
+   PASS approves the port for handoff but does not merge it.
+4. **Final Git commit, only now:** after PASS, create exactly one final Git
+   commit on the task branch for human review (sync from JJ with `jj git
+   export` -> Git commit -> `jj git import` in a JJ repo).
+5. **Human review and merge:** only after explicit human approval and green CI
+   (for a PR) is the change squash-merged as one commit into `main`; then the
+   main workspace is fast-forwarded and the task workspace removed. Agents
+   never merge autonomously.
+6. **Benchmark:** after merge, compare the module with the upstream TypeScript
+   implementation on Node and record the result.
+
+Prompts live in [prompts/](prompts/); the gates, tool contract and commit rules
+are in [CONTRIBUTING.md](CONTRIBUTING.md), [docs/workflow.md](docs/workflow.md)
+and [docs/blood-anything.md](docs/blood-anything.md); benchmark conventions are
+in [docs/benchmarking.md](docs/benchmarking.md). For the local
+build/install/test environment (`pi-blood` launcher, separate data directory
+`~/.pi-blood/agent`, sync of Pi's plugins/config) see
 [docs/local-testing.md](docs/local-testing.md).
 
 ## Upstream baseline
@@ -136,16 +162,24 @@ is byte-identical between that commit and the snapshot baseline. Treat
 
 ## Adding ports
 
-1. Pick the next upstream package/module from [PORTING.md](PORTING.md). Use [prompts/port-module.md](prompts/port-module.md) for the port, [prompts/review.md](prompts/review.md) for the review before any push, and [prompts/benchmark.md](prompts/benchmark.md) after the PR merges.
+1. Pick the next upstream package/module from [PORTING.md](PORTING.md). Use
+   [prompts/port-module.md](prompts/port-module.md) to run the deterministic
+   `blood-anything` stage first and then integrate/check the port;
+   [prompts/review.md](prompts/review.md) for the independent LLM review before
+   the final Git commit (PASS approves the port); and
+   [prompts/benchmark.md](prompts/benchmark.md) after the merge.
 2. Create `packages/<upstream-dir>/package.blood` (it is picked up by the
    `packages/*` workspace glob) and mirror upstream relative source paths under
-   `src/` with `.blood` files.
+   `src/` with `.blood` files. Keep `.ports/` workspaces private and ignored.
 3. Port upstream tests into sibling `*_tests.blood` files; keep fixtures in
    step with the upstream ones.
-4. Record module mapping and deliberate divergences in `MODULE.md` and add a
-   `NOTICE` file for adapted code.
-5. Run `blood check`, `blood test --engine vm` (and AOT tests where Clang is
-   available) from the repository root.
+4. Record module mapping, deliberate divergences and the **blood-anything
+   evidence** block in `MODULE.md`, and add a `NOTICE` file for adapted code.
+5. Run `blood-anything confidence`/`gate` (for the tool workspace) and
+   `blood check`, `blood lint`, `blood test --engine vm` (and AOT tests where
+   Clang is available) from the repository root. Only after LLM review PASS
+   create the single final Git commit; merge to the main workspace only after
+   human review and explicit approval.
 
 ## License
 
