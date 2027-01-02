@@ -6,8 +6,9 @@ body:
   - type: markdown
     attributes:
       value: |
-        Open this issue **before** writing code and keep it open until the work is merged.
+        Open this issue **before** writing code or running a conversion and keep it open until the work is merged.
         Check open `claim` issues and `claims/` first: an open claim means the module is taken.
+        New ports start with the deterministic non-LLM `blood-anything` stage, then LLM review; see `docs/blood-anything.md` and `docs/workflow.md`.
         The pull request that lands the work must say `Closes #<this issue>` in its body.
   - type: dropdown
     id: kind
@@ -46,7 +47,7 @@ body:
   - type: input
     id: branch
     attributes:
-      label: Branch
+      label: Branch or JJ bookmark
       placeholder: port/ai/streaming-json-parser
   - type: textarea
     id: scope

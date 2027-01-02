@@ -1,8 +1,9 @@
 # Prompt: benchmark a merged module against upstream
 
-Use this prompt after a module's pull request is merged into `main` to measure
-the Blood port against the upstream TypeScript implementation on Node, and to
-record the result like `packages/ai/BENCHMARKS.md`.
+Use this prompt after a module's change has passed human review and been merged
+into `main` (and the main workspace updated) to measure the Blood port against
+the upstream TypeScript implementation on Node, and to record the result like
+`packages/ai/BENCHMARKS.md`.
 
 Invocation template:
 
@@ -21,9 +22,10 @@ optimization you notice is a follow-up, not part of this change.
 
 ## Preconditions — check every one, report failures
 
-- The main worktree is on `main` and clean; `git switch main && git pull
-  --ff-only`; the port commit is on `main`. Work itself happens in a new linked
-  worktree, never in the main worktree.
+- The main workspace is on `main` and clean, and the port change is merged on
+  `main`. Work itself happens in a new task workspace (JJ workspace/bookmark in
+  a colocated JJ repo; linked Git worktree only in the temporary Git-only
+  fallback), never in the main workspace. See `docs/workflow.md`.
 - The module passes `blood check` and `blood test --engine vm`.
 - `blood` and `node` are installed; record both versions.
 - The upstream source for the module is in `upstream/pi/`; the upstream npm
@@ -36,18 +38,28 @@ optimization you notice is a follow-up, not part of this change.
 
 ## Procedure
 
-1. **Claim and branch.** Open a claim issue before any work:
+1. **Claim and task workspace.** Open a claim issue before any work:
 
    ```sh
    gh issue create --label claim --title "claim: bench <pkg>/<module>" --body-file <body-file>
    ```
 
    Use the fields of `.github/ISSUE_TEMPLATE/claim.yml` with Kind `benchmark`,
-   the upstream path, the Blood module, Owner, Branch `bench/<pkg>/<module>`,
-   and the workloads planned. If the claim is taken, stop and report it. Then
-   create the task worktree in the main worktree and move into it:
+   the upstream path, the Blood module, Owner, Branch/bookmark
+   `bench/<pkg>/<module>`, and the workloads planned. If the claim is taken,
+   stop and report it. Then create the task workspace from up-to-date `main`
+   and move into it (JJ primary; Git-only fallback until `.jj/` exists):
 
    ```sh
+   # JJ repo (.jj/ present)
+   jj git fetch
+   jj workspace add --name bench-<pkg>-<module> -r main ../pi-agent-blood-bench-<pkg>-<module>
+   cd ../pi-agent-blood-bench-<pkg>-<module>
+   jj bookmark create bench/<pkg>/<module> -r @
+   ```
+
+   ```sh
+   # Git-only fallback
    git fetch origin
    git switch main && git pull --ff-only
    git worktree add ../pi-agent-blood-bench-<pkg>-<module> -b bench/<pkg>/<module> main
@@ -55,7 +67,9 @@ optimization you notice is a follow-up, not part of this change.
    ```
 
    Add `claims/<pkg>-<module>-bench.md` there (see `claims/README.md`). Every
-   later step runs in this worktree; the main worktree stays on `main`.
+   later step runs in this task workspace; the main workspace stays on `main`.
+   In a JJ repo use JJ for intermediate changes and do not run raw git write
+   commands; do not create a Git commit until the benchmark record is ready.
 2. **Workloads.** One workload per behavior worth measuring: valid, invalid,
    large, control-character, boundary — whatever the module handles. Build
    fixtures once with `bench/generate.mjs`, keep them small enough to commit,
@@ -90,14 +104,22 @@ optimization you notice is a follow-up, not part of this change.
 9. **Verify.** `git status` shows only fixtures, bench code, results and docs
    for this package. Re-run `blood check` and `blood test --engine vm`. Check
    that the doc numbers match the raw JSON.
-10. **Commit and PR.** Subject:
-    `bench(<pkg>): measure <module> against upstream`. Push the branch from the
-    task worktree and open a PR whose body says `Closes #<claim issue>` and
-    whose diff is benchmark code, data and docs only; CI must be green. After
-    the PR merges, update the main worktree (`git switch main && git pull
-    --ff-only`) and remove the task worktree and branch. If the benchmark is
-    abandoned, comment why, close the claim issue, and remove the worktree and
-    branch.
+10. **Final Git commit, review and PR.** Subject:
+    `bench(<pkg>): measure <module> against upstream`. Finish the change in JJ
+    (or the Git-only fallback worktree), have an independent LLM review check
+    the record and numbers, and only then create the single final Git commit on
+    the task branch for human review: in JJ run `jj git export`, create the Git
+    commit, then `jj git import` and verify `jj st`; in Git-only fallback commit
+    once on the task branch. Do not push or open a PR without explicit human
+    approval. With that approval, push the branch from the task workspace and
+    open a PR whose body says `Closes #<claim issue>` and whose diff is
+    benchmark code, data and docs only; CI must be green. Merge only after
+    human review and explicit human approval (squash to one commit); then
+    update the main workspace by fast-forwarding `main` and remove the task
+    workspace/worktree and bookmark/branch. Never merge autonomously or copy
+    files into the main workspace. If the benchmark is abandoned, comment why,
+    close the claim issue, and remove the task workspace/worktree and
+    bookmark/branch.
     Report a short table (workload, Blood p50, Node p50, speedup) plus the main
     caveats.
 

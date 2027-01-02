@@ -1,4 +1,5 @@
 .blood/
+.ports/
 node_modules/
 *.exe
 *.dll

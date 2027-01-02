@@ -4,8 +4,9 @@ A benchmark compares one ported module's Blood implementation with the upstream
 TypeScript implementation running on Node. It answers "how much faster is the
 port, and under what caveats", not a general claim about Blood or Pi.
 
-Run it only after the module's PR is merged (stage 4 in `docs/workflow.md`),
-with `prompts/benchmark.md`. Benchmarks are not part of CI.
+Run it only after the module's change has passed human review and been merged
+into the main workspace (stage 6 in `docs/workflow.md`), with
+`prompts/benchmark.md`. Benchmarks are not part of CI.
 
 ## Harness layout
 

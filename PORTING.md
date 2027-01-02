@@ -51,18 +51,44 @@ repositories until the core packages exist.
 
 Each module follows the same lifecycle; the prompts live in `prompts/`:
 
-1. `prompts/port-module.md` - port one module, run the checks, commit locally
-   (no push).
-2. `prompts/review.md` - fresh-session read-only review against `upstream/pi/`;
-   only a PASS may be pushed and opened as a PR.
-3. `prompts/benchmark.md` - after the PR is merged, compare the module with
-   upstream on Node and record the result.
+1. `prompts/port-module.md` - claim the module, create a task workspace, run the
+   deterministic non-LLM `blood-anything` translation/gate stage first, then
+   have the LLM AI agent integrate the draft into the Blood package, port
+   tests, update docs and re-gate if logic changes. No Git commit yet.
+2. `prompts/review.md` - fresh-session read-only LLM review against
+   `upstream/pi/`, the `blood-anything` evidence and local conventions; a PASS
+   approves the port. Only after PASS create the single final Git commit for
+   human review; push/PR/merge require explicit human approval.
+3. `prompts/benchmark.md` - after the change is merged into the main workspace,
+   compare the module with upstream on Node and record the result.
 
-Gates and commit rules: `CONTRIBUTING.md` and `docs/workflow.md`; benchmark
+Tool contract, commands and limits: `docs/blood-anything.md`. Gates, JJ/Git
+handoff and commit rules: `CONTRIBUTING.md` and `docs/workflow.md`; benchmark
 conventions: `docs/benchmarking.md`.
 
 ## Conventions
 
+- **Translation first:** every new port starts with the deterministic
+  non-LLM `blood-anything` stage (`plan` -> `convert` or `bridge`/`record` ->
+  `gate` -> `confidence`) into a fresh private `.ports/` workspace. Do not ask
+  an LLM to write the first translation when the tool supports the function.
+  Respect the pure-function scalar contract (bool, UTF-8 strings without NUL,
+  signed 32-bit integers carried in `i64`; Rust `Option`/`Result` one layer);
+  record `manual`/`outside_contract` decisions and reasons, and stop on
+  unsupported effects or missing Blood features. Never edit frozen
+  cases/answers/recordings/probes, drop probes, or commit `.ports/`.
+- **Evidence in `MODULE.md`:** record the `blood-anything` version, Node/Blood
+  versions, plan decision, commands, workspace name, seed/count, recorded/
+  fresh/near matched counts, integer restrictions, native tests/properties,
+  confidence status, uncovered behavior and any adaptation from generated
+  `port.blood`. The integrated function must match the gated logic or be
+  re-gated.
+- **Version control:** use JJ as the primary VCS when `.jj/` is present (task
+  workspace + bookmark; no raw git writes during porting/review). Create one
+  final Git commit on the task branch only after LLM review PASS, then wait for
+  human review and explicit approval before a single-commit squash merge into
+  the main workspace. A Git linked worktree is only a temporary fallback until
+  `.jj/` exists. Details in `CONTRIBUTING.md` and `docs/workflow.md`.
 - **Workspace:** `workspace.blood` lists `packages/*`; a directory becomes a
   workspace member when it contains a `package.blood`. Start ported packages
   with the exact upstream directory name under `packages/` (e.g.
@@ -90,7 +116,18 @@ dependencies (npm packages, Node built-ins) directly — find or write Blood
 
 ## Verification checklist per module
 
-From the repository root:
+From the repository root, first verify the deterministic tool workspace (path,
+seed/count and commands are recorded in `MODULE.md`):
+
+```sh
+blood-anything --version
+blood-anything brief .ports/<pkg>-<module> --json
+blood-anything diff .ports/<pkg>-<module>
+blood-anything gate .ports/<pkg>-<module> --seed <seed> --count <count> --json
+blood-anything confidence .ports/<pkg>-<module> --json
+```
+
+Then run the Blood workspace checks:
 
 ```sh
 blood check
@@ -100,7 +137,10 @@ blood test               # AOT tests; requires Clang 16+
 blood test --release     # optimised AOT tests
 ```
 
-CI runs all of these on `ubuntu-latest` with Blood 0.0.25
-(`.github/workflows/ci.yml`). Update `PORTING.md` status and the root
-`README.md` summary when a package reaches a new milestone; benchmarks are
-recorded separately as described in `docs/benchmarking.md`.
+The tool stage is local/trusted and not run in CI; CI runs the four Blood
+commands on `ubuntu-latest` with Blood 0.0.25 (`.github/workflows/ci.yml`).
+After LLM review PASS, create the single final Git commit for human review; only
+after human approval and green CI merge it into the main workspace. Update
+`PORTING.md` status and the root `README.md` summary when a package reaches a
+new milestone; benchmarks are recorded separately as described in
+`docs/benchmarking.md`.
